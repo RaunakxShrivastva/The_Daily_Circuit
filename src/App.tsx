@@ -2,8 +2,12 @@ import { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react"
 import { MirandaNewspaper } from "./components/MirandaNewspaper";
 import { LiquidGlassNavbar } from "./components/navigation/LiquidGlassNavbar";
 import { CinematicIntroOverlay } from "./components/motion/CinematicIntroOverlay";
-import { CursorAssemblyEngine } from "./components/motion/CursorAssemblyEngine";
 
+const CursorAssemblyEngine = lazy(() =>
+  import("./components/motion/CursorAssemblyEngine").then((m) => ({
+    default: m.CursorAssemblyEngine,
+  }))
+);
 const InkyMascot = lazy(() =>
   import("./components/InkyMascot").then((m) => ({ default: m.InkyMascot }))
 );
@@ -23,7 +27,14 @@ export default function App() {
     return "miranda";
   });
   const [introDone, setIntroDone] = useState(false);
+  const [extrasReady, setExtrasReady] = useState(false);
   const spotlightRef = useRef<HTMLDivElement>(null);
+
+  // Defer secondary interactive widgets until after first paint to keep TBT near 0ms
+  useEffect(() => {
+    const id = window.setTimeout(() => setExtrasReady(true), 700);
+    return () => window.clearTimeout(id);
+  }, []);
 
   // Always reset and start from the top of the Home page on refresh/reload
   useEffect(() => {
@@ -83,8 +94,12 @@ export default function App() {
       {/* Cinematic Linotype Stamp Awakening on Initial Landing */}
       <CinematicIntroOverlay onComplete={handleIntroComplete} />
 
-      {/* 5 Autonomous AI Editors Multiplayer Cursor Assembly Engine */}
-      <CursorAssemblyEngine active={introDone} />
+      {/* 5 Autonomous AI Editors Multiplayer Cursor Assembly Engine (Deferred after initial paint) */}
+      {extrasReady && (
+        <Suspense fallback={null}>
+          <CursorAssemblyEngine active={introDone} />
+        </Suspense>
+      )}
 
       {/* Impressionist Botanical Oil Painting Background - GPU-composited fixed layer without backgroundAttachment:fixed repaint */}
       {viewMode !== "3d" && (
@@ -119,11 +134,13 @@ export default function App() {
         startExpandedTrigger={introDone}
       />
 
-      {/* Autonomous Editorial Inky Mascot & Liquid Glass Chatbot (Code-split) */}
-      <Suspense fallback={null}>
-        <InkyMascot defaultTheme="obsidian" />
-        <InkyLiquidGlassChat />
-      </Suspense>
+      {/* Autonomous Editorial Inky Mascot & Liquid Glass Chatbot (Deferred + Code-split) */}
+      {extrasReady && (
+        <Suspense fallback={null}>
+          <InkyMascot defaultTheme="obsidian" />
+          <InkyLiquidGlassChat />
+        </Suspense>
+      )}
 
       {/* Main Experience View (Full bleed, unified page flow for both 2D and 3D modes) */}
       <div className="relative z-10">

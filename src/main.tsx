@@ -2,6 +2,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 
+/* Pre-compiled Tailwind CSS v4 */
+import "./styles/tailwind.css";
 /* Newspaper DNA: paper, ink, type, room */
 import "./styles/newsprint.css";
 /* Flip book, pages, opening sequence, reader overlay */

@@ -56,8 +56,13 @@ import { MobileSatelliteStage } from './motion/MobileSatelliteStage';
 import { SiliconExplorerStage } from './motion/SiliconExplorerStage';
 import { TelegraphTicker } from './motion/TelegraphTicker';
 import { HomePageStage } from './home/HomePageStage';
-import { ScrollCircuitPath } from './motion/ScrollCircuitPath';
 import { WaxSealManuscriptUnroll } from './motion/WaxSealManuscriptUnroll';
+
+const ScrollCircuitPath = lazy(() =>
+  import('./motion/ScrollCircuitPath').then((m) => ({
+    default: m.ScrollCircuitPath,
+  }))
+);
 
 const PAGE_SECTIONS = [
   { id: 'page-01', num: '01', roman: 'I', label: 'Front Page & Wire', short: 'Front Wire', edge: 'PAGE 01 · WIRE' },
@@ -531,8 +536,12 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
         }} 
       />
 
-      {/* Real-time Smooth Scroll SVG Circuit Path Draw Animation (2D Mode only) */}
-      {viewMode !== '3d' && <ScrollCircuitPath />}
+      {/* Real-time Smooth Scroll SVG Circuit Path Draw Animation (2D Mode only, code-split) */}
+      {viewMode !== '3d' && (
+        <Suspense fallback={null}>
+          <ScrollCircuitPath />
+        </Suspense>
+      )}
 
       {/* Floating Outside-Paper Page Rail (Sticky Page Markers - Only visible when reading newspaper in 2D mode) */}
       {viewMode !== '3d' && (
@@ -708,6 +717,8 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
                 <img 
                   src={leadStory?.photo || '/photos/lead.jpg'} 
                   alt="" 
+                  loading="lazy"
+                  decoding="async"
                   className="miranda-lead__photo"
                 />
                 <div className="miranda-halftone-overlay" />

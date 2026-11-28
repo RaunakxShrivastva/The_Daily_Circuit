@@ -12,7 +12,7 @@ export function MobileSatelliteStage() {
   // Initialize native HTML5 Audio element
   useEffect(() => {
     const audio = new Audio('/audio/daily_digest.mp3');
-    audio.preload = 'auto';
+    audio.preload = 'none';
 
     const onPlay = () => setIsPlaying(true);
     const onPause = () => setIsPlaying(false);

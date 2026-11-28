@@ -47,7 +47,7 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
   // 1. Initialize Real Native HTML5 Audio
   useEffect(() => {
     const audio = new Audio("/audio/daily_digest.mp3");
-    audio.preload = "auto";
+    audio.preload = "none";
     audio.onplay = () => setIsPlayingAudio(true);
     audio.onpause = () => setIsPlayingAudio(false);
     audio.onended = () => setIsPlayingAudio(false);

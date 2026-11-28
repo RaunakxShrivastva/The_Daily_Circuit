@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-desk: #181715;
+  --color-bar: #141311;
+  --color-cover: #211f1c;
+  --color-paper: #f4efe6;
+  --color-paperDeep: #ebe3d5;
+  --color-ink: #141413;
+  --color-muted: #524f49;
+  --color-vermilion: #c83e2b;
+  --color-studio: #090807;
+  --color-ivory: #f5f3ee;
+  --color-goldInk: #d9a84e;
+  --color-emeraldSignal: #30d158;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
