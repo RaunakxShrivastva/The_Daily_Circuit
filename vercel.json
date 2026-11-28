@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|images/|photos/|fonts/|editions/|audio/|favicon.svg|hero-loop.mp4|icons.svg).*)",
+      "source": "/((?!assets/|images/|photos/|fonts/|editions/|audio/|favicon.svg|hero-loop.mp4|icons.svg|inky-avatar.svg|robots.txt|sitemap.xml).*)",
       "destination": "/index.html"
     }
   ]

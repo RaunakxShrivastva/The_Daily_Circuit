@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://the-daily-circuit-nine.vercel.app/sitemap.xml
