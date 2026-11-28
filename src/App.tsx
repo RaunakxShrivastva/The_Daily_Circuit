@@ -30,10 +30,32 @@ export default function App() {
   const [extrasReady, setExtrasReady] = useState(false);
   const spotlightRef = useRef<HTMLDivElement>(null);
 
-  // Defer secondary interactive widgets until after first paint to keep TBT near 0ms
+  // Load interactive overlays (Inky, Chat, Multiplayer Cursors) on first user interaction or after 3.5s idle
   useEffect(() => {
-    const id = window.setTimeout(() => setExtrasReady(true), 700);
-    return () => window.clearTimeout(id);
+    let activated = false;
+    const activate = () => {
+      if (activated) return;
+      activated = true;
+      setExtrasReady(true);
+      window.removeEventListener("scroll", activate);
+      window.removeEventListener("pointerdown", activate);
+      window.removeEventListener("mousemove", activate);
+      window.removeEventListener("keydown", activate);
+    };
+
+    window.addEventListener("scroll", activate, { passive: true, once: true });
+    window.addEventListener("pointerdown", activate, { passive: true, once: true });
+    window.addEventListener("mousemove", activate, { passive: true, once: true });
+    window.addEventListener("keydown", activate, { passive: true, once: true });
+    const timer = window.setTimeout(activate, 3500);
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", activate);
+      window.removeEventListener("pointerdown", activate);
+      window.removeEventListener("mousemove", activate);
+      window.removeEventListener("keydown", activate);
+    };
   }, []);
 
   // Always reset and start from the top of the Home page on refresh/reload

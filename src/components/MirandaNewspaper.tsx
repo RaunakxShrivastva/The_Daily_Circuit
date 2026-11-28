@@ -219,6 +219,19 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
   const [maxRollTravel, setMaxRollTravel] = useState(2100);
 
   const [pipelineEdition, setPipelineEdition] = useState<any>(null);
+  const [belowFoldReady, setBelowFoldReady] = useState(false);
+
+  // Mount below-the-fold MacBook + Footer + ScrollCircuitPath on first scroll or near viewport
+  useEffect(() => {
+    if (belowFoldReady) return;
+    const onScroll = () => {
+      if (window.scrollY > 40) {
+        setBelowFoldReady(true);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [belowFoldReady]);
 
   // 3D Mode Scroll Runway Pinning State:
   // Tracks smooth fold angle (0..1) and pinned spread (0..3) from scroll runway
@@ -536,8 +549,8 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
         }} 
       />
 
-      {/* Real-time Smooth Scroll SVG Circuit Path Draw Animation (2D Mode only, code-split) */}
-      {viewMode !== '3d' && (
+      {/* Real-time Smooth Scroll SVG Circuit Path Draw Animation (2D Mode only, deferred until scroll) */}
+      {viewMode !== '3d' && belowFoldReady && (
         <Suspense fallback={null}>
           <ScrollCircuitPath />
         </Suspense>
@@ -1450,17 +1463,19 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
           PAGE 08: MORNING TELEGRAPH & SUBSCRIPTION (MACBOOK)
           ======================================================== */}
       <section id="page-08" className="w-full min-h-screen flex flex-col items-center justify-center relative z-10 py-12">
-        <Suspense fallback={null}>
-          <MacbookScrollDemo />
-        </Suspense>
+        {belowFoldReady && (
+          <Suspense fallback={null}>
+            <MacbookScrollDemo />
+          </Suspense>
+        )}
       </section>
 
-      {/* Two Full-Screen Pages at the End of the Broadsheet:
-          Page 1: Zero Infinite Feeds Curtain Sign-Off (Full-Screen Page)
-          Page 2: Grand Editorial Footer with Open Peeps Walking Crowd & Spotlight Wordmark (Full-Screen Page) */}
-      <Suspense fallback={null}>
-        <EditorialCurtainFooter />
-      </Suspense>
+      {/* Two Full-Screen Pages at the End of the Broadsheet */}
+      {belowFoldReady && (
+        <Suspense fallback={null}>
+          <EditorialCurtainFooter />
+        </Suspense>
+      )}
 
       {/* Full-Screen Interactive Story Reader (When clicking any article) */}
       {readingStory && (

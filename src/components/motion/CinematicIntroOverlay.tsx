@@ -19,18 +19,14 @@ export function CinematicIntroOverlay({ onComplete }: CinematicIntroOverlayProps
   }, []);
 
   useEffect(() => {
-    // Stage 1: Artwork hands and constellation illuminate softly (150ms)
-    timersRef.current.push(setTimeout(() => setPhase("hands"), 150));
-    // Stage 2: Electric synapse spark bridges the fingertips (1100ms)
-    timersRef.current.push(setTimeout(() => setPhase("trace"), 1100));
-    // Stage 3: Heavy Linotype letterpress punch down (2300ms)
-    timersRef.current.push(setTimeout(() => setPhase("stamp"), 2300));
-    // Stage 4: Overlay dissolves smoothly into the live newspaper (4000ms)
-    timersRef.current.push(setTimeout(() => setPhase("unveil"), 4000));
-    // Stage 5: Unmount completely (4700ms)
+    // Crisp 1.65s Linotype awakening sequence (fast LCP + snappy user feel)
+    timersRef.current.push(setTimeout(() => setPhase("hands"), 50));
+    timersRef.current.push(setTimeout(() => setPhase("trace"), 350));
+    timersRef.current.push(setTimeout(() => setPhase("stamp"), 750));
+    timersRef.current.push(setTimeout(() => setPhase("unveil"), 1200));
     timersRef.current.push(setTimeout(() => {
       finishIntro();
-    }, 4700));
+    }, 1650));
 
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
