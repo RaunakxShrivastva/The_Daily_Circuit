@@ -596,7 +596,7 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
           />
 
           {/* Main Printed Broadsheet Container with 3D Perspective Unroll */}
-          <main 
+          <div 
             className="miranda-sheet transition-all duration-75 will-change-transform"
             data-perch="true"
             data-mascot-note="Edition #143 Broadsheet. Continuous 8-page infinite signal feed."
@@ -1439,7 +1439,7 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
             </table>
           </div>
         </section>
-      </main>
+      </div>
       </div>
       )}
 

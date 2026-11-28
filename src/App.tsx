@@ -188,14 +188,14 @@ export default function App() {
       )}
 
       {/* Main Experience View: Instant HomePageStage above-the-fold + Code-split Broadsheet */}
-      <div className="relative z-10">
+      <main className="relative z-10">
         <HomePageStage onScrollToNewspaper={handleScrollToNewspaper} />
         {(broadsheetReady || viewMode === "3d") && (
           <Suspense fallback={null}>
             <MirandaNewspaper viewMode={viewMode} />
           </Suspense>
         )}
-      </div>
+      </main>
     </div>
   );
 }

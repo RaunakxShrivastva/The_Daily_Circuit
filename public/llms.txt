@@ -1,0 +1,18 @@
+# The Daily Circuit
+
+> The Daily Circuit is an automated, finite 8-page AI and technology broadsheet published daily at 06:00 AM IST by Raunak Shrivastva. Designed as an antidote to algorithmic doomscrolling, it curates verified AI model benchmarks, trending GitHub repositories, distilled arXiv research papers, and hardware telemetry into a calm 4-minute daily edition.
+
+## Core Pages & Reading Modes
+
+- [Home & 2D Broadsheet](https://the-daily-circuit-nine.vercel.app/): The primary editorial homepage and continuous 8-page broadsheet edition.
+- [3D Folding iPhone Duo Mode](https://the-daily-circuit-nine.vercel.app/?mode=3d): Interactive 3D dual-screen broadsheet with spring-physics page turning.
+
+## Structured Data & Machine-Readable Feeds
+
+- [Latest Daily Edition (JSON)](https://the-daily-circuit-nine.vercel.app/editions/latest.json): Full 8-page structured JSON payload containing today's lead wire, model releases, benchmark deltas, trending repositories, boardroom moves, arXiv papers, builder blueprint, and daily quiz.
+- [XML Sitemap](https://the-daily-circuit-nine.vercel.app/sitemap.xml): Search engine sitemap for The Daily Circuit.
+- [Robots Policy](https://the-daily-circuit-nine.vercel.app/robots.txt): Crawler access rules.
+
+## Source & Author
+
+- [GitHub Repository](https://github.com/RaunakxShrivastva/The_Daily_Circuit): Open-source React + TypeScript frontend and automated Gemini daily press pipeline.
