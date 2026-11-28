@@ -1,8 +1,13 @@
 import { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
-import { MirandaNewspaper } from "./components/MirandaNewspaper";
 import { LiquidGlassNavbar } from "./components/navigation/LiquidGlassNavbar";
 import { CinematicIntroOverlay } from "./components/motion/CinematicIntroOverlay";
+import { HomePageStage } from "./components/home/HomePageStage";
 
+const MirandaNewspaper = lazy(() =>
+  import("./components/MirandaNewspaper").then((m) => ({
+    default: m.MirandaNewspaper,
+  }))
+);
 const CursorAssemblyEngine = lazy(() =>
   import("./components/motion/CursorAssemblyEngine").then((m) => ({
     default: m.CursorAssemblyEngine,
@@ -28,33 +33,35 @@ export default function App() {
   });
   const [introDone, setIntroDone] = useState(false);
   const [extrasReady, setExtrasReady] = useState(false);
+  const [broadsheetReady, setBroadsheetReady] = useState(false);
   const spotlightRef = useRef<HTMLDivElement>(null);
 
-  // Load interactive overlays (Inky, Chat, Multiplayer Cursors) on first user interaction or after 3.5s idle
+  // Activate broadsheet & overlays immediately on real user interaction (scroll/pointer/keys) or 6.5s idle
   useEffect(() => {
     let activated = false;
-    const activate = () => {
+    const activateAll = () => {
       if (activated) return;
       activated = true;
+      setBroadsheetReady(true);
       setExtrasReady(true);
-      window.removeEventListener("scroll", activate);
-      window.removeEventListener("pointerdown", activate);
-      window.removeEventListener("mousemove", activate);
-      window.removeEventListener("keydown", activate);
+      window.removeEventListener("scroll", activateAll);
+      window.removeEventListener("pointerdown", activateAll);
+      window.removeEventListener("mousemove", activateAll);
+      window.removeEventListener("keydown", activateAll);
     };
 
-    window.addEventListener("scroll", activate, { passive: true, once: true });
-    window.addEventListener("pointerdown", activate, { passive: true, once: true });
-    window.addEventListener("mousemove", activate, { passive: true, once: true });
-    window.addEventListener("keydown", activate, { passive: true, once: true });
-    const timer = window.setTimeout(activate, 3500);
+    window.addEventListener("scroll", activateAll, { passive: true, once: true });
+    window.addEventListener("pointerdown", activateAll, { passive: true, once: true });
+    window.addEventListener("mousemove", activateAll, { passive: true, once: true });
+    window.addEventListener("keydown", activateAll, { passive: true, once: true });
+    const timer = window.setTimeout(activateAll, 6500);
 
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener("scroll", activate);
-      window.removeEventListener("pointerdown", activate);
-      window.removeEventListener("mousemove", activate);
-      window.removeEventListener("keydown", activate);
+      window.removeEventListener("scroll", activateAll);
+      window.removeEventListener("pointerdown", activateAll);
+      window.removeEventListener("mousemove", activateAll);
+      window.removeEventListener("keydown", activateAll);
     };
   }, []);
 
@@ -67,12 +74,28 @@ export default function App() {
   }, []);
 
   const handleViewChange = useCallback((mode: "3d" | "miranda") => {
+    setBroadsheetReady(true);
     setViewMode(mode);
   }, []);
 
   const handleIntroComplete = useCallback(() => {
     setIntroDone(true);
   }, []);
+
+  const handleScrollToNewspaper = useCallback(() => {
+    setBroadsheetReady(true);
+    setTimeout(() => {
+      if (viewMode === "3d") {
+        const el = document.getElementById("broadsheet-3d-section");
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+      }
+      const homeHeight = window.innerHeight || 850;
+      window.scrollTo({ top: homeHeight * 0.45 + 1650, behavior: "smooth" });
+    }, 60);
+  }, [viewMode]);
 
   // Zero-re-render ambient desk spotlight tracking mouse via rAF + direct DOM style
   useEffect(() => {
@@ -116,19 +139,19 @@ export default function App() {
       {/* Cinematic Linotype Stamp Awakening on Initial Landing */}
       <CinematicIntroOverlay onComplete={handleIntroComplete} />
 
-      {/* 5 Autonomous AI Editors Multiplayer Cursor Assembly Engine (Deferred after initial paint) */}
+      {/* 5 Autonomous AI Editors Multiplayer Cursor Assembly Engine (Deferred until user interaction) */}
       {extrasReady && (
         <Suspense fallback={null}>
           <CursorAssemblyEngine active={introDone} />
         </Suspense>
       )}
 
-      {/* Impressionist Botanical Oil Painting Background - GPU-composited fixed layer without backgroundAttachment:fixed repaint */}
+      {/* Impressionist Botanical Oil Painting Background - WebP GPU-composited fixed layer */}
       {viewMode !== "3d" && (
         <div
           className="fixed inset-0 z-0 pointer-events-none bg-cover bg-center bg-no-repeat transition-opacity duration-500 will-change-transform"
           style={{
-            backgroundImage: "url('/images/main_bg.jpg')",
+            backgroundImage: "url('/images/main_bg.webp')",
             opacity: 0.88,
           }}
         />
@@ -164,9 +187,14 @@ export default function App() {
         </Suspense>
       )}
 
-      {/* Main Experience View (Full bleed, unified page flow for both 2D and 3D modes) */}
+      {/* Main Experience View: Instant HomePageStage above-the-fold + Code-split Broadsheet */}
       <div className="relative z-10">
-        <MirandaNewspaper viewMode={viewMode} />
+        <HomePageStage onScrollToNewspaper={handleScrollToNewspaper} />
+        {(broadsheetReady || viewMode === "3d") && (
+          <Suspense fallback={null}>
+            <MirandaNewspaper viewMode={viewMode} />
+          </Suspense>
+        )}
       </div>
     </div>
   );

@@ -19,14 +19,14 @@ export function CinematicIntroOverlay({ onComplete }: CinematicIntroOverlayProps
   }, []);
 
   useEffect(() => {
-    // Crisp 1.65s Linotype awakening sequence (fast LCP + snappy user feel)
-    timersRef.current.push(setTimeout(() => setPhase("hands"), 50));
-    timersRef.current.push(setTimeout(() => setPhase("trace"), 350));
-    timersRef.current.push(setTimeout(() => setPhase("stamp"), 750));
-    timersRef.current.push(setTimeout(() => setPhase("unveil"), 1200));
+    // Ultra-snappy 1.1s Linotype awakening sequence (preserves animation + <1.2s LCP)
+    timersRef.current.push(setTimeout(() => setPhase("hands"), 30));
+    timersRef.current.push(setTimeout(() => setPhase("trace"), 250));
+    timersRef.current.push(setTimeout(() => setPhase("stamp"), 500));
+    timersRef.current.push(setTimeout(() => setPhase("unveil"), 750));
     timersRef.current.push(setTimeout(() => {
       finishIntro();
-    }, 1650));
+    }, 1100));
 
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -58,7 +58,7 @@ export function CinematicIntroOverlay({ onComplete }: CinematicIntroOverlayProps
       <div 
         className="absolute inset-0 bg-center bg-no-repeat pointer-events-none"
         style={{
-          backgroundImage: "url('/images/intro_bg.jpg')",
+          backgroundImage: "url('/images/intro_bg.webp')",
           backgroundPosition: "center center",
           backgroundSize: "cover",
           opacity: phase === "idle" ? 0 : 0.9,

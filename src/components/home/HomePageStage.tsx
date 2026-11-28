@@ -69,7 +69,7 @@ export function HomePageStage({ onScrollToNewspaper }: HomePageStageProps) {
       id="home-stage"
       className="relative min-h-screen w-full flex flex-col justify-between px-4 sm:px-8 pt-24 pb-12 font-mono select-none overflow-hidden"
       style={{
-        backgroundImage: "url('/images/main_bg.jpg')",
+        backgroundImage: "url('/images/main_bg.webp')",
         backgroundPosition: "center center",
         backgroundSize: "cover",
       }}
@@ -92,8 +92,10 @@ export function HomePageStage({ onScrollToNewspaper }: HomePageStageProps) {
         }}
       >
         <img 
-          src="/images/philosophers_laptop.jpg" 
+          src="/images/philosophers_laptop.webp" 
           alt="Philosophers debating AI laptop"
+          fetchPriority="high"
+          decoding="async"
           className="w-full h-full object-cover object-center transition-all duration-700"
           style={{
             mixBlendMode: "screen",

@@ -55,7 +55,6 @@ import { PromptDuelStage } from './motion/PromptDuelStage';
 import { MobileSatelliteStage } from './motion/MobileSatelliteStage';
 import { SiliconExplorerStage } from './motion/SiliconExplorerStage';
 import { TelegraphTicker } from './motion/TelegraphTicker';
-import { HomePageStage } from './home/HomePageStage';
 import { WaxSealManuscriptUnroll } from './motion/WaxSealManuscriptUnroll';
 
 const ScrollCircuitPath = lazy(() =>
@@ -533,21 +532,6 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
           </div>
         </div>
       )}
-
-      {/* Top Full-Screen Home Page Stage with Botanical Impressionist Garden Background */}
-      <HomePageStage 
-        onScrollToNewspaper={() => {
-          if (viewMode === '3d') {
-            const el = document.getElementById('broadsheet-3d-section');
-            if (el) {
-              el.scrollIntoView({ behavior: 'smooth' });
-              return;
-            }
-          }
-          const homeHeight = window.innerHeight || 850;
-          window.scrollTo({ top: homeHeight * 0.45 + 1650, behavior: 'smooth' });
-        }} 
-      />
 
       {/* Real-time Smooth Scroll SVG Circuit Path Draw Animation (2D Mode only, deferred until scroll) */}
       {viewMode !== '3d' && belowFoldReady && (
