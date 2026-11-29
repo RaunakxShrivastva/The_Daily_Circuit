@@ -31,6 +31,11 @@ const ResearchStage = lazy(() =>
     default: m.ResearchStage,
   }))
 );
+const ScrollCircuitPath = lazy(() =>
+  import("./components/motion/ScrollCircuitPath").then((m) => ({
+    default: m.ScrollCircuitPath,
+  }))
+);
 
 export default function App() {
   const [viewMode, setViewMode] = useState<"3d" | "miranda" | "reels" | "research">(() => {
@@ -195,6 +200,13 @@ export default function App() {
         <Suspense fallback={null}>
           <InkyMascot defaultTheme="obsidian" />
           <InkyLiquidGlassChat />
+        </Suspense>
+      )}
+
+      {/* Real-time Smooth Scroll SVG Circuit Path Draw Animation (2D Mode only, document root coordinates) */}
+      {viewMode !== "3d" && broadsheetReady && (
+        <Suspense fallback={null}>
+          <ScrollCircuitPath />
         </Suspense>
       )}
 

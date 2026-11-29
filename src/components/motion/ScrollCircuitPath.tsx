@@ -60,25 +60,6 @@ export function ScrollCircuitPath() {
     // 1. Build Responsive Multi-Curve Bézier Path & Waypoints
     const buildPath = () => {
       const w = window.innerWidth;
-      const h = Math.max(
-        document.documentElement.scrollHeight,
-        document.body.scrollHeight,
-        window.innerHeight * 2
-      );
-
-      maxScroll = Math.max(1, h - window.innerHeight);
-
-      if (svgRef.current) {
-        svgRef.current.setAttribute("viewBox", `0 0 ${w} ${h}`);
-        svgRef.current.style.width = `${w}px`;
-        svgRef.current.style.height = `${h}px`;
-      }
-
-      // Resize canvas for crisp HiDPI rendering
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       // Identify major section anchor Y coordinates using true document absoluteTop
       const secSelectors = ["#home-stage", "#page-01", "#page-03", "#page-05", "#page-08"];
@@ -87,7 +68,7 @@ export function ScrollCircuitPath() {
         if (el) {
           return getAbsoluteTop(el) + el.offsetHeight * 0.42;
         }
-        return (idx / (secSelectors.length - 1)) * h;
+        return (idx + 1) * 850;
       });
 
       const cx = w * 0.5;
@@ -98,10 +79,27 @@ export function ScrollCircuitPath() {
       const p1 = { x: leftSweep, y: Math.max(anchorY[1], p0.y + 350) };
       const p2 = { x: rightSweep, y: Math.max(anchorY[2], p1.y + 400) };
       const p3 = { x: leftSweep + (w * 0.05), y: Math.max(anchorY[3], p2.y + 450) };
-      const p4 = { x: cx, y: Math.min(h - 120, Math.max(anchorY[4], p3.y + 400)) };
+      const p4 = { x: cx, y: Math.max(anchorY[4], p3.y + 400) };
 
       pathStartY = p0.y;
       pathEndY = p4.y;
+
+      // Strictly bound SVG height to terminal node p4.y + 100px — never read or expand document scrollHeight
+      const boundedH = Math.ceil(pathEndY + 100);
+
+      maxScroll = Math.max(1, pathEndY - (window.innerHeight || 900) * 0.5);
+
+      if (svgRef.current) {
+        svgRef.current.setAttribute("viewBox", `0 0 ${w} ${boundedH}`);
+        svgRef.current.style.width = `${w}px`;
+        svgRef.current.style.height = `${boundedH}px`;
+      }
+
+      // Resize canvas for crisp HiDPI rendering
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       // Organic winding cubic Bézier path
       const d = [
@@ -371,12 +369,12 @@ export function ScrollCircuitPath() {
     window.addEventListener("resize", buildPath);
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
-    // Periodic path check for dynamically loaded elements
-    const pathCheckInterval = setInterval(buildPath, 3000);
+    // Settle layout once after initial dynamic fonts/images mount — no infinite interval
+    const settleTimer = setTimeout(buildPath, 1200);
 
     return () => {
       cancelAnimationFrame(animFrameId);
-      clearInterval(pathCheckInterval);
+      clearTimeout(settleTimer);
       window.removeEventListener("resize", buildPath);
       window.removeEventListener("mousemove", handleMouseMove);
     };

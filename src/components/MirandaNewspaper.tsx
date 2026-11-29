@@ -57,11 +57,6 @@ import { SiliconExplorerStage } from './motion/SiliconExplorerStage';
 import { TelegraphTicker } from './motion/TelegraphTicker';
 import { WaxSealManuscriptUnroll, type WaxSealHandle } from './motion/WaxSealManuscriptUnroll';
 
-const ScrollCircuitPath = lazy(() =>
-  import('./motion/ScrollCircuitPath').then((m) => ({
-    default: m.ScrollCircuitPath,
-  }))
-);
 
 const PAGE_SECTIONS = [
   { id: 'page-01', num: '01', roman: 'I', label: 'Front Page & Wire', short: 'Front Wire', edge: 'PAGE 01 · WIRE' },
@@ -602,12 +597,6 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
         </div>
       )}
 
-      {/* Real-time Smooth Scroll SVG Circuit Path Draw Animation (2D Mode only, deferred until scroll) */}
-      {viewMode !== '3d' && belowFoldReady && (
-        <Suspense fallback={null}>
-          <ScrollCircuitPath />
-        </Suspense>
-      )}
 
       {/* Floating Outside-Paper Page Rail (Sticky Page Markers - Only visible when reading newspaper in 2D mode) */}
       {viewMode !== '3d' && (
