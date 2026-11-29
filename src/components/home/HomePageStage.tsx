@@ -65,6 +65,8 @@ export function HomePageStage({ onScrollToNewspaper, alreadyAssembled = false }:
     }
   }, [alreadyAssembled]);
 
+  const assembledClass = alreadyAssembled ? "assembled" : "";
+
   return (
     <section 
       ref={sectionRef}
@@ -88,7 +90,7 @@ export function HomePageStage({ onScrollToNewspaper, alreadyAssembled = false }:
       <div 
         ref={artworkRef}
         id="home-artwork"
-        className="assemble-target absolute inset-0 pointer-events-none z-0 flex items-center justify-center overflow-hidden will-change-transform"
+        className={`assemble-target ${assembledClass} absolute inset-0 pointer-events-none z-0 flex items-center justify-center overflow-hidden will-change-transform`}
         style={{
           transform: "translate3d(0px, 0px, 0) scale(1.02)",
         }}
@@ -128,7 +130,7 @@ export function HomePageStage({ onScrollToNewspaper, alreadyAssembled = false }:
         {/* Apple Liquid Glass Pill Badge */}
         <div 
           id="home-pill"
-          className="assemble-target inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] uppercase tracking-widest text-white shadow-2xl"
+          className={`assemble-target ${assembledClass} inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[10px] uppercase tracking-widest text-white shadow-2xl`}
           style={{
             background: "rgba(18, 16, 13, 0.75)",
             backdropFilter: "blur(24px) saturate(190%)",
@@ -145,7 +147,7 @@ export function HomePageStage({ onScrollToNewspaper, alreadyAssembled = false }:
         {/* Master Nameplate Title with Deep Multi-Layered Drop Shadows */}
         <h1 
           id="home-title"
-          className="assemble-target text-5xl sm:text-7xl md:text-8xl font-serif font-black text-white tracking-tight leading-none min-h-[1.1em]"
+          className={`assemble-target ${assembledClass} text-5xl sm:text-7xl md:text-8xl font-serif font-black text-white tracking-tight leading-none min-h-[1.1em]`}
           style={{
             textShadow: `
               0 4px 12px rgba(0, 0, 0, 0.95),
@@ -160,7 +162,7 @@ export function HomePageStage({ onScrollToNewspaper, alreadyAssembled = false }:
 
         <p 
           id="home-subtitle"
-          className="assemble-target max-w-2xl mx-auto font-serif italic text-base sm:text-xl text-neutral-100 leading-snug"
+          className={`assemble-target ${assembledClass} max-w-2xl mx-auto font-serif italic text-base sm:text-xl text-neutral-100 leading-snug`}
           style={{
             textShadow: "0 2px 14px rgba(0,0,0,0.95), 0 8px 24px rgba(0,0,0,0.8)",
           }}
@@ -169,7 +171,7 @@ export function HomePageStage({ onScrollToNewspaper, alreadyAssembled = false }:
         </p>
 
         {/* One-Click Action to Enter Broadsheet */}
-        <div id="home-cta" className="assemble-target pt-4">
+        <div id="home-cta" className={`assemble-target ${assembledClass} pt-4`}>
           <button
             onClick={onScrollToNewspaper}
             className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full text-xs font-bold uppercase tracking-wider text-amber-300 hover:text-neutral-950 transition-all duration-300 shadow-[0_16px_36px_rgba(0,0,0,0.7)] hover:-translate-y-0.5 cursor-pointer hover:bg-amber-400"
@@ -188,7 +190,7 @@ export function HomePageStage({ onScrollToNewspaper, alreadyAssembled = false }:
       </div>
 
       {/* Bottom Hint Banner before Broadsheet */}
-      <div id="home-hint" className="assemble-target relative z-10 max-w-5xl mx-auto w-full text-center pb-4">
+      <div id="home-hint" className={`assemble-target ${assembledClass} relative z-10 max-w-5xl mx-auto w-full text-center pb-4`}>
         <button
           onClick={onScrollToNewspaper}
           className="text-[10px] uppercase tracking-widest text-white/80 hover:text-amber-300 transition-colors inline-flex items-center gap-2 font-bold cursor-pointer"

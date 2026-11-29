@@ -26,6 +26,64 @@ function sendYTCommand(iframe: HTMLIFrameElement | null | undefined, func: strin
   }
 }
 
+function getChannelMonogram(name: string) {
+  const clean = name.replace(/^(The\s+|Google\s+for\s+)/i, '');
+  const words = clean.trim().split(/\s+/);
+  if (words.length >= 2) {
+    return (words[0][0] + words[1][0]).toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase();
+}
+
+function getChannelGradient(name: string) {
+  const n = name.toLowerCase();
+  if (n.includes('openai')) return 'from-emerald-600 to-teal-800';
+  if (n.includes('deepmind')) return 'from-blue-600 to-indigo-800';
+  if (n.includes('nvidia')) return 'from-green-600 to-emerald-800';
+  if (n.includes('verge')) return 'from-rose-600 to-pink-800';
+  if (n.includes('wes')) return 'from-amber-600 to-yellow-800';
+  if (n.includes('techlinked')) return 'from-purple-600 to-indigo-800';
+  if (n.includes('berman')) return 'from-cyan-600 to-blue-800';
+  if (n.includes('wolfe')) return 'from-red-600 to-orange-800';
+  if (n.includes('chuck')) return 'from-orange-600 to-amber-800';
+  if (n.includes('google')) return 'from-blue-500 to-red-500';
+  if (n.includes('android')) return 'from-emerald-500 to-green-700';
+  return 'from-neutral-700 to-neutral-900';
+}
+
+function ChannelAvatar({
+  src,
+  name,
+  className = '',
+}: {
+  src?: string;
+  name: string;
+  className?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed || !src) {
+    return (
+      <div
+        className={`rounded-full flex items-center justify-center font-mono font-bold text-[10px] text-white bg-gradient-to-br shadow-inner shrink-0 ${getChannelGradient(name)} ${className}`}
+        title={name}
+      >
+        {getChannelMonogram(name)}
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={name}
+      onError={() => setFailed(true)}
+      className={`rounded-full object-cover shrink-0 ${className}`}
+      loading="lazy"
+    />
+  );
+}
+
 export function TechReelsStage() {
   const [reels, setReels] = useState<TechReelItem[]>(FALLBACK_TECH_REELS);
   const [selectedChannel, setSelectedChannel] = useState<string>('ALL');
@@ -227,15 +285,14 @@ export function TechReelsStage() {
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <img
+                <ChannelAvatar
                   src={ch.avatar}
-                  alt={ch.name}
-                  className={`w-8 h-8 rounded-full object-cover shrink-0 border-2 transition ${
+                  name={ch.name}
+                  className={`w-8 h-8 border-2 transition ${
                     isActive
                       ? 'border-[#D63B24] scale-105'
                       : 'border-white/20'
                   }`}
-                  loading="lazy"
                 />
                 {sidebarOpen && (
                   <div className="min-w-0 text-left">
@@ -399,13 +456,11 @@ export function TechReelsStage() {
               {currentReel.title}
             </h2>
             <div className="font-mono text-[11px] text-[#F5F3EE]/80 flex items-center gap-2">
-              {currentChannelMeta?.avatar && (
-                <img
-                  src={currentChannelMeta.avatar}
-                  alt={currentReel.channel}
-                  className="w-6 h-6 rounded-full object-cover border border-white/20"
-                />
-              )}
+              <ChannelAvatar
+                src={currentChannelMeta?.avatar}
+                name={currentReel.channel}
+                className="w-6 h-6 border border-white/20 text-[8px]"
+              />
               <span>{currentReel.channel}</span>
             </div>
           </div>

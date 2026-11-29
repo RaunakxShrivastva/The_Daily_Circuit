@@ -88,9 +88,7 @@ export default function App() {
   const handleViewChange = useCallback((mode: "3d" | "miranda" | "reels" | "research") => {
     setBroadsheetReady(true);
     setViewMode(mode);
-    if (mode === "reels" || mode === "research") {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, []);
 
   const handleIntroComplete = useCallback(() => {
@@ -162,15 +160,13 @@ export default function App() {
       )}
 
       {/* Impressionist Botanical Oil Painting Background - WebP GPU-composited fixed layer */}
-      {viewMode !== "3d" && (
-        <div
-          className="fixed inset-0 z-0 pointer-events-none bg-cover bg-center bg-no-repeat transition-opacity duration-500 will-change-transform"
-          style={{
-            backgroundImage: "url('/images/main_bg.webp')",
-            opacity: 0.88,
-          }}
-        />
-      )}
+      <div
+        className="fixed inset-0 z-0 pointer-events-none bg-cover bg-center bg-no-repeat transition-opacity duration-500 will-change-transform"
+        style={{
+          backgroundImage: "url('/images/main_bg.webp')",
+          opacity: 0.88,
+        }}
+      />
 
       {/* Soft Vignette Overlay for Depth & High-Contrast Reading */}
       <div
@@ -209,12 +205,15 @@ export default function App() {
             <TechReelsStage />
           </Suspense>
         ) : viewMode === "research" ? (
-          <Suspense fallback={<div className="min-h-screen flex items-center justify-center font-mono text-xs text-zinc-400">Loading Research Anatomy Workbench...</div>}>
-            <ResearchStage />
+          <Suspense fallback={<div className="min-h-screen flex items-center justify-center font-mono text-xs text-zinc-400">Loading Research Anatomy...</div>}>
+            <ResearchStage onBackToHome={() => handleViewChange("miranda")} />
           </Suspense>
         ) : (
           <>
-            <HomePageStage onScrollToNewspaper={handleScrollToNewspaper} />
+            <HomePageStage 
+              onScrollToNewspaper={handleScrollToNewspaper} 
+              alreadyAssembled={introDone}
+            />
             {(broadsheetReady || viewMode === "3d") && (
               <Suspense fallback={null}>
                 <MirandaNewspaper viewMode={viewMode} />

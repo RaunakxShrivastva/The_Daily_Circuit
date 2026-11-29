@@ -283,7 +283,7 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
   // Section Scrolling
   const scrollToSection = (id: string, sectionKey: string) => {
     setActiveSection(sectionKey);
-    if (viewMode !== "miranda") {
+    if (viewMode === "reels" || viewMode === "research") {
       onViewChange("miranda");
       setTimeout(() => {
         if (id === "home-stage" || id === "home") {
