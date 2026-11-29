@@ -6,6 +6,7 @@ import {
   VolumeX,
   ExternalLink,
   Tv,
+  Menu,
 } from 'lucide-react';
 import {
   CURATED_TECH_CHANNELS,
@@ -13,16 +14,30 @@ import {
   type TechReelItem,
 } from '../../data/techReels';
 
+function sendYTCommand(iframe: HTMLIFrameElement | null | undefined, func: string) {
+  if (!iframe?.contentWindow) return;
+  try {
+    iframe.contentWindow.postMessage(
+      JSON.stringify({ event: 'command', func, args: '' }),
+      '*'
+    );
+  } catch {
+    // ignore cross-origin postMessage errors before iframe init
+  }
+}
+
 export function TechReelsStage() {
   const [reels, setReels] = useState<TechReelItem[]>(FALLBACK_TECH_REELS);
   const [selectedChannel, setSelectedChannel] = useState<string>('ALL');
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
   const [muted, setMuted] = useState(true);
 
   const feedRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const iframeRefs = useRef<(HTMLIFrameElement | null)[]>([]);
 
-  // Silently fetch latest Shorts from /api/reels on mount (with curated fallback already ready)
+  // Silently fetch latest Shorts from /api/reels on mount
   useEffect(() => {
     let cancelled = false;
     fetch('/api/reels')
@@ -32,9 +47,7 @@ export function TechReelsStage() {
           setReels(data.reels);
         }
       })
-      .catch(() => {
-        // Keep fallback reels
-      });
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -53,7 +66,7 @@ export function TechReelsStage() {
     }
   }, [selectedChannel]);
 
-  // Instagram-style snap-scroll IntersectionObserver: detects whichever reel is in view
+  // Instagram-style snap-scroll IntersectionObserver
   useEffect(() => {
     const container = feedRef.current;
     if (!container) return;
@@ -81,6 +94,19 @@ export function TechReelsStage() {
 
     return () => io.disconnect();
   }, [filteredReels]);
+
+  // Zero-reload play/pause + mute sync via YouTube IFrame Player API postMessage
+  useEffect(() => {
+    iframeRefs.current.forEach((iframe, idx) => {
+      if (!iframe) return;
+      if (idx === activeIndex) {
+        sendYTCommand(iframe, muted ? 'mute' : 'unMute');
+        sendYTCommand(iframe, 'playVideo');
+      } else {
+        sendYTCommand(iframe, 'pauseVideo');
+      }
+    });
+  }, [activeIndex, muted]);
 
   const scrollToIndex = useCallback(
     (idx: number) => {
@@ -111,35 +137,77 @@ export function TechReelsStage() {
   }, [activeIndex, scrollToIndex]);
 
   const currentReel = filteredReels[activeIndex] ?? filteredReels[0];
+  const currentChannelMeta = CURATED_TECH_CHANNELS.find(
+    (c) => c.id === currentReel?.channelId
+  );
 
   return (
     <section
-      className="relative w-full h-screen pt-[68px] pb-4 px-3 sm:px-6 flex flex-col md:flex-row items-center justify-center gap-4 lg:gap-8 overflow-hidden select-none"
+      className="relative w-full h-screen pt-[68px] pb-4 px-3 sm:px-6 flex flex-col md:flex-row items-center justify-center gap-4 lg:gap-7 overflow-hidden select-none"
       aria-label="Curated Tech & AI Instagram-Style Reels"
     >
-      {/* LEFT SIDEBAR: Curated Tech & AI Channel Selector */}
+      {/* LEFT SIDEBAR: YouTube-Style Collapsible Channel Rail with Profile Pictures */}
       <aside
-        className="w-full md:w-[230px] shrink-0 z-20 flex md:flex-col gap-1.5 overflow-x-auto md:overflow-visible pb-1 md:pb-0 md:p-3.5 md:rounded-2xl md:bg-black/55 md:border md:border-white/12 md:backdrop-blur-md"
+        className={`w-full shrink-0 z-20 flex md:flex-col gap-1.5 overflow-x-auto md:overflow-visible pb-1 md:pb-0 md:p-2.5 md:rounded-2xl md:bg-black/60 md:border md:border-white/12 md:backdrop-blur-md transition-[width] duration-250 ease-out ${
+          sidebarOpen ? 'md:w-[244px]' : 'md:w-[68px]'
+        }`}
         aria-label="Tech Channels"
       >
-        <div className="hidden md:flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#F5F3EE]/50 px-2 pb-1.5 mb-1 border-b border-white/10">
-          <Tv size={11} className="text-[#D63B24]" />
-          <span>CHANNELS</span>
+        {/* Collapse / Expand Toggle Row (Desktop) */}
+        <div
+          className={`hidden md:flex items-center pb-2 mb-1 border-b border-white/10 ${
+            sidebarOpen ? 'justify-between px-1.5' : 'justify-center'
+          }`}
+        >
+          {sidebarOpen && (
+            <span className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#F5F3EE]/55">
+              CHANNELS
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen((o) => !o)}
+            className="w-8 h-8 rounded-xl hover:bg-white/10 text-[#F5F3EE]/80 flex items-center justify-center transition cursor-pointer"
+            title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+            aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+          >
+            <Menu size={16} />
+          </button>
         </div>
 
+        {/* All Tech & AI Button */}
         <button
           type="button"
           onClick={() => setSelectedChannel('ALL')}
-          className={`shrink-0 text-left px-3 py-2 rounded-xl font-mono text-[11px] tracking-wide transition cursor-pointer flex items-center justify-between gap-2 ${
+          title="All Tech & AI"
+          className={`shrink-0 rounded-xl font-mono text-[11px] tracking-wide transition cursor-pointer flex items-center gap-2.5 ${
+            sidebarOpen ? 'px-2.5 py-2 justify-between' : 'md:p-1.5 md:justify-center px-3 py-2'
+          } ${
             selectedChannel === 'ALL'
               ? 'bg-[#D63B24] text-white font-bold shadow-[0_0_16px_rgba(214,59,36,0.35)]'
-              : 'bg-black/50 md:bg-transparent text-[#F5F3EE]/75 hover:bg-white/10 hover:text-white border border-white/10 md:border-0'
+              : 'bg-black/50 md:bg-transparent text-[#F5F3EE]/80 hover:bg-white/10 hover:text-white border border-white/10 md:border-0'
           }`}
         >
-          <span>All Tech &amp; AI</span>
-          <span className="text-[9.5px] opacity-75 tabular-nums">{reels.length}</span>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center ${
+                selectedChannel === 'ALL'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-white/10 text-[#F5F3EE]'
+              }`}
+            >
+              <Tv size={15} />
+            </div>
+            {sidebarOpen && <span className="truncate">All Tech &amp; AI</span>}
+          </div>
+          {sidebarOpen && (
+            <span className="text-[9.5px] opacity-75 tabular-nums shrink-0">
+              {reels.length}
+            </span>
+          )}
         </button>
 
+        {/* Channel Avatars + Names */}
         {CURATED_TECH_CHANNELS.map((ch) => {
           const count = reels.filter((r) => r.channelId === ch.id).length;
           const isActive = selectedChannel === ch.id;
@@ -148,25 +216,50 @@ export function TechReelsStage() {
               key={ch.id}
               type="button"
               onClick={() => setSelectedChannel(ch.id)}
-              className={`shrink-0 text-left px-3 py-2 rounded-xl font-mono text-[11px] tracking-wide transition cursor-pointer flex items-center justify-between gap-2 ${
+              title={`${ch.name} · ${ch.topic}`}
+              className={`shrink-0 rounded-xl font-mono text-[11px] tracking-wide transition cursor-pointer flex items-center gap-2.5 ${
+                sidebarOpen ? 'px-2.5 py-1.5 justify-between' : 'md:p-1.5 md:justify-center px-2.5 py-1.5'
+              } ${
                 isActive
                   ? 'bg-[#F5F3EE] text-[#121214] font-bold'
-                  : 'bg-black/50 md:bg-transparent text-[#F5F3EE]/75 hover:bg-white/10 hover:text-white border border-white/10 md:border-0'
+                  : 'bg-black/50 md:bg-transparent text-[#F5F3EE]/80 hover:bg-white/10 hover:text-white border border-white/10 md:border-0'
               }`}
             >
-              <div className="truncate">
-                <div className="truncate">{ch.name}</div>
-                <div className={`hidden md:block text-[8.5px] uppercase tracking-wider ${isActive ? 'text-[#121214]/60' : 'text-[#F5F3EE]/40'}`}>
-                  {ch.topic}
-                </div>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <img
+                  src={ch.avatar}
+                  alt={ch.name}
+                  className={`w-8 h-8 rounded-full object-cover shrink-0 border-2 transition ${
+                    isActive
+                      ? 'border-[#D63B24] scale-105'
+                      : 'border-white/20'
+                  }`}
+                  loading="lazy"
+                />
+                {sidebarOpen && (
+                  <div className="min-w-0 text-left">
+                    <div className="truncate">{ch.name}</div>
+                    <div
+                      className={`hidden md:block text-[8.5px] uppercase tracking-wider truncate ${
+                        isActive ? 'text-[#121214]/60' : 'text-[#F5F3EE]/40'
+                      }`}
+                    >
+                      {ch.topic}
+                    </div>
+                  </div>
+                )}
               </div>
-              <span className="text-[9.5px] opacity-70 tabular-nums shrink-0">{count}</span>
+              {sidebarOpen && (
+                <span className="text-[9.5px] opacity-70 tabular-nums shrink-0">
+                  {count}
+                </span>
+              )}
             </button>
           );
         })}
       </aside>
 
-      {/* CENTER: Instagram-Style Continuous Vertical Snap-Scroll Feed */}
+      {/* CENTER: Instagram-Style Continuous Vertical Snap-Scroll Feed (Preloaded Window) */}
       <div className="flex items-center justify-center gap-3 sm:gap-5 z-20 min-h-0 flex-1 md:flex-initial">
         <div
           ref={feedRef}
@@ -178,8 +271,10 @@ export function TechReelsStage() {
           }}
         >
           {filteredReels.map((reel, idx) => {
-            const isActive = idx === activeIndex;
-            const isNear = Math.abs(idx - activeIndex) <= 1;
+            // Sliding preloaded iframe window: keeps previous 1 + current + next 2 pre-buffered!
+            const shouldMountIframe = idx >= activeIndex - 1 && idx <= activeIndex + 2;
+            const isNear = Math.abs(idx - activeIndex) <= 3;
+
             return (
               <div
                 key={reel.videoId}
@@ -189,23 +284,32 @@ export function TechReelsStage() {
                 data-index={idx}
                 className="relative w-full h-full snap-start snap-always shrink-0 overflow-hidden bg-[#0e0e11]"
               >
-                {/* Crisp Thumbnail Layer (always visible while iframe loads) */}
+                {/* Crisp Thumbnail Layer (instant visual while pre-buffering) */}
                 {isNear && (
                   <img
                     src={`https://i.ytimg.com/vi/${reel.videoId}/hqdefault.jpg`}
                     alt={reel.title}
-                    className="absolute inset-0 w-full h-full object-cover opacity-80"
+                    className="absolute inset-0 w-full h-full object-cover opacity-85"
                     loading="lazy"
                   />
                 )}
 
-                {/* Official YouTube Embed (only mounted for active slide for 60fps scroll) */}
-                {isActive && (
+                {/* Preloaded Official YouTube Embed (zero reload on scroll & zero reload on mute!) */}
+                {shouldMountIframe && (
                   <iframe
-                    key={`${reel.videoId}-${muted ? 'm' : 'u'}`}
-                    src={`https://www.youtube.com/embed/${reel.videoId}?autoplay=1&mute=${
-                      muted ? 1 : 0
-                    }&loop=1&playlist=${reel.videoId}&playsinline=1&rel=0`}
+                    ref={(el) => {
+                      iframeRefs.current[idx] = el;
+                    }}
+                    key={reel.videoId}
+                    src={`https://www.youtube.com/embed/${reel.videoId}?enablejsapi=1&autoplay=${
+                      idx === activeIndex ? 1 : 0
+                    }&mute=1&loop=1&playlist=${reel.videoId}&playsinline=1&rel=0`}
+                    onLoad={() => {
+                      if (idx === activeIndex) {
+                        sendYTCommand(iframeRefs.current[idx], muted ? 'mute' : 'unMute');
+                        sendYTCommand(iframeRefs.current[idx], 'playVideo');
+                      }
+                    }}
                     title={reel.title}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
@@ -290,11 +394,17 @@ export function TechReelsStage() {
               <span className="w-1.5 h-1.5 rounded-full bg-[#30D158] animate-pulse" />
               <span>{currentReel.topic}</span>
             </div>
-            <h2 className="font-serif text-[17px] font-bold leading-snug mb-2">
+            <h2 className="font-serif text-[17px] font-bold leading-snug mb-3">
               {currentReel.title}
             </h2>
-            <div className="font-mono text-[11px] text-[#F5F3EE]/70 flex items-center gap-1.5">
-              <Tv size={12} className="text-[#D63B24]" />
+            <div className="font-mono text-[11px] text-[#F5F3EE]/80 flex items-center gap-2">
+              {currentChannelMeta?.avatar && (
+                <img
+                  src={currentChannelMeta.avatar}
+                  alt={currentReel.channel}
+                  className="w-6 h-6 rounded-full object-cover border border-white/20"
+                />
+              )}
               <span>{currentReel.channel}</span>
             </div>
           </div>
