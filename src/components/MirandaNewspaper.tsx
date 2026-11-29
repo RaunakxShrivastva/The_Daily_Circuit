@@ -55,7 +55,7 @@ import { PromptDuelStage } from './motion/PromptDuelStage';
 import { MobileSatelliteStage } from './motion/MobileSatelliteStage';
 import { SiliconExplorerStage } from './motion/SiliconExplorerStage';
 import { TelegraphTicker } from './motion/TelegraphTicker';
-import { WaxSealManuscriptUnroll } from './motion/WaxSealManuscriptUnroll';
+import { WaxSealManuscriptUnroll, type WaxSealHandle } from './motion/WaxSealManuscriptUnroll';
 
 const ScrollCircuitPath = lazy(() =>
   import('./motion/ScrollCircuitPath').then((m) => ({
@@ -212,10 +212,11 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('page-01');
   const [showPageRail, setShowPageRail] = useState(false);
-  const [paperScale, setPaperScale] = useState(0.96);
-  const [paperOpacity, setPaperOpacity] = useState(0.7);
-  const [unrollProgress, setUnrollProgress] = useState(0);
   const [maxRollTravel, setMaxRollTravel] = useState(2100);
+  const maxRollTravelRef = useRef(2100);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const curtainRef = useRef<HTMLDivElement>(null);
+  const waxSealRef = useRef<WaxSealHandle>(null);
 
   const [pipelineEdition, setPipelineEdition] = useState<any>(null);
   const [belowFoldReady, setBelowFoldReady] = useState(false);
@@ -311,10 +312,13 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
       const p1El = document.getElementById('page-01');
       if (p1El) {
         // Roll all the way through the end of the front page (Page 1) down to the bottom divider
-        const travel = p1El.offsetTop + p1El.offsetHeight + 80;
-        setMaxRollTravel(Math.max(travel, 2000));
+        const travel = Math.max(p1El.offsetTop + p1El.offsetHeight + 80, 2000);
+        maxRollTravelRef.current = travel;
+        setMaxRollTravel(travel);
       } else {
-        setMaxRollTravel(Math.max((window.innerHeight || 900) * 1.8, 2000));
+        const travel = Math.max((window.innerHeight || 900) * 1.8, 2000);
+        maxRollTravelRef.current = travel;
+        setMaxRollTravel(travel);
       }
     };
     calcMaxTravel();
@@ -342,17 +346,45 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
     let targetUnroll = 0;
     let currentUnroll = 0;
 
-    // Smooth physics lerp loop that sleeps when settled (zero idle CPU)
+    const applyUnrollVisuals = (p: number) => {
+      waxSealRef.current?.setProgress(p);
+
+      const unrollRatio = Math.min(1, Math.max(0, (p - 0.20) / 0.78));
+      const revealedHeight = Math.round(unrollRatio * maxRollTravelRef.current);
+
+      if (curtainRef.current) {
+        if (p >= 0.98) {
+          curtainRef.current.style.display = 'none';
+        } else {
+          curtainRef.current.style.display = 'block';
+          curtainRef.current.style.transform = `translate3d(0, ${revealedHeight + 24}px, 0)`;
+        }
+      }
+
+      if (sheetRef.current) {
+        if (p >= 0.98) {
+          sheetRef.current.style.transform = 'none';
+          sheetRef.current.style.opacity = '1';
+        } else {
+          const rotX = ((1 - p) * -6).toFixed(2);
+          const sc = (0.97 + p * 0.03).toFixed(4);
+          sheetRef.current.style.transform = `perspective(1400px) rotateX(${rotX}deg) scale(${sc})`;
+          sheetRef.current.style.opacity = p < 0.04 ? '0' : Math.min(1, p * 2.2).toFixed(3);
+        }
+      }
+    };
+
+    // Smooth physics lerp loop that sleeps when settled (zero React re-renders, zero idle CPU)
     const updateLoop = () => {
       const diff = targetUnroll - currentUnroll;
       if (Math.abs(diff) > 0.001) {
-        currentUnroll += diff * 0.14;
-        setUnrollProgress(currentUnroll);
+        currentUnroll += diff * 0.16;
+        applyUnrollVisuals(currentUnroll);
         animFrameId = requestAnimationFrame(updateLoop);
       } else {
         if (currentUnroll !== targetUnroll) {
           currentUnroll = targetUnroll;
-          setUnrollProgress(currentUnroll);
+          applyUnrollVisuals(currentUnroll);
         }
         animFrameId = 0;
       }
@@ -362,11 +394,6 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
       const scrollY = window.scrollY;
       const homeHeight = window.innerHeight || 850;
       setShowPageRail(scrollY > homeHeight * 0.7);
-
-      // Smooth GPU scale & opacity resolve as user scrolls from Home Space into Newspaper
-      const progress = Math.min(1, Math.max(0, (scrollY - homeHeight * 0.4) / 700));
-      setPaperScale(0.97 + progress * 0.03);
-      setPaperOpacity(Math.min(1, progress * 1.5));
 
       // Second-Page Scroll Runway: Unroll begins as second page enters viewport
       const scrollStart = homeHeight * 0.45;
@@ -560,10 +587,6 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
     ? wireStories 
     : wireStories.filter(s => s.kicker.toLowerCase().includes(filterTag.toLowerCase()) || s.tags.some(t => t.toLowerCase().includes(filterTag.toLowerCase())));
 
-  // Progressive 3D Manuscript Unroll Calculations (Synchronized with Wax Seal crack)
-  const unrollRatio = Math.min(1, Math.max(0, (unrollProgress - 0.20) / 0.78));
-  const revealedHeight = Math.round(unrollRatio * maxRollTravel);
-
   return (
     <div className="miranda-canvas">
       {/* Texture Grain Overlay */}
@@ -636,9 +659,9 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
           </div>
         </div>
       ) : (
-        <div className="relative max-w-[1260px] mx-auto mt-16 sm:mt-24">
+        <div className="relative max-w-[1260px] mx-auto mt-16 sm:mt-24 overflow-hidden">
           <WaxSealManuscriptUnroll 
-            scrollProgress={unrollProgress}
+            ref={waxSealRef}
             maxRollTravel={maxRollTravel}
             onBreakSeal={() => {
               const homeHeight = window.innerHeight || 850;
@@ -646,16 +669,23 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
             }}
           />
 
-          {/* Main Printed Broadsheet Container with 3D Perspective Unroll */}
+          {/* GPU-Composited Curtain Mask (replaces expensive clip-path repaint) */}
+          <div
+            ref={curtainRef}
+            className="absolute inset-0 z-20 pointer-events-none will-change-transform"
+            style={{ background: '#0a0a0c', transform: 'translate3d(0, 24px, 0)' }}
+            aria-hidden="true"
+          />
+
+          {/* Main Printed Broadsheet Container with GPU-Only Unroll */}
           <div 
-            className="miranda-sheet transition-all duration-75 will-change-transform"
+            ref={sheetRef}
+            className="miranda-sheet will-change-transform"
             data-perch="true"
             data-mascot-note="Edition #143 Broadsheet. Continuous 8-page infinite signal feed."
             style={{
-              clipPath: unrollProgress < 0.98 ? `inset(0 0 calc(100% - ${revealedHeight + 24}px) 0)` : undefined,
-              transform: `perspective(1400px) rotateX(${((1 - unrollProgress) * -10).toFixed(2)}deg) scale(${paperScale.toFixed(3)})`,
               transformOrigin: 'top center',
-              opacity: unrollProgress < 0.04 ? 0 : paperOpacity,
+              opacity: 0,
             }}
           >
         {/* Glowing Copper PCB Reading Spine on the left paper edge */}
