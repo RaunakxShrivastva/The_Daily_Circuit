@@ -1,5 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import {
+  IconBrandX,
+  IconBrandYoutube,
+  IconBrandInstagram,
+  IconBrandGmail,
+  IconBrandGithub,
+} from "@tabler/icons-react";
 import { sendZapierSubscribe } from "../../lib/zapier";
 
 export function EditorialCurtainFooter({ viewMode = 'miranda' }: { viewMode?: '3d' | 'miranda' } = {}) {
@@ -620,89 +627,73 @@ export function EditorialCurtainFooter({ viewMode = 'miranda' }: { viewMode?: '3
       `}</style>
 
       {/* =========================================================================
-           1. ARCHITECTURAL CURTAIN PREVIEW SECTION (2D Mode only)
+           1. ARCHITECTURAL CURTAIN PREVIEW SECTION (End Page - Dedicated Full Page)
            ========================================================================= */}
-      {viewMode !== '3d' && (
-        <section
-          id="curtainSection"
-          className="curtain-sheet w-full min-h-[50vh] flex flex-col justify-between px-6 sm:px-12 py-10 sm:py-12 text-zinc-100 select-none"
-        >
-          <div className="max-w-7xl w-full mx-auto flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#FF453A] shadow-[0_0_10px_#FF453A]" />
-              <span className="font-mono text-[11px] font-semibold tracking-[0.22em] uppercase text-[#F5F5F7]">
-                THE DAILY CIRCUIT
-              </span>
-            </div>
-            <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#8E8E93]">
-              ISSUE #142 · FINITE BROADSHEET
+      <section
+        id="curtainSection"
+        className="curtain-sheet w-full min-h-screen flex flex-col justify-between px-6 sm:px-12 py-12 text-zinc-100 select-none relative z-10"
+      >
+        <div className="max-w-7xl w-full mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#FF453A] shadow-[0_0_10px_#FF453A]" />
+            <span className="font-mono text-[11px] font-semibold tracking-[0.22em] uppercase text-[#F5F5F7]">
+              THE DAILY CIRCUIT
             </span>
           </div>
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#8E8E93]">
+            {viewMode === '3d' ? 'ISSUE #142 · 3D TACTILE EDITION' : 'ISSUE #142 · FINITE BROADSHEET'}
+          </span>
+        </div>
 
-          <div className="max-w-4xl w-full mx-auto text-center my-auto py-10 flex flex-col items-center justify-center">
-            <p className="font-mono text-[11.5px] uppercase tracking-[0.28em] text-[#FF453A] font-semibold mb-3">
-              END OF TODAY&apos;S SIGNAL
-            </p>
-            <h2 className="text-4xl sm:text-6xl md:text-7xl font-serif leading-[0.98] tracking-tight text-[#F5F5F7] font-normal">
-              Zero infinite feeds.<br />
-              <span className="italic text-white/65">Go build something real.</span>
-            </h2>
-            <p className="mt-4 max-w-lg mx-auto text-xs sm:text-sm text-[#8E8E93] leading-relaxed">
-              Scroll down to draw back the curtain and experience the elastic tension border, live press telemetry, and crowd spotlight wordmark.
-            </p>
+        <div className="max-w-4xl w-full mx-auto text-center my-auto py-12 flex flex-col items-center justify-center">
+          <p className="font-mono text-[11.5px] uppercase tracking-[0.28em] text-[#FF453A] font-semibold mb-3">
+            END OF TODAY&apos;S SIGNAL
+          </p>
+          <h2 className="text-4xl sm:text-6xl md:text-7xl font-serif leading-[0.98] tracking-tight text-[#F5F5F7] font-normal">
+            Zero infinite feeds.<br />
+            <span className="italic text-white/65">Go build something real.</span>
+          </h2>
+          <p className="mt-4 max-w-lg mx-auto text-xs sm:text-sm text-[#8E8E93] leading-relaxed">
+            You have reached the terminus of today&apos;s 8-page dispatch. Scroll down to draw back the curtain and experience the editorial colophon, press telemetry, and community links.
+          </p>
 
-            <div className="mt-8 flex flex-col items-center gap-4">
-              <button
-                type="button"
-                onClick={() => {
-                  playClick(620);
-                  document.getElementById("editorialFooter")?.scrollIntoView({ behavior: "smooth" });
-                }}
-                className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-[#F5F5F7] text-black font-mono text-xs font-semibold uppercase tracking-[0.16em] hover:bg-[#FF453A] hover:text-white transition-all shadow-[0_12px_36px_rgba(255,69,58,0.22)] cursor-pointer active:scale-95"
-              >
-                <span>Jump to Footer</span>
-                <span>↓</span>
-              </button>
+          <div className="mt-8 flex flex-col items-center gap-4">
+            <button
+              type="button"
+              onClick={() => {
+                playClick(620);
+                document.getElementById("editorialFooter")?.scrollIntoView({ behavior: "smooth" });
+              }}
+              className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-[#F5F5F7] text-black font-mono text-xs font-semibold uppercase tracking-[0.16em] hover:bg-[#FF453A] hover:text-white transition-all shadow-[0_12px_36px_rgba(255,69,58,0.22)] cursor-pointer active:scale-95"
+            >
+              <span>Jump to Footer</span>
+              <span>↓</span>
+            </button>
 
-              <div className="flex flex-col items-center gap-1.5">
-                <span className="font-mono text-[9.5px] uppercase tracking-[0.24em] text-[#8E8E93]">
-                  Scroll to experience the Curtain Reveal ↓
-                </span>
-                <div className="w-px h-8 bg-white/15 relative overflow-hidden">
-                  <div className="w-full h-3 bg-gradient-to-b from-transparent via-[#FF453A] to-white scroll-drop-bar" />
-                </div>
+            <div className="flex flex-col items-center gap-1.5">
+              <span className="font-mono text-[9.5px] uppercase tracking-[0.24em] text-[#8E8E93]">
+                Scroll to experience the Curtain Reveal ↓
+              </span>
+              <div className="w-px h-8 bg-white/15 relative overflow-hidden">
+                <div className="w-full h-3 bg-gradient-to-b from-transparent via-[#FF453A] to-white scroll-drop-bar" />
               </div>
             </div>
           </div>
+        </div>
 
-          <div className="max-w-7xl w-full mx-auto flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-white/30">
-            <span>PAGE 08 / 08 COMPLETE</span>
-            <span>CURTAIN REVEAL ACTIVE</span>
-          </div>
-        </section>
-      )}
+        <div className="max-w-7xl w-full mx-auto flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-white/30">
+          <span>PAGE 08 / 08 COMPLETE</span>
+          <span>CURTAIN REVEAL ACTIVE · SCROLL DOWN FOR COLOPHON</span>
+        </div>
+      </section>
 
       {/* =========================================================================
-           2. CENTERPIECE: ULTRA-MINIMAL ANIMATED EDITORIAL FOOTER
+           2. CENTERPIECE: ULTRA-MINIMAL ANIMATED EDITORIAL FOOTER (Dedicated Full Page)
            ========================================================================= */}
       <footer
         id="editorialFooter"
-        className="w-full flex flex-col justify-between bg-[#08080A] text-[#F5F5F7] pt-4 pb-8 relative z-10"
+        className="w-full min-h-screen flex flex-col justify-between bg-[#08080A] text-[#F5F5F7] pt-8 pb-10 relative z-10"
       >
-        {/* End of Signal Header in 3D Mode */}
-        {viewMode === '3d' && (
-          <div className="max-w-7xl w-full mx-auto px-6 sm:px-12 pt-4 pb-4 mb-2 flex items-center justify-between border-b border-white/[0.08]">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2 h-2 rounded-full bg-[#FF453A] animate-pulse" />
-              <span className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-[#FF453A] font-bold">
-                END OF TODAY&apos;S SIGNAL · 3D EDITION COMPLETE
-              </span>
-            </div>
-            <span className="font-mono text-[9.5px] uppercase tracking-widest text-[#8E8E93]">
-              ZERO INFINITE FEEDS · FINITE BY DESIGN
-            </span>
-          </div>
-        )}
         {/* SIGNATURE ANIMATION 1: ELASTIC TENSION STRING TOP BORDER */}
         <div
           ref={elasticZoneRef}
@@ -821,22 +812,24 @@ export function EditorialCurtainFooter({ viewMode = 'miranda' }: { viewMode?: '3
 
               <div>
                 <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/35 mb-5">
-                  ARCHITECTURE
+                  CONNECT & DESK
                 </div>
                 <ul className="space-y-2.5">
-                  {["3D Broadsheet", "Archive Stack", "Signal Methodology", "RSS / JSON"].map((link) => (
-                    <li key={link}>
+                  {[
+                    { label: "Email Editor", href: "mailto:thedailycircuit.news@gmail.com" },
+                    { label: "Follow on X", href: "https://x.com/DCdailycircuit" },
+                    { label: "YouTube Studio", href: "https://www.youtube.com/@TheDailyCircuit-news" },
+                    { label: "Instagram Desk", href: "https://www.instagram.com/thedailycircuit.news/" },
+                  ].map((item) => (
+                    <li key={item.label}>
                       <a
-                        href="#curtainSection"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          playClick(540);
-                          showToast(`Navigating to ${link}`);
-                          window.scrollTo({ top: 0, behavior: "smooth" });
-                        }}
+                        href={item.href}
+                        target={item.href.startsWith("mailto:") ? undefined : "_blank"}
+                        rel="noopener noreferrer"
+                        onClick={() => playClick(540)}
                         className="mag-link"
                       >
-                        <span>{link}</span>
+                        <span>{item.label}</span>
                         <span className="link-arrow">↗</span>
                       </a>
                     </li>
@@ -892,23 +885,46 @@ export function EditorialCurtainFooter({ viewMode = 'miranda' }: { viewMode?: '3
                 </p>
               </form>
 
-              {/* Social Circles */}
-              <div className="flex items-center gap-3 pt-1">
+              {/* Social Circles with proper brand SVG icons */}
+              <div className="flex items-center gap-2.5 pt-1">
                 {[
-                  { label: "GitHub", href: "https://github.com/RaunakxShrivastva/The_Daily_Circuit" },
-                  { label: "X / Feed", href: "https://twitter.com" },
-                  { label: "Mail", href: "mailto:press@thedailycircuit.dev" },
+                  {
+                    label: "X (Twitter)",
+                    href: "https://x.com/DCdailycircuit",
+                    icon: <IconBrandX size={17} stroke={1.6} />,
+                  },
+                  {
+                    label: "YouTube",
+                    href: "https://www.youtube.com/@TheDailyCircuit-news",
+                    icon: <IconBrandYoutube size={17} stroke={1.6} />,
+                  },
+                  {
+                    label: "Instagram",
+                    href: "https://www.instagram.com/thedailycircuit.news/",
+                    icon: <IconBrandInstagram size={17} stroke={1.6} />,
+                  },
+                  {
+                    label: "Gmail",
+                    href: "mailto:thedailycircuit.news@gmail.com",
+                    icon: <IconBrandGmail size={17} stroke={1.6} />,
+                  },
+                  {
+                    label: "GitHub",
+                    href: "https://github.com/RaunakxShrivastva/The_Daily_Circuit",
+                    icon: <IconBrandGithub size={17} stroke={1.6} />,
+                  },
                 ].map((s) => (
                   <a
                     key={s.label}
                     href={s.href}
-                    target="_blank"
-                    rel="noreferrer"
+                    target={s.href.startsWith("mailto:") ? undefined : "_blank"}
+                    rel="noopener noreferrer"
                     onClick={() => playClick(520)}
-                    className="w-9 h-9 rounded-full flex items-center justify-center bg-white/[0.035] border border-white/10 text-[#A1A1A6] hover:text-white hover:border-white/30 hover:bg-white/10 transition-all cursor-pointer text-xs font-mono"
+                    className="w-9 h-9 rounded-full flex items-center justify-center bg-white/[0.04] border border-white/10 text-[#A1A1A6] hover:text-white hover:border-white/35 hover:bg-white/10 hover:scale-110 active:scale-95 transition-all cursor-pointer shadow-sm"
                     title={s.label}
+                    aria-label={s.label}
                   >
-                    {s.label[0]}
+                    {s.icon}
                   </a>
                 ))}
               </div>

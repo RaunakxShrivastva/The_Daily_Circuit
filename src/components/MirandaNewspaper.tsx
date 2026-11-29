@@ -230,7 +230,11 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
       }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const timer = setTimeout(() => setBelowFoldReady(true), 1500);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      clearTimeout(timer);
+    };
   }, [belowFoldReady]);
 
   // 3D Mode Scroll Runway Pinning State:
