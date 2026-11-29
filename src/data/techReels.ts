@@ -14,31 +14,31 @@ export const CURATED_TECH_CHANNELS = [
     id: 'UCawZsQWqfGSbCI5yjkdVkTA',
     name: 'Matthew Berman',
     topic: 'AI Models',
-    avatar: 'https://yt3.googleusercontent.com/1X83USLZjNCWy21jOEP9rhsLujx6airwI-ANVsBhWMoErFuUkbx6-tDBjM-OAaIwxDv8MoUlHUk=s176-c-k-c0x00ffffff-no-rj',
+    avatar: '/images/channels/matthew-berman.jpg',
   },
   {
     id: 'UChpleBmo18P08aKCIgti38g',
     name: 'Matt Wolfe',
     topic: 'AI News',
-    avatar: 'https://yt3.googleusercontent.com/Xfsv8L8S4Dt2PPpgaexoMluK9gkm4H77TY-Sae7DbY8qKSaGI0FOS_uzw65kxVtdQlYvc02bB6k=s176-c-k-c0x00ffffff-no-rj',
+    avatar: '/images/channels/matt-wolfe.jpg',
   },
   {
     id: 'UC9x0AN7BWHpCDHSm9NiJFJQ',
     name: 'NetworkChuck',
     topic: 'Systems & Cloud',
-    avatar: 'https://yt3.googleusercontent.com/ytc/AIdro_k01-_GpvVZW8w4ULtaQaa55ls8aMf2a5dXhIe56pjMvG0=s176-c-k-c0x00ffffff-no-rj',
+    avatar: '/images/channels/networkchuck.jpg',
   },
   {
     id: 'UC_x5XG1OV2P6uZZ5FSM9Ttw',
     name: 'Google for Developers',
     topic: 'AI & Web',
-    avatar: 'https://yt3.googleusercontent.com/r99eRlOesQkJe7pOzDY4JazAlhidoVp-0syxBnYjfeHdmUXGa5zOxcozaxKF2oPHg3RkglecZQ=s176-c-k-c0x00ffffff-no-rj',
+    avatar: '/images/channels/google-devs.jpg',
   },
   {
     id: 'UCVHFbqXqoYvEWM1Ddxl0QDg',
     name: 'Android Developers',
     topic: 'Mobile & Dev',
-    avatar: 'https://yt3.googleusercontent.com/EHeb-8tJrP7zx3CtbC_toKOJDlhQdyRKPv5CLAAP8Ep5AyxXUvQ_qpK7KgNzMr97eHj_MEuuv5w=s176-c-k-c0x00ffffff-no-rj',
+    avatar: '/images/channels/android-devs.jpg',
   },
 ];
 
