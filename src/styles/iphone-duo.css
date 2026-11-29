@@ -69,6 +69,16 @@
   height: 440px;
   transform-style: preserve-3d;
   will-change: transform;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.duo-assembly.is-flat-reading {
+  transform-style: flat !important;
+}
+
+.duo-assembly.is-scrubbing,
+.duo-assembly.is-scrubbing .duo-half {
+  transition: none !important;
 }
 
 /* Central Titanium Micro-Hinge Spine at x = 335px */
@@ -95,6 +105,7 @@
   height: var(--half-h);
   transform-style: preserve-3d;
   will-change: transform;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .duo-left-half {
@@ -328,14 +339,12 @@
   left: 6px;
   width: 668px;
   height: 428px;
-  border-radius: 30px;
-  transform: translateZ(3px);
-  transform-style: preserve-3d;
-  perspective: 2400px;
+  border-radius: 26px;
+  transform-style: flat;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.22s ease;
-  z-index: 40;
+  z-index: 60;
   user-select: none;
   touch-action: none;
 }

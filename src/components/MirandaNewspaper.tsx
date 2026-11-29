@@ -241,6 +241,9 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
   useEffect(() => {
     if (viewMode !== '3d') return;
 
+    const STAGES = [0, 0.25, 0.5, 0.75, 1.0];
+    let lastWheelLock = 0;
+
     const handleScroll = () => {
       if (!runwayRef.current) return;
       const rect = runwayRef.current.getBoundingClientRect();
@@ -250,9 +253,57 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
       setRunwayProgress(progress);
     };
 
+    const handleWheel = (e: WheelEvent) => {
+      if (!runwayRef.current) return;
+      const rect = runwayRef.current.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // Only intercept wheel when sticky 3D stage fills the viewport
+      const isPinned = rect.top <= 12 && rect.bottom >= vh - 12;
+      if (!isPinned) return;
+
+      const maxScroll = rect.height - vh;
+      if (maxScroll <= 0) return;
+      const progress = Math.max(0, Math.min(1, -rect.top / maxScroll));
+
+      // Find nearest stage (0..4)
+      let curStage = 0;
+      let minDist = 999;
+      STAGES.forEach((s, idx) => {
+        const d = Math.abs(progress - s);
+        if (d < minDist) {
+          minDist = d;
+          curStage = idx;
+        }
+      });
+
+      const dir = e.deltaY > 12 ? 1 : e.deltaY < -12 ? -1 : 0;
+      if (dir === 0) return;
+
+      // Allow scrolling past Stage 4 down to MacBook, or past Stage 0 up to Home
+      if ((dir > 0 && curStage >= 4) || (dir < 0 && curStage <= 0)) {
+        return;
+      }
+
+      e.preventDefault();
+      const now = Date.now();
+      if (now - lastWheelLock < 650) return;
+      lastWheelLock = now;
+
+      const nextStage = Math.max(0, Math.min(4, curStage + dir));
+      const sectionTop = window.scrollY + rect.top;
+      const targetY = sectionTop + STAGES[nextStage] * maxScroll;
+
+      setRunwayProgress(STAGES[nextStage]);
+      window.scrollTo({ top: targetY, behavior: 'auto' });
+    };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('wheel', handleWheel, { passive: false });
     handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('wheel', handleWheel);
+    };
   }, [viewMode]);
 
   useEffect(() => {

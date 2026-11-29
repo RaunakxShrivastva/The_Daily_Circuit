@@ -323,16 +323,25 @@ export function IPhoneDuoStage({
     return () => window.removeEventListener('mousemove', handleMove);
   }, []);
 
-  // Jump to specific spread (0..3) using Turn.js paper curl animation
+  // Jump to specific spread (0..3) using Turn.js full page curl animation
   const goToSpread = useCallback((targetSpread: number, silent = false) => {
     const clamped = Math.max(0, Math.min(3, targetSpread));
+    const prevSpread = currentSpreadRef.current;
     const targetPage = clamped * 2 + 2; // Spread 0 -> p2, 1 -> p4, 2 -> p6, 3 -> p8
 
     try {
       const $ = (window as any).jQuery;
       if ($ && turnBookRef.current && $(turnBookRef.current).data('turn')) {
-        if ($(turnBookRef.current).turn('page') !== targetPage) {
-          $(turnBookRef.current).turn('page', targetPage);
+        const $book = $(turnBookRef.current);
+        const curPage = $book.turn('page');
+        if (curPage !== targetPage) {
+          if (clamped === prevSpread + 1) {
+            $book.turn('next');
+          } else if (clamped === prevSpread - 1) {
+            $book.turn('previous');
+          } else {
+            $book.turn('page', targetPage);
+          }
         }
       }
     } catch (_) {}
@@ -353,21 +362,22 @@ export function IPhoneDuoStage({
     }
   }, [controlledSpread, turnReady, goToSpread]);
 
-  // Sync scroll runway with iPhone Duo Unfolding & Turn.js Spread Flips
+  // Sync scroll runway (5 discrete stages: 0=Folded, 0.25=Open P1-2, 0.50=P3-4, 0.75=P5-6, 1.0=P7-8)
   useEffect(() => {
     if (isManualScrub) return;
 
     const p = Math.max(0, Math.min(1, scrollProgress));
-    // Phase 1 (0..0.24): Unfolding from 0° -> 180°
-    if (p < 0.24) {
-      const t = p / 0.24;
-      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      setFoldAngle(Math.round(eased * 180));
+    if (p < 0.12) {
+      setFoldAngle(0);
+      if (currentSpreadRef.current !== 0 && turnReady) {
+        goToSpread(0, true);
+      }
     } else {
       setFoldAngle(180);
-      // Phase 2 (0.24..0.96): Turn through spreads 0 -> 1 -> 2 -> 3
-      const pTurn = (p - 0.24) / 0.72;
-      const targetSpread = Math.min(3, Math.floor(pTurn * 4));
+      const targetSpread =
+        p < 0.38 ? 0 :
+        p < 0.63 ? 1 :
+        p < 0.88 ? 2 : 3;
       if (targetSpread !== currentSpreadRef.current && turnReady) {
         goToSpread(targetSpread, true);
       }
@@ -410,6 +420,18 @@ export function IPhoneDuoStage({
     };
   }, [foldAngle]);
 
+  const [isFlatReading, setIsFlatReading] = useState(false);
+
+  // Switch preserve-3d -> flat only after the 620ms unfold transition finishes so Turn.js flips cleanly
+  useEffect(() => {
+    if (foldAngle >= 175) {
+      const t = window.setTimeout(() => setIsFlatReading(true), 640);
+      return () => window.clearTimeout(t);
+    } else {
+      setIsFlatReading(false);
+    }
+  }, [foldAngle]);
+
   const isBookActive = foldAngle >= 155;
 
   return (
@@ -421,9 +443,11 @@ export function IPhoneDuoStage({
         }}
       >
         <div
-          className="duo-assembly"
+          className={`duo-assembly ${isFlatReading ? 'is-flat-reading' : ''} ${isManualScrub ? 'is-scrubbing' : ''}`}
           style={{
-            transform: `rotateX(${camRotX.toFixed(2)}deg) rotateY(${camRotY.toFixed(2)}deg) translateX(${centerX.toFixed(2)}px)`,
+            transform: isFlatReading
+              ? 'none'
+              : `rotateX(${camRotX.toFixed(2)}deg) rotateY(${camRotY.toFixed(2)}deg) translateX(${centerX.toFixed(2)}px)`,
           }}
         >
           {/* Central Titanium Spine (Hides when unfolded to ensure zero black line) */}
