@@ -3,9 +3,10 @@ import { ArrowDown, Sparkles, Compass } from "lucide-react";
 
 interface HomePageStageProps {
   onScrollToNewspaper: () => void;
+  alreadyAssembled?: boolean;
 }
 
-export function HomePageStage({ onScrollToNewspaper }: HomePageStageProps) {
+export function HomePageStage({ onScrollToNewspaper, alreadyAssembled = false }: HomePageStageProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const artworkRef = useRef<HTMLDivElement>(null);
   const foregroundRef = useRef<HTMLDivElement>(null);
@@ -51,8 +52,9 @@ export function HomePageStage({ onScrollToNewspaper }: HomePageStageProps) {
     };
   }, []);
 
-  // Ensure all Home stage elements are immediately visible when returning from 3D mode
+  // Ensure Home stage elements stay visible only if assembly already completed (e.g. returning from 3D mode)
   useEffect(() => {
+    if (!alreadyAssembled) return;
     const targets = document.querySelectorAll<HTMLElement>(".assemble-target");
     targets.forEach((el) => {
       el.classList.add("assembled");
@@ -61,7 +63,7 @@ export function HomePageStage({ onScrollToNewspaper }: HomePageStageProps) {
     if (titleEl && (!titleEl.textContent || titleEl.textContent.trim() === "")) {
       titleEl.textContent = "THE DAILY CIRCUIT";
     }
-  }, []);
+  }, [alreadyAssembled]);
 
   return (
     <section 
@@ -152,7 +154,7 @@ export function HomePageStage({ onScrollToNewspaper }: HomePageStageProps) {
             `,
           }}
         >
-          <span id="home-title-text">THE DAILY CIRCUIT</span>
+          <span id="home-title-text">{alreadyAssembled ? "THE DAILY CIRCUIT" : ""}</span>
           <span id="home-title-caret" className="inline-block w-1.5 h-[0.75em] bg-[#E04834] ml-2 align-middle animate-pulse" style={{ display: "none" }} />
         </h1>
 

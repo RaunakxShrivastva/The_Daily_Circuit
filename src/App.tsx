@@ -139,8 +139,8 @@ export default function App() {
       {/* Cinematic Linotype Stamp Awakening on Initial Landing */}
       <CinematicIntroOverlay onComplete={handleIntroComplete} />
 
-      {/* 5 Autonomous AI Editors Multiplayer Cursor Assembly Engine (Deferred until user interaction) */}
-      {extrasReady && (
+      {/* 5 Autonomous AI Editors Multiplayer Cursor Assembly Engine (Starts right when intro unveils) */}
+      {introDone && (
         <Suspense fallback={null}>
           <CursorAssemblyEngine active={introDone} />
         </Suspense>
