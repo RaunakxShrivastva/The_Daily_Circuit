@@ -158,7 +158,7 @@ export default function App() {
       <CinematicIntroOverlay onComplete={handleIntroComplete} />
 
       {/* 5 Autonomous AI Editors Multiplayer Cursor Assembly Engine (Starts right when intro unveils) */}
-      {introDone && (
+      {introDone && viewMode !== "reels" && viewMode !== "research" && (
         <Suspense fallback={null}>
           <CursorAssemblyEngine active={introDone} />
         </Suspense>
@@ -188,23 +188,25 @@ export default function App() {
         className="pointer-events-none fixed inset-0 z-0 transition-opacity duration-300"
       />
 
-      {/* Dynamic Mac Notch / Apple Liquid Glass Floating Capsule Navbar */}
-      <LiquidGlassNavbar
-        viewMode={viewMode}
-        onViewChange={handleViewChange}
-        startExpandedTrigger={introDone}
-      />
+      {/* Dynamic Mac Notch / Apple Liquid Glass Floating Capsule Navbar (Broadsheet / 3D modes) */}
+      {viewMode !== "reels" && (
+        <LiquidGlassNavbar
+          viewMode={viewMode}
+          onViewChange={handleViewChange}
+          startExpandedTrigger={introDone}
+        />
+      )}
 
       {/* Autonomous Editorial Inky Mascot & Liquid Glass Chatbot (Deferred + Code-split) */}
-      {extrasReady && (
+      {extrasReady && viewMode !== "reels" && (
         <Suspense fallback={null}>
           <InkyMascot defaultTheme="obsidian" />
           <InkyLiquidGlassChat />
         </Suspense>
       )}
 
-      {/* Real-time Smooth Scroll SVG Circuit Path Draw Animation (2D Mode only, document root coordinates) */}
-      {viewMode !== "3d" && broadsheetReady && (
+      {/* Real-time Smooth Scroll SVG Circuit Path Draw Animation (2D Miranda Mode only) */}
+      {viewMode === "miranda" && broadsheetReady && (
         <Suspense fallback={null}>
           <ScrollCircuitPath />
         </Suspense>
@@ -214,7 +216,7 @@ export default function App() {
       <main className="relative z-10">
         {viewMode === "reels" ? (
           <Suspense fallback={<div className="min-h-screen flex items-center justify-center font-mono text-xs text-zinc-400">Loading Tech &amp; AI Reels...</div>}>
-            <TechReelsStage />
+            <TechReelsStage onBackToHome={() => handleViewChange("miranda")} onViewChange={handleViewChange} />
           </Suspense>
         ) : viewMode === "research" ? (
           <Suspense fallback={<div className="min-h-screen flex items-center justify-center font-mono text-xs text-zinc-400">Loading Research Anatomy...</div>}>
