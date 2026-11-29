@@ -21,13 +21,19 @@ const InkyLiquidGlassChat = lazy(() =>
     default: m.InkyLiquidGlassChat,
   }))
 );
+const TechReelsStage = lazy(() =>
+  import("./components/reels/TechReelsStage").then((m) => ({
+    default: m.TechReelsStage,
+  }))
+);
 
 export default function App() {
-  const [viewMode, setViewMode] = useState<"3d" | "miranda">(() => {
+  const [viewMode, setViewMode] = useState<"3d" | "miranda" | "reels">(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       if (params.get("mode") === "3d") return "3d";
       if (params.get("mode") === "2d") return "miranda";
+      if (params.get("mode") === "reels") return "reels";
     }
     return "miranda";
   });
@@ -73,9 +79,12 @@ export default function App() {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, []);
 
-  const handleViewChange = useCallback((mode: "3d" | "miranda") => {
+  const handleViewChange = useCallback((mode: "3d" | "miranda" | "reels") => {
     setBroadsheetReady(true);
     setViewMode(mode);
+    if (mode === "reels") {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
   }, []);
 
   const handleIntroComplete = useCallback(() => {
@@ -187,13 +196,21 @@ export default function App() {
         </Suspense>
       )}
 
-      {/* Main Experience View: Instant HomePageStage above-the-fold + Code-split Broadsheet */}
+      {/* Main Experience View: Reels Feed OR HomePageStage + Code-split Broadsheet */}
       <main className="relative z-10">
-        <HomePageStage onScrollToNewspaper={handleScrollToNewspaper} />
-        {(broadsheetReady || viewMode === "3d") && (
-          <Suspense fallback={null}>
-            <MirandaNewspaper viewMode={viewMode} />
+        {viewMode === "reels" ? (
+          <Suspense fallback={<div className="min-h-screen flex items-center justify-center font-mono text-xs text-zinc-400">Loading Tech &amp; AI Reels...</div>}>
+            <TechReelsStage />
           </Suspense>
+        ) : (
+          <>
+            <HomePageStage onScrollToNewspaper={handleScrollToNewspaper} />
+            {(broadsheetReady || viewMode === "3d") && (
+              <Suspense fallback={null}>
+                <MirandaNewspaper viewMode={viewMode} />
+              </Suspense>
+            )}
+          </>
         )}
       </main>
     </div>

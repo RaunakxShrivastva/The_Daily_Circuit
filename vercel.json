@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|images/|photos/|fonts/|editions/|audio/|vendor/|\\.well-known/|favicon.svg|hero-loop.mp4|icons.svg|inky-avatar.svg|robots.txt|sitemap.xml|llms.txt).*)",
+      "source": "/((?!api/|assets/|images/|photos/|fonts/|editions/|audio/|vendor/|\\.well-known/|favicon.svg|hero-loop.mp4|icons.svg|inky-avatar.svg|robots.txt|sitemap.xml|llms.txt).*)",
       "destination": "/index.html"
     }
   ],

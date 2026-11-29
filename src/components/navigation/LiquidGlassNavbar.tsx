@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 
 interface LiquidGlassNavbarProps {
-  viewMode: "3d" | "miranda";
-  onViewChange: (mode: "3d" | "miranda") => void;
+  viewMode: "3d" | "miranda" | "reels";
+  onViewChange: (mode: "3d" | "miranda" | "reels") => void;
   startExpandedTrigger?: boolean;
 }
 
@@ -34,7 +34,7 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
 
   const STATES: Record<string, { w: number; h: number }> = {
     collapsed: { w: 180, h: 34 },
-    idle: { w: 410, h: 46 },
+    idle: { w: 468, h: 46 },
     search: { w: 500, h: 124 },
     audio: { w: 460, h: 118 },
   };
@@ -505,6 +505,17 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
                     title={viewMode === "3d" ? "Switch to 2D Scroll Newspaper" : "Switch to 3D Paper-Turn Broadsheet"}
                   >
                     {viewMode === "3d" ? "2D Mode" : "3D Mode"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onViewChange(viewMode === "reels" ? "miranda" : "reels");
+                    }}
+                    className={`notch-link cursor-pointer ${viewMode === "reels" ? "active" : ""}`}
+                    title="Curated Tech & AI YouTube Shorts"
+                  >
+                    Reels
                   </button>
                 </div>
 
