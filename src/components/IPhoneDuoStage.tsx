@@ -473,7 +473,7 @@ export function IPhoneDuoStage({
     const updateScale = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const s = Math.max(0.48, Math.min((w - 48) / 720, (h - 130) / 480, 1.15));
+      const s = Math.max(0.52, Math.min((w - 36) / 690, (h - 82) / 450, 1.48));
       setBaseScale(s);
     };
     updateScale();
@@ -1058,80 +1058,6 @@ export function IPhoneDuoStage({
           </div>
         </div>
       </div>
-
-      {/* =================================================================
-          FLOATING BOTTOM TAHOE LIQUID GLASS HUD
-          ================================================================= */}
-      <aside className="tahoe-hud" aria-label="iPhone Duo Controls">
-        <button
-          type="button"
-          onClick={() => {
-            playSound('click');
-            setFoldAngle((a) => (a >= 90 ? 0 : 180));
-          }}
-          className="hud-btn primary"
-        >
-          {foldAngle >= 90 ? 'Fold Duo' : 'Unfold Duo'}
-        </button>
-
-        <div className="flex items-center gap-2">
-          <input
-            type="range"
-            min="0"
-            max="180"
-            step="1"
-            value={foldAngle}
-            onPointerDown={() => setIsManualScrub(true)}
-            onPointerUp={() => setIsManualScrub(false)}
-            onChange={(e) => {
-              setIsManualScrub(true);
-              setFoldAngle(Number(e.target.value));
-            }}
-            aria-label="Fold Angle Scrubber"
-            className="hud-slider w-16 sm:w-20"
-          />
-          <span className="font-mono text-[10.5px] font-semibold tabular-nums text-[#F5F3EE]/90 whitespace-nowrap min-w-[32px]">
-            {foldAngle}°
-          </span>
-        </div>
-
-        <div className="w-px h-4 bg-white/15 shrink-0" />
-
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            onClick={() => goToSpread(currentSpread - 1)}
-            disabled={currentSpread <= 0}
-            className="hud-btn"
-            title="Previous Spread (←)"
-          >
-            ←
-          </button>
-
-          <div className="inline-flex items-center gap-1 px-1">
-            {['P1–2', 'P3–4', 'P5–6', 'P7–8'].map((label, idx) => (
-              <button
-                key={label}
-                type="button"
-                onClick={() => goToSpread(idx)}
-                className={`spread-pill ${currentSpread === idx ? 'active' : ''}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => goToSpread(currentSpread + 1)}
-            disabled={currentSpread >= 3}
-            className="hud-btn"
-            title="Next Spread (→)"
-          >
-            →
-          </button>
-        </div>
-      </aside>
 
       {/* =================================================================
           INKY PRESS-BOT COMPANION (Bottom Right)
