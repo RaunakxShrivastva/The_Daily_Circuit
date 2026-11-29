@@ -148,9 +148,10 @@ export function TechReelsStage() {
     >
       {/* LEFT SIDEBAR: YouTube-Style Collapsible Channel Rail with Profile Pictures */}
       <aside
-        className={`w-full shrink-0 z-20 flex md:flex-col gap-1.5 overflow-x-auto md:overflow-visible pb-1 md:pb-0 md:p-2.5 md:rounded-2xl md:bg-black/60 md:border md:border-white/12 md:backdrop-blur-md transition-[width] duration-250 ease-out ${
+        className={`w-full shrink-0 z-20 flex md:flex-col gap-1.5 overflow-x-auto md:max-h-[82vh] md:overflow-y-auto pb-1 md:pb-2.5 md:p-2.5 md:rounded-2xl md:bg-black/60 md:border md:border-white/12 md:backdrop-blur-md transition-[width] duration-250 ease-out ${
           sidebarOpen ? 'md:w-[244px]' : 'md:w-[68px]'
         }`}
+        style={{ scrollbarWidth: 'none' }}
         aria-label="Tech Channels"
       >
         {/* Collapse / Expand Toggle Row (Desktop) */}

@@ -9,6 +9,12 @@ export interface TechReelItem {
 }
 
 const CURATED_CHANNELS = [
+  { id: 'UCXZCJLdBC09xxGZ6gcdrc6A', name: 'OpenAI', topic: 'Frontier AI' },
+  { id: 'UCP7jMXSY2xbc3KCAE0MHQ-A', name: 'Google DeepMind', topic: 'AI Research' },
+  { id: 'UCHuiy8bXnmK5nisYHUd1J5g', name: 'NVIDIA', topic: 'GPUs & AI' },
+  { id: 'UCddiUEpeqJcYeBxX1IVBKvQ', name: 'The Verge', topic: 'Tech News' },
+  { id: 'UCoebwHSTvwalADTJhps0emA', name: 'Wes Bos', topic: 'Web Dev' },
+  { id: 'UCeeFfhMcJa1kjtfZAGskOCA', name: 'TechLinked', topic: 'Tech Updates' },
   { id: 'UCawZsQWqfGSbCI5yjkdVkTA', name: 'Matthew Berman', topic: 'AI Models' },
   { id: 'UChpleBmo18P08aKCIgti38g', name: 'Matt Wolfe', topic: 'AI News' },
   { id: 'UC9x0AN7BWHpCDHSm9NiJFJQ', name: 'NetworkChuck', topic: 'Systems & Cloud' },
