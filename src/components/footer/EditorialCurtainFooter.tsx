@@ -7,14 +7,15 @@ import {
   IconBrandGmail,
   IconBrandGithub,
 } from "@tabler/icons-react";
-import { sendZapierSubscribe } from "../../lib/zapier";
+import { sendZapierSubscribe, isEmailSubscribed } from "../../lib/zapier";
 
 export function EditorialCurtainFooter({ viewMode = 'miranda' }: { viewMode?: '3d' | 'miranda' } = {}) {
   const [soundOn, setSoundOn] = useState(true);
   const [countdown, setCountdown] = useState("--h --m --s");
   const [istClock, setIstClock] = useState("--:--:-- IST");
   const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [statusType, setStatusType] = useState<"success" | "already" | "error" | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   // Audio Context
@@ -531,18 +532,41 @@ export function EditorialCurtainFooter({ viewMode = 'miranda' }: { viewMode?: '3
 
   const handleSubscribeSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !email.includes("@")) {
+    const trimmed = email.trim().toLowerCase();
+    if (!trimmed || !trimmed.includes("@") || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
       playClick(320);
+      setStatusType("error");
+      setStatusMsg("Please enter a valid email address.");
+      showToast("Please enter a valid email");
       return;
     }
-    setSubscribed(true);
+
+    if (isEmailSubscribed(trimmed)) {
+      playClick(320);
+      setStatusType("already");
+      setStatusMsg(`Already subscribed! ${trimmed} is already on the wire.`);
+      showToast(`Already subscribed! ${trimmed}`);
+      return;
+    }
+
     playClick(620);
     showToast("Transmitting via Zapier AI...");
     const res = await sendZapierSubscribe({
-      email,
+      email: trimmed,
       source: "Editorial Curtain Footer",
     });
-    showToast(res.delivered ? "✓ Dispatched! Welcome email sent to your inbox" : "Morning Wire confirmed for 06:00 IST");
+
+    if (res.alreadySubscribed) {
+      setStatusType("already");
+      setStatusMsg(`Already subscribed! ${trimmed} is already on the wire.`);
+      showToast(`Already subscribed! ${trimmed}`);
+      return;
+    }
+
+    setStatusType("success");
+    setStatusMsg(`Subscribed! 06:00 IST wire confirmed for ${trimmed}.`);
+    showToast(res.delivered ? "✓ Dispatched! Welcome email sent to your inbox" : `Subscribed! ${trimmed} added to wire.`);
+    setEmail("");
   };
 
   return (
@@ -852,8 +876,12 @@ export function EditorialCurtainFooter({ viewMode = 'miranda' }: { viewMode?: '3
               <form onSubmit={handleSubscribeSubmit} className="space-y-2.5">
                 <div
                   className={`rounded-full p-1.5 pl-4 flex items-center gap-2 border transition-all ${
-                    subscribed
+                    statusType === "success"
                       ? "border-[#30D158]/50 bg-[#30D158]/10 shadow-[0_0_24px_rgba(48,209,88,0.2)]"
+                      : statusType === "already"
+                      ? "border-[#FF9F0A]/50 bg-[#FF9F0A]/10 shadow-[0_0_24px_rgba(255,159,10,0.2)]"
+                      : statusType === "error"
+                      ? "border-[#FF453A]/50 bg-[#FF453A]/10 shadow-[0_0_24px_rgba(255,69,58,0.2)]"
                       : "border-white/15 bg-white/[0.045] backdrop-blur-xl focus-within:border-[#FF453A]/60"
                   }`}
                 >
@@ -861,8 +889,13 @@ export function EditorialCurtainFooter({ viewMode = 'miranda' }: { viewMode?: '3
                     type="email"
                     required
                     value={email}
-                    disabled={subscribed}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (statusMsg) {
+                        setStatusMsg(null);
+                        setStatusType(null);
+                      }
+                    }}
                     placeholder="engineer@domain.com"
                     className="w-full bg-transparent outline-none text-[13.5px] text-[#F5F5F7] placeholder:text-[#8E8E93]/75"
                   />
@@ -870,18 +903,24 @@ export function EditorialCurtainFooter({ viewMode = 'miranda' }: { viewMode?: '3
                     type="submit"
                     aria-label="Subscribe to Morning Wire"
                     className={`w-9 h-9 rounded-full flex items-center justify-center font-bold transition-all shrink-0 cursor-pointer ${
-                      subscribed
+                      statusType === "success"
                         ? "bg-[#30D158] text-black"
                         : "bg-[#F5F5F7] text-black hover:bg-[#FF453A] hover:text-white"
                     }`}
                   >
-                    {subscribed ? "✓" : "→"}
+                    {statusType === "success" ? "✓" : "→"}
                   </button>
                 </div>
-                <p className="font-mono text-[10.5px] text-[#8E8E93] min-h-[16px] pl-1">
-                  {subscribed
-                    ? "Subscribed — See you at 06:00 IST"
-                    : "One concise issue at 06:00 IST. Unsubscribe in one click."}
+                <p className={`font-mono text-[10.5px] min-h-[16px] pl-1 transition-colors ${
+                  statusType === "success"
+                    ? "text-[#30D158]"
+                    : statusType === "already"
+                    ? "text-[#FF9F0A]"
+                    : statusType === "error"
+                    ? "text-[#FF453A]"
+                    : "text-[#8E8E93]"
+                }`}>
+                  {statusMsg || "One concise issue at 06:00 IST. Unsubscribe in one click."}
                 </p>
               </form>
 

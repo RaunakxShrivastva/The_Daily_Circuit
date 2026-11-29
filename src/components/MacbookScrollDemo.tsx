@@ -4,40 +4,79 @@ import { LiquidGlassScreen } from "./LiquidGlassScreen";
 import { Keyboard } from "./ui/keyboard";
 import { Volume2, Sparkles } from "lucide-react";
 import confetti from "canvas-confetti";
-import { sendZapierSubscribe } from "../lib/zapier";
+import { sendZapierSubscribe, isEmailSubscribed, recordSubscribedEmail } from "../lib/zapier";
 
 export function MacbookScrollDemo() {
   const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(() => {
-    return typeof window !== "undefined" ? !!localStorage.getItem("tdc_subscribed_email") : false;
-  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [statusType, setStatusType] = useState<"success" | "already" | "error" | null>(null);
 
   const handleSubscribe = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!email || !email.includes("@")) return;
-    setSubscribed(true);
-    await sendZapierSubscribe({
-      email,
+    const trimmed = email.trim().toLowerCase();
+    if (!trimmed || !trimmed.includes("@") || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setStatusType("error");
+      setStatusMsg("Please enter a valid email address.");
+      return;
+    }
+
+    if (isEmailSubscribed(trimmed)) {
+      setStatusType("already");
+      setStatusMsg(`Already subscribed! ${trimmed} is already on the dispatch roster.`);
+      return;
+    }
+
+    setIsSubmitting(true);
+    setStatusType(null);
+    setStatusMsg("Transmitting via Zapier AI...");
+
+    const res = await sendZapierSubscribe({
+      email: trimmed,
       source: "MacBook Mechanical Keyboard",
     });
-    confetti({
-      particleCount: 80,
-      spread: 90,
-      origin: { y: 0.75 },
-      colors: ["#10b981", "#34d399", "#6ee7b7", "#ffffff"],
-    });
+
+    setIsSubmitting(false);
+
+    if (res.alreadySubscribed) {
+      setStatusType("already");
+      setStatusMsg(`Already subscribed! ${trimmed} is already on the dispatch roster.`);
+      return;
+    }
+
+    if (res.success) {
+      recordSubscribedEmail(trimmed);
+      setStatusType("success");
+      setStatusMsg(`Subscribed! 06:00 IST dispatch confirmed for ${trimmed}.`);
+      setEmail("");
+      confetti({
+        particleCount: 80,
+        spread: 90,
+        origin: { y: 0.75 },
+        colors: ["#10b981", "#34d399", "#6ee7b7", "#ffffff"],
+      });
+    } else {
+      setStatusType("error");
+      setStatusMsg(res.message || "Failed to transmit subscription.");
+    }
+  };
+
+  const handleClearStatus = () => {
+    setStatusMsg(null);
+    setStatusType(null);
   };
 
   // Handle on-screen mechanical key clicks
   const handleVirtualKeyInput = (char: string, keyCode: string) => {
+    if (statusType === "error" || statusType === "already") {
+      handleClearStatus();
+    }
     if (keyCode === "Backspace") {
       setEmail((prev) => prev.slice(0, -1));
     } else if (keyCode === "Space") {
       setEmail((prev) => prev + " ");
     } else if (keyCode === "Enter") {
-      if (email && email.includes("@")) {
-        handleSubscribe();
-      }
+      handleSubscribe();
     } else if (keyCode === "Period") {
       setEmail((prev) => prev + ".");
     } else if (keyCode.startsWith("Key")) {
@@ -62,12 +101,14 @@ export function MacbookScrollDemo() {
         return;
       }
 
+      if (statusType === "error" || statusType === "already") {
+        handleClearStatus();
+      }
+
       if (e.key === "Backspace") {
         setEmail((prev) => prev.slice(0, -1));
       } else if (e.key === "Enter") {
-        if (email && email.includes("@")) {
-          handleSubscribe();
-        }
+        handleSubscribe();
       } else if (e.key === " ") {
         e.preventDefault();
         setEmail((prev) => prev + " ");
@@ -78,7 +119,7 @@ export function MacbookScrollDemo() {
 
     window.addEventListener("keydown", handleGlobalKeyDown);
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
-  }, [email]);
+  }, [email, statusType]);
 
   return (
     <div className="w-full flex flex-col items-center bg-transparent overflow-hidden">
@@ -87,8 +128,11 @@ export function MacbookScrollDemo() {
         <LiquidGlassScreen
           email={email}
           setEmail={setEmail}
-          subscribed={subscribed}
-          setSubscribed={setSubscribed}
+          isSubmitting={isSubmitting}
+          statusMsg={statusMsg}
+          statusType={statusType}
+          onSubmit={handleSubscribe}
+          onClearStatus={handleClearStatus}
         />
       </MacbookScroll>
 

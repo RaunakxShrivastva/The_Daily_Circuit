@@ -1,51 +1,28 @@
-import React, { useState } from "react";
-import { Mail, Sparkles, CheckCircle2, Loader2 } from "lucide-react";
-import confetti from "canvas-confetti";
+import React from "react";
+import { Mail, Sparkles, CheckCircle2, Loader2, AlertCircle, Info } from "lucide-react";
 import { CloudShader } from "./ui/cloud-shader";
-import { sendZapierSubscribe } from "../lib/zapier";
 
 export interface LiquidGlassScreenProps {
   email: string;
-  setEmail: (val: string) => void;
-  subscribed: boolean;
-  setSubscribed: (val: boolean) => void;
+  setEmail: (val: string | ((prev: string) => string)) => void;
+  isSubmitting?: boolean;
+  statusMsg?: string | null;
+  statusType?: "success" | "already" | "error" | null;
+  onSubmit?: (e?: React.FormEvent) => void;
+  onClearStatus?: () => void;
   onFocusEmail?: () => void;
 }
 
 export function LiquidGlassScreen({
   email,
   setEmail,
-  subscribed,
-  setSubscribed,
+  isSubmitting = false,
+  statusMsg,
+  statusType,
+  onSubmit,
+  onClearStatus,
   onFocusEmail,
 }: LiquidGlassScreenProps) {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
-
-  const handleSubscribe = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!email || !email.includes("@")) return;
-
-    setIsSubmitting(true);
-    setStatusMsg("Transmitting via Zapier AI...");
-
-    const res = await sendZapierSubscribe({
-      email,
-      source: "MacBook Pro Telegraph Screen",
-    });
-
-    setIsSubmitting(false);
-    setSubscribed(true);
-    setStatusMsg(res.message);
-
-    confetti({
-      particleCount: 75,
-      spread: 80,
-      origin: { y: 0.8 },
-      colors: ["#10b981", "#34d399", "#6ee7b7", "#ffffff"],
-    });
-  };
-
   const handleInputClick = () => {
     if (onFocusEmail) {
       onFocusEmail();
@@ -55,6 +32,11 @@ export function LiquidGlassScreen({
         el.scrollIntoView({ behavior: "smooth", block: "center" });
       }
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (onSubmit) onSubmit(e);
   };
 
   return (
@@ -105,63 +87,84 @@ export function LiquidGlassScreen({
             Every 24 hours brings an architectural leap. Subscribe for morning digital edition &amp; weekly printed postal broadsheet.
           </p>
 
-          {/* Minimal Liquid Glass Subscription Input Pill (Prominent in view!) */}
+          {/* Liquid Glass Subscription Input Pill (Always Active & Unlocked) */}
           <div className="w-full max-w-md mx-auto mt-2.5">
-            {subscribed ? (
-              <div className="flex flex-col items-center justify-center p-2 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 backdrop-blur-xl text-emerald-300 text-xs font-mono shadow-[0_12px_32px_rgba(16,185,129,0.2)] animate-fade-in">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                  <span className="font-semibold text-[11px]">Subscribed! Edition No. 843 dispatch confirmed.</span>
+            <form onSubmit={handleSubmit} className="relative flex items-center">
+              <div 
+                onClick={handleInputClick}
+                className="w-full flex items-center bg-black/45 hover:bg-black/55 backdrop-blur-2xl border border-white/[0.25] rounded-full p-1.5 transition-all shadow-[0_12px_36px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.4)] cursor-pointer focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-400/30"
+              >
+                <div className="pl-2.5 pr-2 text-zinc-300">
+                  <Mail className="w-3.5 h-3.5" />
                 </div>
-                {statusMsg && (
-                  <span className="text-[9px] text-emerald-200/90 mt-1">{statusMsg}</span>
+                <input
+                  type="text"
+                  inputMode="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  autoComplete="one-time-code"
+                  data-1p-ignore="true"
+                  data-lpignore="true"
+                  data-bwignore="true"
+                  data-form-type="other"
+                  placeholder="Enter dispatch recipient..."
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (statusMsg && onClearStatus) onClearStatus();
+                  }}
+                  onClick={handleInputClick}
+                  name="telegraph_dispatch_addr"
+                  required
+                  disabled={isSubmitting}
+                  className="w-full bg-transparent border-none text-white text-[11px] placeholder-zinc-400 focus:outline-none font-mono"
+                />
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="px-3.5 py-1 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-mono font-bold text-[10px] uppercase tracking-wider rounded-full shadow-md transition-all active:scale-95 cursor-pointer whitespace-nowrap flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      <span>Transmitting...</span>
+                    </>
+                  ) : (
+                    <span>Subscribe Daily →</span>
+                  )}
+                </button>
+              </div>
+            </form>
+
+            {/* Dynamic Status Feedback Banner */}
+            {statusMsg && (
+              <div
+                className={`mt-1.5 px-3 py-1 rounded-xl text-[10px] font-mono flex items-center justify-between gap-2 backdrop-blur-xl animate-fade-in ${
+                  statusType === "success"
+                    ? "bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 shadow-[0_4px_16px_rgba(16,185,129,0.2)]"
+                    : statusType === "already"
+                    ? "bg-amber-500/20 border border-amber-500/40 text-amber-300 shadow-[0_4px_16px_rgba(245,158,11,0.2)]"
+                    : "bg-red-500/20 border border-red-500/40 text-red-300 shadow-[0_4px_16px_rgba(239,68,68,0.2)]"
+                }`}
+              >
+                <div className="flex items-center gap-1.5 truncate">
+                  {statusType === "success" && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
+                  {statusType === "already" && <Info className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
+                  {statusType === "error" && <AlertCircle className="w-3.5 h-3.5 text-red-400 shrink-0" />}
+                  <span className="truncate">{statusMsg}</span>
+                </div>
+                {onClearStatus && (
+                  <button
+                    type="button"
+                    onClick={onClearStatus}
+                    className="text-zinc-400 hover:text-white text-xs cursor-pointer px-1 shrink-0"
+                    title="Dismiss"
+                  >
+                    ×
+                  </button>
                 )}
               </div>
-            ) : (
-              <form onSubmit={handleSubscribe} className="relative flex items-center">
-                <div 
-                  onClick={handleInputClick}
-                  className="w-full flex items-center bg-black/45 hover:bg-black/55 backdrop-blur-2xl border border-white/[0.25] rounded-full p-1.5 transition-all shadow-[0_12px_36px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.4)] cursor-pointer focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-400/30"
-                >
-                  <div className="pl-2.5 pr-2 text-zinc-300">
-                    <Mail className="w-3.5 h-3.5" />
-                  </div>
-                  <input
-                    type="text"
-                    inputMode="email"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    autoComplete="one-time-code"
-                    data-1p-ignore="true"
-                    data-lpignore="true"
-                    data-bwignore="true"
-                    data-form-type="other"
-                    placeholder="Enter dispatch recipient..."
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    onClick={handleInputClick}
-                    name="telegraph_dispatch_addr"
-                    required
-                    disabled={isSubmitting}
-                    className="w-full bg-transparent border-none text-white text-[11px] placeholder-zinc-400 focus:outline-none font-mono"
-                  />
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="px-3.5 py-1 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-mono font-bold text-[10px] uppercase tracking-wider rounded-full shadow-md transition-all active:scale-95 cursor-pointer whitespace-nowrap flex items-center gap-1.5 disabled:opacity-50"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-3 h-3 animate-spin" />
-                        <span>Transmitting...</span>
-                      </>
-                    ) : (
-                      <span>Subscribe Daily →</span>
-                    )}
-                  </button>
-                </div>
-              </form>
             )}
           </div>
 
