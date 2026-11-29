@@ -43,7 +43,6 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
   });
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [isMuted, setIsMuted] = useState<boolean>(false);
-  const [captionsEnabled, setCaptionsEnabled] = useState<boolean>(true);
   const [currentTime, setCurrentTime] = useState<number>(18.0);
   const [leftOpen, setLeftOpen] = useState<boolean>(true);
   const [rightOpen, setRightOpen] = useState<boolean>(true);
@@ -240,8 +239,6 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
         togglePlay();
       } else if (e.key.toLowerCase() === 'm') {
         toggleMute();
-      } else if (e.key.toLowerCase() === 'c') {
-        setCaptionsEnabled((c) => !c);
       } else if (e.key.toLowerCase() === 's') {
         toggleSave();
       } else if (e.key === '[') {
@@ -506,15 +503,6 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
     window.addEventListener('touchmove', onMove);
     window.addEventListener('touchend', onEnd);
   };
-
-  // Caption text computation
-  const captionText = useMemo(() => {
-    if (!activeReel || !captionsEnabled) return null;
-    const ratio = Math.min(1, Math.max(0, currentTime / activeReel.duration));
-    const lines = activeReel.captions;
-    const idx = Math.min(lines.length - 1, Math.floor(ratio * lines.length));
-    return lines[idx];
-  }, [activeReel, captionsEnabled, currentTime]);
 
   const progressRatio = activeReel ? Math.min(1, Math.max(0, currentTime / activeReel.duration)) : 0;
   const currentIndex = activeReel ? filteredReels.findIndex((r) => r.id === activeReel.id) : 0;
@@ -941,23 +929,6 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                         </svg>
                       )}
                     </button>
-
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setCaptionsEnabled((c) => !c);
-                      }}
-                      title="Toggle Captions (C)"
-                      aria-label="Toggle captions"
-                      className={`h-7 px-2 rounded-full font-mono text-[10px] font-semibold border transition cursor-pointer ${
-                        captionsEnabled
-                          ? 'bg-[#F4EFE6] text-[#09090B] border-[#F4EFE6]'
-                          : 'bg-[#09090B]/75 text-[#8E8E93] border-white/10 hover:text-[#F4EFE6]'
-                      }`}
-                    >
-                      CC
-                    </button>
                   </div>
                 </div>
 
@@ -984,14 +955,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                     )}
                   </div>
 
-                  {/* Live Synced Captions Overlay */}
-                  {captionText && (
-                    <div className="mt-auto mb-3 max-w-[94%] text-center transition-opacity duration-200 pointer-events-none">
-                      <p className="inline-block px-3 py-1.5 rounded-lg bg-[#09090B]/80 backdrop-blur-md border border-white/[0.08] text-[13px] sm:text-[13.5px] font-medium leading-snug text-[#F4EFE6] shadow-lg">
-                        {captionText}
-                      </p>
-                    </div>
-                  )}
+                  {/* Live Synced Captions Overlay (Removed per user request) */}
                 </div>
 
                 {/* Bottom Overlay: Time, Scrubber & Official YouTube Link */}
@@ -1399,12 +1363,6 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                 <span className="text-[#8E8E93]">Save / Bookmark</span>
                 <kbd className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#09090B] border border-white/[0.08] text-[#F4EFE6]">
                   S
-                </kbd>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#8E8E93]">Toggle Captions</span>
-                <kbd className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#09090B] border border-white/[0.08] text-[#F4EFE6]">
-                  C
                 </kbd>
               </div>
               <div className="flex items-center justify-between">
