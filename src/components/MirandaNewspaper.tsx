@@ -1446,7 +1446,7 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
       {/* ========================================================
           PAGE 08: MORNING TELEGRAPH & SUBSCRIPTION (MACBOOK)
           ======================================================== */}
-      <section id="page-08" className="w-full min-h-screen flex flex-col items-center justify-center relative z-10 py-12">
+      <section id="page-08" className="w-full flex flex-col items-center justify-start relative z-10 pb-16">
         {belowFoldReady && (
           <Suspense fallback={null}>
             <MacbookScrollDemo />
