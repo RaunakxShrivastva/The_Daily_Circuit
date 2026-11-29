@@ -156,7 +156,7 @@
       turnCorners: "bl,br",
       when: null,
     },
-    X = { cornerSize: 100 },
+    X = { cornerSize: 120 },
     g = {
       init: function (a) {
         y =
@@ -1102,11 +1102,15 @@
         return !a.corner || -1 == f.inArray(a.corner, h) ? !1 : a;
       },
       _isIArea: function (a) {
-        var b = this.data().f.parent.offset(),
+        var el = this.data().f.parent[0],
+          rect = el.getBoundingClientRect(),
+          sx = el.offsetWidth ? rect.width / el.offsetWidth : 1,
+          sy = el.offsetHeight ? rect.height / el.offsetHeight : 1,
+          b = this.data().f.parent.offset(),
           a = t && a.originalEvent ? a.originalEvent.touches[0] : a;
         return i._cornerActivated.call(this, {
-          x: a.pageX - b.left,
-          y: a.pageY - b.top,
+          x: (a.pageX - b.left) / sx,
+          y: (a.pageY - b.top) / sy,
         });
       },
       _c: function (a, b) {
@@ -1728,9 +1732,13 @@
         var b = this.data().f;
         if (!b.disabled)
           if (((a = t ? a.originalEvent.touches : [a]), b.corner)) {
-            var c = b.parent.offset();
-            b.corner.x = a[0].pageX - c.left;
-            b.corner.y = a[0].pageY - c.top;
+            var el = b.parent[0],
+              rect = el.getBoundingClientRect(),
+              sx = el.offsetWidth ? rect.width / el.offsetWidth : 1,
+              sy = el.offsetHeight ? rect.height / el.offsetHeight : 1,
+              c = b.parent.offset();
+            b.corner.x = (a[0].pageX - c.left) / sx;
+            b.corner.y = (a[0].pageY - c.top) / sy;
             i._showFoldedPage.call(this, b.corner);
           } else if (b.hover && !this.data().effect && this.is(":visible"))
             if ((a = i._isIArea.call(this, a[0]))) {
