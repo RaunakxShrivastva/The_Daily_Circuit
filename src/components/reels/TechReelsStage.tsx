@@ -119,6 +119,12 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
     return found || filteredReels[0];
   }, [filteredReels, activeReelId]);
 
+  // Active Channel Meta for authentic profile picture & branding
+  const activeChannelMeta = useMemo(() => {
+    if (!activeReel) return null;
+    return CURATED_TECH_CHANNELS.find((c) => c.id === activeReel.channelId);
+  }, [activeReel]);
+
   // Keep activeReelId valid
   useEffect(() => {
     if (filteredReels.length > 0 && !filteredReels.some((r) => r.id === activeReelId)) {
@@ -613,12 +619,13 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
             type="button"
             onClick={() => setLeftOpen(true)}
             title="Open Channels ([)"
-            className="fixed left-3 top-3.5 z-40 px-2.5 py-1.5 rounded-lg bg-[#0F0F12]/90 backdrop-blur border border-white/[0.12] text-[#8E8E93] hover:text-[#F4EFE6] flex items-center gap-1.5 shadow-lg transition cursor-pointer text-xs font-mono"
+            className="fixed left-3 top-3.5 z-40 px-2.5 py-1.5 rounded-lg bg-[#0F0F12]/90 backdrop-blur border border-white/[0.12] text-[#8E8E93] hover:text-[#F4EFE6] flex items-center gap-2 shadow-lg transition cursor-pointer text-xs font-mono"
           >
-            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="3" y="4" width="18" height="16" rx="2" />
-              <line x1="9" y1="4" x2="9" y2="20" />
-            </svg>
+            <img
+              src="/favicon.svg"
+              alt="The Daily Circuit"
+              className="w-4 h-4 rounded-[4px] object-cover ring-1 ring-white/10"
+            />
             <span>CHANNELS</span>
           </button>
         )}
@@ -647,16 +654,14 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
             leftOpen ? '' : 'rail-hidden-left'
           }`}
         >
-          {/* Channels Header with Collapse Toggle */}
+          {/* Channels Header with Real Daily Circuit Brand Logo */}
           <div className="p-3.5 pb-2.5 flex items-center justify-between border-b border-white/[0.08] shrink-0">
             <div className="flex items-center gap-2">
-              <div className="w-5 h-5 rounded-[5px] bg-[#F4EFE6] flex items-center justify-center">
-                <svg className="w-3 h-3" viewBox="0 0 32 32" fill="none">
-                  <path d="M5 7H11.5C15.6 7 18.2 9.7 18.2 13.8C18.2 17.9 15.6 20.6 11.5 20.6H9.2V25H5V7ZM9.2 10.6V17H11.2C13 17 14 15.8 14 13.8C14 11.8 13 10.6 11.2 10.6H9.2Z" fill="#09090B" />
-                  <path d="M16 14.5C16 10.2 19.1 7 23.6 7H27V11.2H23.7C21.5 11.2 20.2 12.6 20.2 16C20.2 19.4 21.5 20.8 23.7 20.8H27V25H23.6C19.1 25 16 21.8 16 17.5V14.5Z" fill="#09090B" />
-                  <path d="M21.8 14.4H27.4L25.6 18.2H20L21.8 14.4Z" fill="#E42B1A" />
-                </svg>
-              </div>
+              <img
+                src="/favicon.svg"
+                alt="The Daily Circuit"
+                className="w-5 h-5 rounded-[5px] object-cover ring-1 ring-white/10"
+              />
               <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#F4EFE6]">
                 CHANNELS
               </span>
@@ -891,14 +896,26 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                 {/* Layer 3: Legibility Gradients */}
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-transparent to-black/85" />
 
-                {/* Top Overlay: Channel Pill (Left) + Mute / CC Buttons (Right) */}
+                {/* Top Overlay: Channel Pill (Left) + Mute Button (Right) */}
                 <div className="relative z-20 p-3 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[#09090B]/75 backdrop-blur-md border border-white/[0.08] min-w-0 max-w-[66%]">
+                  <div className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[#09090B]/85 backdrop-blur-md border border-white/[0.12] min-w-0 max-w-[68%] shadow-sm">
                     <div
-                      className="w-5 h-5 rounded-full flex items-center justify-center font-mono text-[9px] font-bold text-white shrink-0 overflow-hidden"
+                      className="w-5 h-5 rounded-full overflow-hidden shrink-0 border border-white/20 bg-[#16161A] flex items-center justify-center"
                       style={{ backgroundColor: activeReel.accent }}
                     >
-                      {activeReel.abbr}
+                      {activeChannelMeta?.avatar ? (
+                        <img
+                          src={activeChannelMeta.avatar}
+                          alt={activeReel.channelName}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            (e.target as HTMLElement).style.display = 'none';
+                          }}
+                        />
+                      ) : null}
+                      <span className="font-mono text-[9px] font-bold text-white">
+                        {activeReel.abbr}
+                      </span>
                     </div>
                     <span className="text-[11.5px] font-medium text-[#F4EFE6] truncate">
                       {activeReel.channelName}
@@ -1161,13 +1178,25 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                 {activeReel.title}
               </h1>
 
-              {/* Creator Row */}
+              {/* Creator Row with Real Profile Picture */}
               <div className="flex items-center gap-2.5 mb-3">
                 <div
-                  className="w-7 h-7 rounded-full flex items-center justify-center font-mono text-[10px] font-bold text-white shrink-0 overflow-hidden"
+                  className="w-8 h-8 rounded-full overflow-hidden shrink-0 border border-white/20 bg-[#16161A] flex items-center justify-center shadow-md"
                   style={{ backgroundColor: activeReel.accent }}
                 >
-                  {activeReel.abbr}
+                  {activeChannelMeta?.avatar ? (
+                    <img
+                      src={activeChannelMeta.avatar}
+                      alt={activeReel.channelName}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        (e.target as HTMLElement).style.display = 'none';
+                      }}
+                    />
+                  ) : null}
+                  <span className="font-mono text-[10px] font-bold text-white">
+                    {activeReel.abbr}
+                  </span>
                 </div>
                 <div className="min-w-0">
                   <p className="text-[12.5px] font-medium text-[#F4EFE6] truncate">
@@ -1235,17 +1264,32 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                       : 'hover:bg-[#16161A]/60 border border-transparent'
                   }`}
                 >
-                  <div
-                    className="w-10 h-14 rounded-md shrink-0 relative overflow-hidden border border-white/[0.08] flex items-center justify-center"
-                    style={{
-                      background: `radial-gradient(circle at 50% 35%, ${r.accent}45 0%, #09090B 85%)`,
-                    }}
-                  >
-                    <span className="font-mono text-[9.5px] font-semibold text-[#F4EFE6]/90">
-                      {r.abbr}
-                    </span>
+                  {/* Real YouTube Short Thumbnail */}
+                  <div className="w-11 h-16 rounded-md shrink-0 relative overflow-hidden border border-white/[0.12] bg-[#16161A] shadow-sm">
+                    {r.videoId ? (
+                      <img
+                        src={`https://i.ytimg.com/vi/${r.videoId}/mqdefault.jpg`}
+                        alt={r.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                        onError={(e) => {
+                          const img = e.target as HTMLImageElement;
+                          const ch = CURATED_TECH_CHANNELS.find((c) => c.id === r.channelId);
+                          if (ch?.avatar && img.src !== ch.avatar) {
+                            img.src = ch.avatar;
+                          }
+                        }}
+                      />
+                    ) : (
+                      <div
+                        className="w-full h-full flex items-center justify-center font-mono text-[9.5px] font-semibold text-[#F4EFE6]/90"
+                        style={{ background: `radial-gradient(circle at 50% 35%, ${r.accent}45 0%, #09090B 85%)` }}
+                      >
+                        {r.abbr}
+                      </div>
+                    )}
                     {isCur && (
-                      <span className="absolute bottom-1 w-4 h-0.5 rounded-full bg-[#E42B1A]" />
+                      <span className="absolute bottom-1 left-1.5 right-1.5 h-0.5 rounded-full bg-[#E42B1A] shadow-[0_0_6px_#E42B1A]" />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
