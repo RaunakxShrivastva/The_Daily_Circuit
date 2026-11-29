@@ -71,7 +71,7 @@ export default function App() {
     window.addEventListener("pointerdown", activateAll, { passive: true, once: true });
     window.addEventListener("mousemove", activateAll, { passive: true, once: true });
     window.addEventListener("keydown", activateAll, { passive: true, once: true });
-    const timer = window.setTimeout(activateAll, 6500);
+    const timer = window.setTimeout(activateAll, 800);
 
     return () => {
       window.clearTimeout(timer);
@@ -195,8 +195,8 @@ export default function App() {
         startExpandedTrigger={introDone}
       />
 
-      {/* Autonomous Editorial Inky Mascot & Liquid Glass Chatbot (Deferred + Code-split) */}
-      {extrasReady && viewMode !== "reels" && (
+      {/* Autonomous Editorial Inky Mascot & Liquid Glass Chatbot (Active on all tabs) */}
+      {extrasReady && (
         <Suspense fallback={null}>
           <InkyMascot defaultTheme="obsidian" />
           <InkyLiquidGlassChat />

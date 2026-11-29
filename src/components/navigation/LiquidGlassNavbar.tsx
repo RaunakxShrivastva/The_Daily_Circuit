@@ -482,7 +482,13 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    scrollToSection("home-stage", "home");
+                    if (viewMode !== "miranda") {
+                      onViewChange("miranda");
+                      setActiveSection("home");
+                      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+                    } else {
+                      scrollToSection("home-stage", "home");
+                    }
                   }}
                   className="notch-brand cursor-pointer bg-transparent border-0 p-0 text-left"
                 >
@@ -495,9 +501,15 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      scrollToSection("home-stage", "home");
+                      if (viewMode !== "miranda") {
+                        onViewChange("miranda");
+                        setActiveSection("home");
+                        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+                      } else {
+                        scrollToSection("home-stage", "home");
+                      }
                     }}
-                    className={`notch-link cursor-pointer ${activeSection === "home" ? "active" : ""}`}
+                    className={`notch-link cursor-pointer ${viewMode === "miranda" && activeSection === "home" ? "active" : ""}`}
                   >
                     Home
                   </button>

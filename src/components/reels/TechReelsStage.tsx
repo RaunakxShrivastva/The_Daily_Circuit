@@ -1241,8 +1241,8 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
             </span>
           </div>
 
-          {/* Scrollable Queue List */}
-          <div className="flex-1 overflow-y-auto thin-scroll px-3 pb-4 space-y-1">
+          {/* Scrollable Queue List with Clearance for Corner Inky Chatbot */}
+          <div className="flex-1 overflow-y-auto thin-scroll px-3 pb-24 space-y-1">
             {filteredReels.map((r) => {
               const isCur = activeReel?.id === r.id;
               return (

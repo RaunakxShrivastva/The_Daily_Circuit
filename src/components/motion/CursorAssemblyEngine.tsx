@@ -34,6 +34,8 @@ interface CursorAssemblyEngineProps {
   active?: boolean;
 }
 
+let globalAssemblyHasRun = false;
+
 export function CursorAssemblyEngine({ active = false }: CursorAssemblyEngineProps) {
   const [isAssembling, setIsAssembling] = useState(false);
   const [cursorsEnabled] = useState(true);
@@ -330,10 +332,12 @@ export function CursorAssemblyEngine({ active = false }: CursorAssemblyEnginePro
     });
 
     // Notify mascot that initial home assembly has finished
+    globalAssemblyHasRun = true;
     window.dispatchEvent(new CustomEvent("daily-circuit:assembly-complete"));
   }, [flyCursor, showCursor]);
 
   const skipAssembly = useCallback(async () => {
+    globalAssemblyHasRun = true;
     runTokenRef.current += 1;
     marqueeBoxRef.current?.classList.remove("active");
 
@@ -570,8 +574,20 @@ export function CursorAssemblyEngine({ active = false }: CursorAssemblyEnginePro
       };
     });
 
-    // Reset Home stage elements to blank state initially
-    resetToBlank();
+    // Reset Home stage elements to blank state initially only on first landing
+    if (!globalAssemblyHasRun) {
+      resetToBlank();
+    } else {
+      const targets = document.querySelectorAll<HTMLElement>(".assemble-target");
+      targets.forEach((el) => {
+        el.classList.add("assembled");
+        el.classList.remove("figma-flash");
+      });
+      const titleEl = document.getElementById("home-title-text");
+      const caretEl = document.getElementById("home-title-caret");
+      if (titleEl) titleEl.textContent = "THE DAILY CIRCUIT";
+      if (caretEl) caretEl.style.display = "none";
+    }
 
     return () => {
       window.removeEventListener("resize", resizeTrailCanvas);
@@ -581,8 +597,9 @@ export function CursorAssemblyEngine({ active = false }: CursorAssemblyEnginePro
 
   // Trigger assembly when active turns true (after Cinematic Intro completes or is skipped)
   useEffect(() => {
-    if (!active || hasRunRef.current) return;
+    if (!active || hasRunRef.current || globalAssemblyHasRun) return;
     hasRunRef.current = true;
+    globalAssemblyHasRun = true;
     runAssembly();
   }, [active, runAssembly]);
 

@@ -5,13 +5,18 @@ interface CinematicIntroOverlayProps {
   onComplete?: () => void;
 }
 
+let globalIntroFinished = false;
+
 export function CinematicIntroOverlay({ onComplete }: CinematicIntroOverlayProps) {
-  const [phase, setPhase] = useState<"idle" | "hands" | "trace" | "stamp" | "unveil" | "done">("idle");
+  const [phase, setPhase] = useState<"idle" | "hands" | "trace" | "stamp" | "unveil" | "done">(() => {
+    return globalIntroFinished ? "done" : "idle";
+  });
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
   const finishIntro = useCallback(() => {
+    globalIntroFinished = true;
     timersRef.current.forEach(clearTimeout);
     timersRef.current = [];
     setPhase("done");
@@ -19,6 +24,7 @@ export function CinematicIntroOverlay({ onComplete }: CinematicIntroOverlayProps
   }, []);
 
   useEffect(() => {
+    if (globalIntroFinished) return;
     // Ultra-snappy 1.1s Linotype awakening sequence (preserves animation + <1.2s LCP)
     timersRef.current.push(setTimeout(() => setPhase("hands"), 30));
     timersRef.current.push(setTimeout(() => setPhase("trace"), 250));
