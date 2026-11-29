@@ -330,6 +330,12 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
     const q = searchQuery.toLowerCase().trim();
     if (!q) return;
 
+    if (viewMode === "reels") {
+      window.dispatchEvent(new CustomEvent("daily-circuit:reels-search", { detail: q }));
+      setNotchState("idle");
+      return;
+    }
+
     if (q.includes("model") || q.includes("compute") || q.includes("sparse")) {
       scrollToSection("page-02", "models");
     } else if (q.includes("repo") || q.includes("bounty") || q.includes("kernel")) {
@@ -564,8 +570,13 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
                     id="notch-search-input"
                     ref={searchInputRef}
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search issues, models, repos..."
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      if (viewMode === "reels") {
+                        window.dispatchEvent(new CustomEvent("daily-circuit:reels-search", { detail: e.target.value }));
+                      }
+                    }}
+                    placeholder={viewMode === "reels" ? "Search tech reels, channels..." : "Search issues, models, repos..."}
                     autoComplete="off"
                   />
                 </form>

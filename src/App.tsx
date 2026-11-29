@@ -188,14 +188,12 @@ export default function App() {
         className="pointer-events-none fixed inset-0 z-0 transition-opacity duration-300"
       />
 
-      {/* Dynamic Mac Notch / Apple Liquid Glass Floating Capsule Navbar (Broadsheet / 3D modes) */}
-      {viewMode !== "reels" && (
-        <LiquidGlassNavbar
-          viewMode={viewMode}
-          onViewChange={handleViewChange}
-          startExpandedTrigger={introDone}
-        />
-      )}
+      {/* Dynamic Mac Notch / Apple Liquid Glass Floating Capsule Navbar */}
+      <LiquidGlassNavbar
+        viewMode={viewMode}
+        onViewChange={handleViewChange}
+        startExpandedTrigger={introDone}
+      />
 
       {/* Autonomous Editorial Inky Mascot & Liquid Glass Chatbot (Deferred + Code-split) */}
       {extrasReady && viewMode !== "reels" && (

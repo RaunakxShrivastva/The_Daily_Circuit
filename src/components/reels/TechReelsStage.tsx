@@ -83,6 +83,18 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // Listen for search dispatched from Dynamic Notch Navbar
+  useEffect(() => {
+    const handleReelsSearch = (e: Event) => {
+      const q = (e as CustomEvent).detail;
+      if (typeof q === 'string') {
+        setSearchQuery(q);
+      }
+    };
+    window.addEventListener('daily-circuit:reels-search', handleReelsSearch);
+    return () => window.removeEventListener('daily-circuit:reels-search', handleReelsSearch);
+  }, []);
+
   // Filtered Reels
   const filteredReels = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -517,14 +529,14 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
         .thin-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.24); }
 
         .reel-frame {
-          height: min(calc(100vh - 104px), 760px);
+          height: min(calc(100vh - 68px), 760px);
           aspect-ratio: 9 / 16;
           max-width: calc(100vw - 84px);
           border-radius: 20px;
         }
         @media (max-width: 640px) {
           .reel-frame {
-            height: min(calc(100vh - 96px), 640px);
+            height: min(calc(100vh - 58px), 640px);
             max-width: calc(100vw - 64px);
             border-radius: 16px;
           }
@@ -596,177 +608,111 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
       `}</style>
 
       {/* =======================================================================
-          1. CLEAN TOP NAVBAR (52px HEIGHT, MATTE OBSIDIAN + 1px HAIRLINE BORDER)
-          ======================================================================= */}
-      <header className="h-[52px] shrink-0 w-full bg-[#09090B] border-b border-white/[0.08] px-3 sm:px-4 flex items-center justify-between gap-3 z-40">
-        {/* Left: Sidebar Toggle, Brand Squircle Mark, Tab Switcher */}
-        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-          <button
-            type="button"
-            onClick={() => setLeftOpen((o) => !o)}
-            title="Toggle Channels ([)"
-            aria-label="Toggle channels sidebar"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#8E8E93] hover:text-[#F4EFE6] hover:bg-[#16161A] transition cursor-pointer shrink-0"
-          >
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="4" width="18" height="16" rx="2.5" />
-              <line x1="9" y1="4" x2="9" y2="20" />
-            </svg>
-          </button>
-
-          {/* Brand Logo & Name */}
-          <button
-            type="button"
-            onClick={() => {
-              setActiveChannel('all');
-              setSearchQuery('');
-            }}
-            className="flex items-center gap-2.5 group cursor-pointer shrink-0"
-            title="Reset to All Tech & AI"
-          >
-            <div className="w-7 h-7 rounded-[7px] bg-[#F4EFE6] flex items-center justify-center shadow-sm ring-1 ring-white/15 transition-transform group-hover:scale-105">
-              <svg className="w-4 h-4" viewBox="0 0 32 32" fill="none">
-                <path d="M5 7H11.5C15.6 7 18.2 9.7 18.2 13.8C18.2 17.9 15.6 20.6 11.5 20.6H9.2V25H5V7ZM9.2 10.6V17H11.2C13 17 14 15.8 14 13.8C14 11.8 13 10.6 11.2 10.6H9.2Z" fill="#09090B" />
-                <path d="M16 14.5C16 10.2 19.1 7 23.6 7H27V11.2H23.7C21.5 11.2 20.2 12.6 20.2 16C20.2 19.4 21.5 20.8 23.7 20.8H27V25H23.6C19.1 25 16 21.8 16 17.5V14.5Z" fill="#09090B" />
-                <path d="M21.8 14.4H27.4L25.6 18.2H20L21.8 14.4Z" fill="#E42B1A" />
-              </svg>
-            </div>
-            <span className="hidden md:inline font-mono text-[11.5px] font-semibold tracking-[0.16em] text-[#F4EFE6]">
-              THE DAILY CIRCUIT
-            </span>
-          </button>
-
-          <span className="hidden sm:block h-4 w-px bg-white/[0.08]" />
-
-          {/* Minimal Tab Switcher: Broadsheet | Tech Reels */}
-          <nav aria-label="Primary view switcher" className="flex items-center bg-[#0F0F12] border border-white/[0.08] rounded-lg p-0.5 gap-0.5">
-            <button
-              type="button"
-              onClick={() => {
-                if (onViewChange) onViewChange('miranda');
-                else if (onBackToHome) onBackToHome();
-              }}
-              className="px-2.5 py-1 rounded-md text-[12px] font-medium text-[#8E8E93] hover:text-[#F4EFE6] transition cursor-pointer"
-            >
-              Broadsheet
-            </button>
-            <button
-              type="button"
-              className="px-2.5 py-1 rounded-md text-[12px] font-medium text-[#F4EFE6] bg-[#16161A] border border-white/[0.08] flex items-center gap-1.5 transition cursor-pointer"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#E42B1A]" />
-              <span>Tech Reels</span>
-            </button>
-          </nav>
-        </div>
-
-        {/* Center: Live Search Input with "/" Shortcut */}
-        <div className="flex-1 max-w-md mx-2 hidden sm:block">
-          <div className="relative flex items-center">
-            <svg className="w-3.5 h-3.5 text-[#8E8E93] absolute left-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-            <input
-              ref={searchInputRef}
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search tech reels or channels..."
-              autoComplete="off"
-              className="w-full h-8 pl-9 pr-14 rounded-lg bg-[#0F0F12] border border-white/[0.08] text-[12.5px] text-[#F4EFE6] placeholder:text-[#8E8E93]/70 focus:outline-none focus:border-white/25 focus:bg-[#16161A] transition"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                title="Clear search"
-                className="absolute right-7 text-[11px] text-[#8E8E93] hover:text-[#F4EFE6] px-1 cursor-pointer"
-              >
-                ✕
-              </button>
-            )}
-            <kbd className="pointer-events-none absolute right-2.5 px-1.5 py-0.5 rounded bg-[#09090B] border border-white/[0.08] font-mono text-[10px] text-[#8E8E93]">
-              /
-            </kbd>
-          </div>
-        </div>
-
-        {/* Right: Search, Shortcuts (?), Toggle Right Panel (]) */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => setShowMobileSearch((s) => !s)}
-            title="Search"
-            aria-label="Toggle mobile search"
-            className="sm:hidden w-8 h-8 rounded-lg flex items-center justify-center text-[#8E8E93] hover:text-[#F4EFE6] hover:bg-[#16161A] transition cursor-pointer"
-          >
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="11" cy="11" r="8" />
-              <line x1="21" y1="21" x2="16.65" y2="16.65" />
-            </svg>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowShortcuts(true)}
-            title="Keyboard shortcuts (?)"
-            aria-label="Keyboard shortcuts"
-            className="w-8 h-8 rounded-lg border border-white/[0.08] bg-[#0F0F12] hover:bg-[#16161A] font-mono text-[12px] font-medium text-[#8E8E93] hover:text-[#F4EFE6] flex items-center justify-center transition cursor-pointer"
-          >
-            ?
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setRightOpen((o) => !o)}
-            title="Toggle Context & Queue (])"
-            aria-label="Toggle editorial context and queue panel"
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#8E8E93] hover:text-[#F4EFE6] hover:bg-[#16161A] transition cursor-pointer"
-          >
-            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="4" width="18" height="16" rx="2.5" />
-              <line x1="15" y1="4" x2="15" y2="20" />
-            </svg>
-          </button>
-        </div>
-      </header>
-
-      {/* Mobile Search Bar Drawer */}
-      {showMobileSearch && (
-        <div className="sm:hidden px-3 py-2 bg-[#0F0F12] border-b border-white/[0.08] z-30">
-          <input
-            ref={mobileSearchInputRef}
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search tech reels or channels..."
-            autoComplete="off"
-            className="w-full h-8 px-3 rounded-lg bg-[#09090B] border border-white/[0.08] text-[12.5px] text-[#F4EFE6] placeholder:text-[#8E8E93]/70 focus:outline-none focus:border-white/25"
-          />
-        </div>
-      )}
-
-      {/* =======================================================================
-          MAIN 3-COLUMN FULL-VIEWPORT WORKSPACE
+          MAIN 3-COLUMN FULL-VIEWPORT WORKSPACE (NOTCH NAVBAR FLOATS ABOVE)
           ======================================================================= */}
       <div className="flex-1 min-h-0 w-full flex relative overflow-hidden">
         {/* Mobile Backdrop */}
         {((!leftOpen && false) || (leftOpen && typeof window !== 'undefined' && window.innerWidth < 1024)) && (
           <div
             onClick={() => setLeftOpen(false)}
-            className="fixed inset-0 top-[52px] bg-black/65 z-20 xl:hidden"
+            className="fixed inset-0 top-0 bg-black/65 z-20 xl:hidden"
           />
+        )}
+
+        {/* Floating Left Sidebar Toggle Button when Closed */}
+        {!leftOpen && (
+          <button
+            type="button"
+            onClick={() => setLeftOpen(true)}
+            title="Open Channels ([)"
+            className="fixed left-3 top-3.5 z-40 px-2.5 py-1.5 rounded-lg bg-[#0F0F12]/90 backdrop-blur border border-white/[0.12] text-[#8E8E93] hover:text-[#F4EFE6] flex items-center gap-1.5 shadow-lg transition cursor-pointer text-xs font-mono"
+          >
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <line x1="9" y1="4" x2="9" y2="20" />
+            </svg>
+            <span>CHANNELS</span>
+          </button>
+        )}
+
+        {/* Floating Right Queue Toggle Button when Closed */}
+        {!rightOpen && (
+          <button
+            type="button"
+            onClick={() => setRightOpen(true)}
+            title="Open Context & Queue (])"
+            className="fixed right-3 top-3.5 z-40 px-2.5 py-1.5 rounded-lg bg-[#0F0F12]/90 backdrop-blur border border-white/[0.12] text-[#8E8E93] hover:text-[#F4EFE6] flex items-center gap-1.5 shadow-lg transition cursor-pointer text-xs font-mono"
+          >
+            <span>QUEUE</span>
+            <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <line x1="15" y1="4" x2="15" y2="20" />
+            </svg>
+          </button>
         )}
 
         {/* =====================================================================
             2. LEFT DOCKED CHANNELS SIDEBAR (260px, COLLAPSIBLE WITH "[")
             ===================================================================== */}
         <aside
-          className={`panel-rail w-[260px] min-w-[260px] h-full bg-[#0F0F12] border-r border-white/[0.08] flex flex-col z-30 max-lg:fixed max-lg:left-0 max-lg:top-[52px] max-lg:bottom-0 max-lg:h-auto ${
+          className={`panel-rail w-[260px] min-w-[260px] h-full bg-[#0F0F12] border-r border-white/[0.08] flex flex-col z-30 max-lg:fixed max-lg:left-0 max-lg:top-0 max-lg:bottom-0 max-lg:h-auto ${
             leftOpen ? '' : 'rail-hidden-left'
           }`}
         >
+          {/* Channels Header with Collapse Toggle */}
+          <div className="p-3.5 pb-2.5 flex items-center justify-between border-b border-white/[0.08] shrink-0">
+            <div className="flex items-center gap-2">
+              <div className="w-5 h-5 rounded-[5px] bg-[#F4EFE6] flex items-center justify-center">
+                <svg className="w-3 h-3" viewBox="0 0 32 32" fill="none">
+                  <path d="M5 7H11.5C15.6 7 18.2 9.7 18.2 13.8C18.2 17.9 15.6 20.6 11.5 20.6H9.2V25H5V7ZM9.2 10.6V17H11.2C13 17 14 15.8 14 13.8C14 11.8 13 10.6 11.2 10.6H9.2Z" fill="#09090B" />
+                  <path d="M16 14.5C16 10.2 19.1 7 23.6 7H27V11.2H23.7C21.5 11.2 20.2 12.6 20.2 16C20.2 19.4 21.5 20.8 23.7 20.8H27V25H23.6C19.1 25 16 21.8 16 17.5V14.5Z" fill="#09090B" />
+                  <path d="M21.8 14.4H27.4L25.6 18.2H20L21.8 14.4Z" fill="#E42B1A" />
+                </svg>
+              </div>
+              <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#F4EFE6]">
+                CHANNELS
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLeftOpen(false)}
+              title="Collapse Channels ([)"
+              className="w-7 h-7 rounded flex items-center justify-center text-[#8E8E93] hover:text-[#F4EFE6] hover:bg-[#16161A] transition cursor-pointer"
+            >
+              <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          {/* Quick Search Input inside Channels Sidebar */}
+          <div className="px-3 pt-2 pb-2 border-b border-white/[0.08] shrink-0">
+            <div className="relative flex items-center">
+              <svg className="w-3.5 h-3.5 text-[#8E8E93] absolute left-2.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search reels or channels... (/)"
+                className="w-full h-7 pl-8 pr-7 rounded bg-[#16161A] border border-white/[0.08] text-[11.5px] text-[#F4EFE6] placeholder:text-[#8E8E93]/70 focus:outline-none focus:border-white/20 transition"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2 text-[10px] text-[#8E8E93] hover:text-[#F4EFE6] cursor-pointer"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+          </div>
+
           {/* Top Pinned Filters */}
           <div className="p-3 space-y-1.5 border-b border-white/[0.08] shrink-0">
             {/* All Tech & AI Pill */}
@@ -891,7 +837,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
         {/* =====================================================================
             3. CENTER 9:16 REEL THEATER (FLEX-1, CENTERED)
             ===================================================================== */}
-        <main className="flex-1 min-w-0 h-full bg-[#09090B] relative flex items-center justify-center overflow-hidden">
+        <main className="flex-1 min-w-0 h-full bg-[#09090B] relative flex items-center justify-center overflow-hidden pt-12 sm:pt-14 pb-3">
           {/* Subtle topic-colored glow behind player */}
           {activeReel && (
             <div
@@ -1201,10 +1147,37 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
             4. RIGHT EDITORIAL CONTEXT & QUEUE PANEL (320px, COLLAPSIBLE WITH "]")
             ===================================================================== */}
         <aside
-          className={`panel-rail w-[320px] min-w-[320px] h-full bg-[#0F0F12] border-l border-white/[0.08] flex flex-col z-30 max-xl:fixed max-xl:right-0 max-xl:top-[52px] max-xl:bottom-0 max-xl:h-auto ${
+          className={`panel-rail w-[320px] min-w-[320px] h-full bg-[#0F0F12] border-l border-white/[0.08] flex flex-col z-30 max-xl:fixed max-xl:right-0 max-xl:top-0 max-xl:bottom-0 max-xl:h-auto ${
             rightOpen ? '' : 'rail-hidden-right'
           }`}
         >
+          {/* Header with Shortcuts & Collapse Toggle */}
+          <div className="p-3.5 pb-2.5 flex items-center justify-between border-b border-white/[0.08] shrink-0">
+            <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#8E8E93] uppercase">
+              Editorial Context
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setShowShortcuts(true)}
+                title="Keyboard Shortcuts (?)"
+                className="w-6 h-6 rounded border border-white/[0.08] font-mono text-[11px] text-[#8E8E93] hover:text-[#F4EFE6] hover:bg-[#16161A] flex items-center justify-center transition cursor-pointer"
+              >
+                ?
+              </button>
+              <button
+                type="button"
+                onClick={() => setRightOpen(false)}
+                title="Collapse Panel (])"
+                className="w-6 h-6 rounded flex items-center justify-center text-[#8E8E93] hover:text-[#F4EFE6] hover:bg-[#16161A] transition cursor-pointer"
+              >
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+          </div>
           {activeReel && (
             <div className="p-5 border-b border-white/[0.08] shrink-0">
               {/* Category Badge */}
