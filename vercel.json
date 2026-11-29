@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|images/|photos/|fonts/|editions/|audio/|vendor/|\\.well-known/|favicon.svg|hero-loop.mp4|icons.svg|inky-avatar.svg|robots.txt|sitemap.xml|llms.txt).*)",
+      "source": "/((?!api/|assets/|images/|photos/|fonts/|editions/|audio/|vendor/|\\.well-known/|.*\\.(?:ico|png|svg|webmanifest|json|xml|txt|mp4|webp|jpg|jpeg)).*)",
       "destination": "/index.html"
     }
   ],
@@ -12,6 +12,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*\\.(?:ico|png|svg|webmanifest))",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
     }
