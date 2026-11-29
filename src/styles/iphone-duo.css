@@ -335,11 +335,11 @@
 
 #newspaperBook {
   position: absolute;
-  top: 6px;
-  left: 6px;
-  width: 668px;
-  height: 428px;
-  border-radius: 26px;
+  top: 0;
+  left: 0;
+  width: 680px;
+  height: 440px;
+  border-radius: 34px;
   transform-style: flat;
   opacity: 0;
   pointer-events: none;
@@ -354,12 +354,22 @@
   pointer-events: auto;
 }
 
-/* Turn.js Flipbook Container inside iPhone Duo (Rounded bezel clip, zero black crease) */
+/* Turn.js Flipbook Container inside iPhone Duo (Locked cleanly inside titanium bezel, zero black crease) */
+.duo-open-bezel {
+  position: absolute;
+  inset: 0;
+  border-radius: 34px;
+  padding: 6px;
+  background: linear-gradient(145deg, #4b4d55 0%, #1c1d22 50%, #3a3c44 100%);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), inset 0 1px 1.5px rgba(255, 255, 255, 0.25);
+  box-sizing: border-box;
+}
+
 .turn-flipbook-clip {
   position: relative;
   width: 668px;
   height: 428px;
-  border-radius: 26px;
+  border-radius: 28px;
   overflow: hidden;
   background-color: var(--paper-bg);
 }

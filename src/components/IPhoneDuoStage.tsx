@@ -30,6 +30,394 @@ class BeamMoERouter(nn.Module):
         weights = weights / weights.sum(dim=-1, keepdim=True)
         return weights, idx  # 23.4B active / 501B total`;
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function buildBroadsheetPagesHTML(): string {
+  return `
+    <!-- Turn.js Page 1 (Front flyleaf — starts directly on Spread 2-3) -->
+    <div class="paper-surface"></div>
+
+    <!-- Turn.js Page 2 -> BROADSHEET PAGE 01 -->
+    <div class="paper-surface">
+      <div class="news-pad">
+        <div>
+          <div class="flex items-center justify-between font-mono text-[7.8px] uppercase tracking-widest pb-1 border-b-2 news-rule-strong" style="color: var(--paper-muted)">
+            <span>EDITION #143 · VOL. XXIV</span>
+            <span>06:00 IST WIRE</span>
+            <span>PAGE 01</span>
+          </div>
+          <div class="text-center py-1 border-b news-rule">
+            <div class="font-serif font-extrabold text-[20px] leading-none tracking-tight">THE DAILY CIRCUIT</div>
+          </div>
+          <div class="mt-1.5 inline-block px-1.5 py-0.5 rounded font-mono text-[7.2px] font-bold uppercase tracking-wider text-white" style="background: var(--paper-accent)">
+            LEAD DISPATCH · arXiv:2611.26350
+          </div>
+          <h2 class="font-serif font-bold text-[14.5px] leading-[1.15] mt-1">
+            Beam MoE Unveils 501B Sparse Parameters for Agent Workloads
+          </h2>
+          <p class="text-[8.5px] leading-[1.35] mt-1" style="color: var(--paper-muted)">
+            Reflection Team activates just 23.4B parameters per pass, cutting multi-step tool latency 3.4× with sub-12ms lookahead routing.
+          </p>
+        </div>
+
+        <div class="my-1 rounded-md overflow-hidden border news-rule relative" style="height: 56px; background: #121214">
+          <canvas id="livingInkCanvas" class="w-full h-full block" width="298" height="56"></canvas>
+          <span class="absolute bottom-1 left-1.5 font-mono text-[6.5px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-black/75 text-white/85 pointer-events-none">
+            FIG 1. LIVING INK · SPARSE ROUTING TOPOLOGY
+          </span>
+        </div>
+
+        <div class="news-card p-2">
+          <div class="font-mono text-[7.2px] font-bold uppercase tracking-widest mb-1" style="color: var(--paper-gold)">
+            60-SECOND BRIEF
+          </div>
+          <ul class="space-y-0.5 text-[8px] leading-snug">
+            <li>• <strong>Beam-501B</strong> hits 84.6% SWE-Bench at 4.67% active compute.</li>
+            <li>• <strong>beam-moe/sparse-router</strong> surges +2,190★ in 24 hours.</li>
+            <li>• <strong>Apple M5 Max</strong> pushes 820 GB/s unified memory bandwidth.</li>
+          </ul>
+        </div>
+
+        <div class="pt-1 border-t news-rule flex justify-between font-mono text-[7.2px]" style="color: var(--paper-muted)">
+          <span>96.8% SIGNAL RATIO</span>
+          <span class="text-[#D63B24] font-semibold">DRAG CORNER OR DOUBLE-CLICK →</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Turn.js Page 3 -> BROADSHEET PAGE 02 -->
+    <div class="paper-surface">
+      <div class="news-pad">
+        <div>
+          <div class="flex items-center justify-between font-mono text-[7.8px] uppercase tracking-widest pb-1 border-b news-rule" style="color: var(--paper-muted)">
+            <span>MODEL LEADERBOARDS</span>
+            <span>PAGE 02</span>
+          </div>
+          <h2 class="font-serif font-bold text-[15.5px] mt-1 mb-1.5">Verified Benchmark Deltas</h2>
+
+          <div class="space-y-1.5">
+            <div class="news-card p-1.5">
+              <div class="flex justify-between items-center font-mono text-[8px]">
+                <strong class="font-serif text-[11px]">Beam-501B-MoE</strong>
+                <span style="color: var(--paper-green)" class="font-bold">84.6% (+2.2%)</span>
+              </div>
+              <div class="h-1 rounded-full bg-black/10 overflow-hidden mt-1">
+                <div class="h-full rounded-full" style="width: 84.6%; background: var(--paper-accent)"></div>
+              </div>
+              <p class="text-[7.5px] mt-0.5" style="color: var(--paper-muted)">SWE-Bench Verified · 23.4B active / 501B sparse.</p>
+            </div>
+
+            <div class="news-card p-1.5">
+              <div class="flex justify-between items-center font-mono text-[8px]">
+                <strong class="font-serif text-[11px]">Claude 4.5</strong>
+                <span style="color: var(--paper-green)" class="font-bold">82.4% (+1.8%)</span>
+              </div>
+              <div class="h-1 rounded-full bg-black/10 overflow-hidden mt-1">
+                <div class="h-full rounded-full" style="width: 82.4%; background: var(--paper-gold)"></div>
+              </div>
+              <p class="text-[7.5px] mt-0.5" style="color: var(--paper-muted)">Lowest multi-file patch regression across Rust &amp; TS.</p>
+            </div>
+
+            <div class="news-card p-1.5">
+              <div class="flex justify-between items-center font-mono text-[8px]">
+                <strong class="font-serif text-[11px]">Gemini 3 Pro</strong>
+                <span style="color: var(--paper-green)" class="font-bold">86.2% (+3.1%)</span>
+              </div>
+              <div class="h-1 rounded-full bg-black/10 overflow-hidden mt-1">
+                <div class="h-full rounded-full" style="width: 86.2%; background: #0284C7"></div>
+              </div>
+              <p class="text-[7.5px] mt-0.5" style="color: var(--paper-muted)">GPQA Diamond leader · 1M native context.</p>
+            </div>
+
+            <div class="news-card p-1.5">
+              <div class="flex justify-between items-center font-mono text-[8px]">
+                <strong class="font-serif text-[11px]">DeepSeek-R2</strong>
+                <span style="color: var(--paper-green)" class="font-bold">79.8% (+4.6%)</span>
+              </div>
+              <div class="h-1 rounded-full bg-black/10 overflow-hidden mt-1">
+                <div class="h-full rounded-full" style="width: 79.8%; background: var(--paper-green)"></div>
+              </div>
+              <p class="text-[7.5px] mt-0.5" style="color: var(--paper-muted)">Open weights (MIT) · Best cost-per-verified patch locally.</p>
+            </div>
+          </div>
+        </div>
+        <div class="pt-1 border-t news-rule flex justify-between font-mono text-[7.2px]" style="color: var(--paper-muted)">
+          <span>CONTAMINATION AUDITED</span>
+          <span class="text-[#D63B24] font-semibold cursor-pointer" data-jump-spread="1">FLIP → PAGE 3</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Turn.js Page 4 -> BROADSHEET PAGE 03 -->
+    <div class="paper-surface">
+      <div class="news-pad">
+        <div>
+          <div class="flex items-center justify-between font-mono text-[7.8px] uppercase tracking-widest pb-1 border-b news-rule" style="color: var(--paper-muted)">
+            <span>24H GITHUB VELOCITY</span>
+            <span>PAGE 03</span>
+          </div>
+          <h2 class="font-serif font-bold text-[15.5px] mt-1 mb-1.5">Trending Engineering Repos</h2>
+          <div class="space-y-1.5">
+            <div class="news-card p-1.5">
+              <div class="flex justify-between items-center font-mono text-[8.5px] font-bold">
+                <span>beam-moe/sparse-router</span>
+                <span style="color: var(--paper-green)">★ +2,190</span>
+              </div>
+              <div class="font-mono text-[6.8px] uppercase tracking-wider" style="color: var(--paper-gold)">CUDA · TRITON · C++20</div>
+              <p class="text-[7.6px] mt-0.5 leading-snug" style="color: var(--paper-muted)">Fused top-k expert dispatch kernel eliminating PCIe stalls.</p>
+            </div>
+
+            <div class="news-card p-1.5">
+              <div class="flex justify-between items-center font-mono text-[8.5px] font-bold">
+                <span>vllm-project/vllm-flash</span>
+                <span style="color: var(--paper-green)">★ +1,840</span>
+              </div>
+              <div class="font-mono text-[6.8px] uppercase tracking-wider" style="color: var(--paper-gold)">PYTHON · CUDA · METAL</div>
+              <p class="text-[7.6px] mt-0.5 leading-snug" style="color: var(--paper-muted)">Speculative tree-attention sustaining 48 tok/s on 24GB laptops.</p>
+            </div>
+
+            <div class="news-card p-1.5">
+              <div class="flex justify-between items-center font-mono text-[8.5px] font-bold">
+                <span>zero-dep/tiny-vector</span>
+                <span style="color: var(--paper-green)">★ +920</span>
+              </div>
+              <div class="font-mono text-[6.8px] uppercase tracking-wider" style="color: var(--paper-gold)">RUST · WASM</div>
+              <p class="text-[7.6px] mt-0.5 leading-snug" style="color: var(--paper-muted)">Sub-45KB gzipped vector index for instant semantic search.</p>
+            </div>
+          </div>
+        </div>
+        <div class="pt-1 border-t news-rule flex justify-between font-mono text-[7.2px]" style="color: var(--paper-muted)">
+          <span>+5,660 STARS / 24H</span>
+          <span class="cursor-pointer" data-jump-spread="0">← P1–2</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Turn.js Page 5 -> BROADSHEET PAGE 04 -->
+    <div class="paper-surface">
+      <div class="news-pad">
+        <div>
+          <div class="flex items-center justify-between font-mono text-[7.8px] uppercase tracking-widest pb-1 border-b news-rule" style="color: var(--paper-muted)">
+            <span>ARXIV RESEARCH DESK</span>
+            <span>PAGE 04</span>
+          </div>
+          <h2 class="font-serif font-bold text-[15.5px] mt-1 mb-1.5">3 Distilled Frontier Papers</h2>
+          <div class="space-y-1.5">
+            <article class="news-card p-1.5">
+              <div class="flex justify-between font-mono text-[7.2px]">
+                <span class="font-bold" style="color: var(--paper-accent)">arXiv:2611.26350</span>
+                <span style="color: var(--paper-green)" class="font-bold">-62% FLOPs</span>
+              </div>
+              <h3 class="font-serif font-bold text-[10.5px] leading-snug mt-0.5">Beam MoE: Lookahead Prefetching</h3>
+              <p class="text-[7.6px] mt-0.5 leading-snug" style="color: var(--paper-muted)">
+                Prefetches next-layer experts across PCIe while current blocks execute.
+              </p>
+            </article>
+
+            <article class="news-card p-1.5">
+              <div class="flex justify-between font-mono text-[7.2px]">
+                <span class="font-bold" style="color: var(--paper-gold)">arXiv:2611.08421</span>
+                <span style="color: var(--paper-green)" class="font-bold">72% KV Cut</span>
+              </div>
+              <h3 class="font-serif font-bold text-[10.5px] leading-snug mt-0.5">SparseKV: Attention-Sink Eviction</h3>
+              <p class="text-[7.6px] mt-0.5 leading-snug" style="color: var(--paper-muted)">
+                Lets 128k monorepos fit inside 8GB VRAM with under 0.3% perplexity drift.
+              </p>
+            </article>
+
+            <article class="news-card p-1.5">
+              <div class="flex justify-between font-mono text-[7.2px]">
+                <span class="font-bold" style="color: #0284C7">arXiv:2611.19044</span>
+                <span style="color: var(--paper-green)" class="font-bold">3.1× Decode</span>
+              </div>
+              <h3 class="font-serif font-bold text-[10.5px] leading-snug mt-0.5">Tree-Attention Speculative Drafting</h3>
+              <p class="text-[7.6px] mt-0.5 leading-snug" style="color: var(--paper-muted)">
+                Verifies 6-token draft trees in one pass with exact mathematical equivalence.
+              </p>
+            </article>
+          </div>
+        </div>
+        <div class="pt-1 border-t news-rule flex justify-between font-mono text-[7.2px]" style="color: var(--paper-muted)">
+          <span>PEER-REVIEWED CODE</span>
+          <span class="text-[#D63B24] font-semibold cursor-pointer" data-jump-spread="2">FLIP → PAGE 5</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Turn.js Page 6 -> BROADSHEET PAGE 05 -->
+    <div class="paper-surface">
+      <div class="news-pad">
+        <div>
+          <div class="flex items-center justify-between font-mono text-[7.8px] uppercase tracking-widest pb-1 border-b news-rule" style="color: var(--paper-muted)">
+            <span>SILICON &amp; SYSTEMS WATCH</span>
+            <span>PAGE 05</span>
+          </div>
+          <h2 class="font-serif font-bold text-[15.5px] mt-1 mb-1.5">Hardware &amp; Quantization</h2>
+          <div class="space-y-1.5">
+            <div class="news-card p-2">
+              <div class="flex justify-between font-mono text-[7.6px]">
+                <span class="font-bold" style="color: var(--paper-accent)">NVIDIA BLACKWELL ULTRA</span>
+                <span>288GB HBM3e</span>
+              </div>
+              <p class="text-[7.8px] mt-0.5 leading-snug" style="color: var(--paper-muted)">
+                Native FP4 tensor cores double sparse MoE token throughput per rack.
+              </p>
+            </div>
+
+            <div class="news-card p-2">
+              <div class="flex justify-between font-mono text-[7.6px]">
+                <span class="font-bold" style="color: var(--paper-gold)">APPLE M5 MAX UNIFIED</span>
+                <span>820 GB/s BW</span>
+              </div>
+              <p class="text-[7.8px] mt-0.5 leading-snug" style="color: var(--paper-muted)">
+                128GB unified pool runs 23.4B-active MoE models at 51 tok/s silently on battery.
+              </p>
+            </div>
+
+            <div class="news-card p-2 font-mono text-[7.6px] space-y-1">
+              <div class="text-[7px] font-bold uppercase tracking-wider" style="color: var(--paper-muted)">LOCAL QUANTIZATION BENCHMARKS</div>
+              <div class="flex justify-between"><span>FP8 (Baseline)</span><strong>100.0% Acc · 38 tok/s</strong></div>
+              <div class="flex justify-between"><span>Q4_K_M (4-Bit)</span><strong style="color: var(--paper-green)">99.4% Acc · 54 tok/s</strong></div>
+              <div class="flex justify-between"><span>IQ2_XS (2-Bit)</span><strong style="color: var(--paper-accent)">91.2% Acc · 76 tok/s</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="pt-1 border-t news-rule flex justify-between font-mono text-[7.2px]" style="color: var(--paper-muted)">
+          <span>SYSTEMS TELEMETRY</span>
+          <span class="cursor-pointer" data-jump-spread="1">← P3–4</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Turn.js Page 7 -> BROADSHEET PAGE 06 -->
+    <div class="paper-surface">
+      <div class="news-pad">
+        <div>
+          <div class="flex items-center justify-between font-mono text-[7.8px] uppercase tracking-widest pb-1 border-b news-rule" style="color: var(--paper-muted)">
+            <span>WEEKEND BUILD BLUEPRINT</span>
+            <span>PAGE 06</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-1 mb-1">
+            <h2 class="font-serif font-bold text-[14.5px] leading-tight">Local MoE Router in Python</h2>
+            <button
+              id="btnCopyCode"
+              type="button"
+              class="px-2 py-0.5 rounded font-mono text-[7.5px] font-bold uppercase tracking-wider border news-rule hover:border-[#D63B24] transition cursor-pointer"
+              style="background: var(--paper-card); color: var(--paper-ink)"
+            >Copy Code</button>
+          </div>
+          <p class="text-[7.8px] leading-snug mb-1" style="color: var(--paper-muted)">
+            Sub-12ms PyTorch top-k gating with softmax weight renormalization:
+          </p>
+          <div class="code-block-mini">${escapeHtml(MOE_PYTHON_SNIPPET)}</div>
+        </div>
+        <div class="pt-1 border-t news-rule flex justify-between font-mono text-[7.2px]" style="color: var(--paper-muted)">
+          <span>PYTORCH 2.5 · CUDA READY</span>
+          <span class="text-[#D63B24] font-semibold cursor-pointer" data-jump-spread="3">FLIP → P7–8</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Turn.js Page 8 -> BROADSHEET PAGE 07 -->
+    <div class="paper-surface">
+      <div class="news-pad">
+        <div>
+          <div class="flex items-center justify-between font-mono text-[7.8px] uppercase tracking-widest pb-1 border-b news-rule" style="color: var(--paper-muted)">
+            <span>EDITORIAL EVIDENCE AUDIT</span>
+            <span>PAGE 07</span>
+          </div>
+          <h2 class="font-serif font-bold text-[15px] mt-1 mb-1.5">96.8% Verified Signal</h2>
+          <div class="news-card p-2 mb-2 font-mono text-[7.8px] space-y-1">
+            <div class="flex justify-between"><span>24h Items Ingested</span><strong>1,420</strong></div>
+            <div class="flex justify-between"><span>Engagement Bait Dropped</span><strong style="color: var(--paper-accent)">-1,374</strong></div>
+            <div class="flex justify-between border-t news-rule pt-0.5"><span>Verified Edition #143</span><strong style="color: var(--paper-green)">46 (96.8% Signal)</strong></div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="news-card p-2">
+              <div class="font-mono text-[7px] font-bold uppercase tracking-wider" style="color: var(--paper-accent)">✕ HYPE DEBUNKED</div>
+              <p class="text-[7.8px] mt-0.5 leading-snug" style="color: var(--paper-muted)">
+                Viral "1-bit 100B model on a smartwatch" used a hidden cloud proxy—weights were never released.
+              </p>
+            </div>
+            <div class="news-card p-2">
+              <div class="font-mono text-[7px] font-bold uppercase tracking-wider" style="color: var(--paper-green)">✓ VERIFIED BREAKTHROUGH</div>
+              <p class="text-[7.8px] mt-0.5 leading-snug" style="color: var(--paper-muted)">
+                Beam MoE 501B lookahead routing reproduced across 3 labs within 0.4% of paper latency.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="pt-1 border-t news-rule flex justify-between font-mono text-[7.2px]" style="color: var(--paper-muted)">
+          <span>FINITE BY DESIGN</span>
+          <span class="cursor-pointer" data-jump-spread="2">← P5–6</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Turn.js Page 9 -> BROADSHEET PAGE 08 -->
+    <div class="paper-surface">
+      <div class="news-pad">
+        <div>
+          <div class="flex items-center justify-between font-mono text-[7.8px] uppercase tracking-widest pb-1 border-b news-rule" style="color: var(--paper-muted)">
+            <span>BACK PAGE RITUAL</span>
+            <span>PAGE 08 / 08</span>
+          </div>
+          <div class="flex items-center justify-between mt-1.5 mb-1.5">
+            <h2 class="font-serif font-bold text-[15px] leading-tight">Architecture Check</h2>
+            <span id="quizScoreBadge" class="font-mono text-[8px] font-bold px-2 py-0.5 rounded-full border news-rule" style="color: var(--paper-gold)">
+              SCORE: 0/2
+            </span>
+          </div>
+
+          <div class="space-y-1.5 mb-2">
+            <div class="news-card p-2">
+              <div class="text-[8px] font-semibold mb-1">1. How many parameters activate per pass in Beam MoE 501B?</div>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" class="quiz-opt-btn" data-q="0" data-correct="false">A. 250B</button>
+                <button type="button" class="quiz-opt-btn" data-q="0" data-correct="true">B. 23.4B</button>
+                <button type="button" class="quiz-opt-btn" data-q="0" data-correct="false">C. 501B</button>
+              </div>
+            </div>
+
+            <div class="news-card p-2">
+              <div class="text-[8px] font-semibold mb-1">2. What cuts 128k context VRAM usage by 72% in SparseKV?</div>
+              <div class="grid grid-cols-2 gap-1">
+                <button type="button" class="quiz-opt-btn" data-q="1" data-correct="true">A. Attention-sink eviction</button>
+                <button type="button" class="quiz-opt-btn" data-q="1" data-correct="false">B. Dropping layers</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <button
+              id="btnStampComplete"
+              type="button"
+              class="w-full py-2 px-3 rounded-lg font-mono text-[9px] font-bold uppercase tracking-[0.13em] text-white transition active:scale-95 cursor-pointer shadow-md"
+              style="background: var(--paper-accent)"
+            >STAMP EDITION COMPLETE</button>
+            <div id="stampBadge" class="ink-stamp">
+              EDITION #143 COMPLETE — GO BUILD
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-1.5 border-t news-rule flex items-center justify-between font-mono text-[7.5px]">
+          <span style="color: var(--paper-muted)">NEXT 06:00 IST PRESS</span>
+          <strong id="nextPressTimer" class="tabular-nums">--h --m --s</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- Turn.js Page 10 (Back flyleaf) -->
+    <div class="paper-surface"></div>
+  `;
+}
+
 function loadScriptOnce(src: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const existing = document.querySelector(`script[src="${src}"]`);
@@ -63,21 +451,22 @@ export function IPhoneDuoStage({
   const [baseScale, setBaseScale] = useState(1.0);
   const [foldAngle, setFoldAngle] = useState(0); // 0° = closed, 180° = unfolded flat
   const [isManualScrub, setIsManualScrub] = useState(false);
-  const [isStamped, setIsStamped] = useState(false);
-  const [quizScore, setQuizScore] = useState<[boolean | null, boolean | null]>([null, null]);
-  const [codeCopied, setCodeCopied] = useState(false);
-  const [inkyMessage, setInkyMessage] = useState("Edition #143 is live — unfold Duo & peel any page corner!");
+  const [inkyMessage, setInkyMessage] = useState("Edition #143 is live — scroll to unfold Duo, then peel, double-click, or scroll to flip!");
   const [showInkyBubble, setShowInkyBubble] = useState(true);
-  const [istCountdown, setIstCountdown] = useState("--h --m --s");
   const [turnReady, setTurnReady] = useState(false);
 
   const turnBookRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const inkyPupilLRef = useRef<SVGCircleElement | null>(null);
   const inkyPupilRRef = useRef<SVGCircleElement | null>(null);
   const inkyBtnRef = useRef<HTMLButtonElement | null>(null);
   const currentSpreadRef = useRef(currentSpread);
   currentSpreadRef.current = currentSpread;
+
+  const onSpreadChangeRef = useRef(onSpreadChange);
+  onSpreadChangeRef.current = onSpreadChange;
+
+  const quizScoreRef = useRef<[boolean | null, boolean | null]>([null, null]);
+  const isStampedRef = useRef(false);
 
   // Responsive scaling to fit viewport cleanly
   useEffect(() => {
@@ -144,9 +533,46 @@ export function IPhoneDuoStage({
     } catch (_) {}
   }, []);
 
-  // Initialize Turn.js flipbook from user's uploaded jquery.js + turn.js
+  // Jump to specific spread (0..3) using Turn.js full page curl animation
+  const goToSpread = useCallback((targetSpread: number, silent = false) => {
+    const clamped = Math.max(0, Math.min(3, targetSpread));
+    const targetPage = clamped * 2 + 2; // Spread 0 -> p2, 1 -> p4, 2 -> p6, 3 -> p8
+
+    try {
+      const $ = (window as any).jQuery;
+      if ($ && turnBookRef.current && $(turnBookRef.current).data('turn')) {
+        const $book = $(turnBookRef.current);
+        const curPage = Number($book.turn('page')) || 2;
+        const curSpread = Math.max(0, Math.min(3, Math.floor((curPage - 2) / 2)));
+        if (curSpread !== clamped) {
+          if (clamped === curSpread + 1) {
+            $book.turn('next');
+          } else if (clamped === curSpread - 1) {
+            $book.turn('previous');
+          } else {
+            $book.turn('page', targetPage);
+          }
+        }
+      }
+    } catch (_) {}
+
+    currentSpreadRef.current = clamped;
+    setCurrentSpread(clamped);
+    if (onSpreadChangeRef.current) onSpreadChangeRef.current(clamped);
+
+    if (!silent) {
+      setInkyMessage(SPREAD_INKY_NOTES[clamped]);
+      setShowInkyBubble(true);
+    }
+  }, []);
+
+  // Initialize Turn.js flipbook cleanly in imperative DOM (zero React child reconciliation)
   useEffect(() => {
     let cancelled = false;
+    let timerInterval = 0;
+    let canvasAnimId = 0;
+    let canvasIo: IntersectionObserver | null = null;
+    let cleanupHandlers: (() => void) | null = null;
 
     const initTurn = async () => {
       try {
@@ -158,12 +584,16 @@ export function IPhoneDuoStage({
         }
         if (cancelled || !turnBookRef.current) return;
 
+        const bookEl = turnBookRef.current;
         const $ = (window as any).jQuery;
-        const $book = $(turnBookRef.current);
+        const $book = $(bookEl);
 
         if ($book.data('turn')) {
           $book.turn('destroy');
         }
+
+        // Populate 10 newsprint pages directly so Turn.js owns 100% of its DOM
+        bookEl.innerHTML = buildBroadsheetPagesHTML();
 
         $book.turn({
           width: 668,
@@ -172,7 +602,7 @@ export function IPhoneDuoStage({
           elevation: 50,
           gradients: true,
           acceleration: true,
-          duration: 750,
+          duration: 700,
           page: 2,
           when: {
             turning: (event: any, page: number) => {
@@ -184,13 +614,179 @@ export function IPhoneDuoStage({
             },
             turned: (_event: any, page: number) => {
               const s = Math.max(0, Math.min(3, Math.floor((page - 2) / 2)));
+              currentSpreadRef.current = s;
               setCurrentSpread(s);
-              if (onSpreadChange) onSpreadChange(s);
+              if (onSpreadChangeRef.current) onSpreadChangeRef.current(s);
               setInkyMessage(SPREAD_INKY_NOTES[s]);
               setShowInkyBubble(true);
             },
           },
         });
+
+        // Double-click left/right page half to flip backward/forward
+        const handleDblClick = (e: MouseEvent) => {
+          const target = e.target as HTMLElement | null;
+          if (target?.closest('button, [data-jump-spread]')) return;
+          const rect = bookEl.getBoundingClientRect();
+          const isLeftHalf = e.clientX - rect.left < rect.width / 2;
+          if (isLeftHalf) {
+            $book.turn('previous');
+          } else {
+            $book.turn('next');
+          }
+        };
+
+        // Event delegation for interactive controls inside Turn.js pages
+        const handleDelegatedClick = (e: MouseEvent) => {
+          const target = e.target as HTMLElement | null;
+          if (!target) return;
+
+          const jumpEl = target.closest('[data-jump-spread]') as HTMLElement | null;
+          if (jumpEl) {
+            e.stopPropagation();
+            const sp = Number(jumpEl.dataset.jumpSpread);
+            if (!Number.isNaN(sp)) goToSpread(sp);
+            return;
+          }
+
+          const copyBtn = target.closest('#btnCopyCode') as HTMLButtonElement | null;
+          if (copyBtn) {
+            e.stopPropagation();
+            navigator.clipboard?.writeText(MOE_PYTHON_SNIPPET);
+            copyBtn.textContent = 'Copied ✓';
+            playSound('click');
+            window.setTimeout(() => {
+              copyBtn.textContent = 'Copy Code';
+            }, 2000);
+            return;
+          }
+
+          const quizBtn = target.closest('.quiz-opt-btn') as HTMLButtonElement | null;
+          if (quizBtn) {
+            e.stopPropagation();
+            const qIdx = Number(quizBtn.dataset.q);
+            const isCorrect = quizBtn.dataset.correct === 'true';
+            if (qIdx === 0 || qIdx === 1) {
+              quizScoreRef.current[qIdx] = isCorrect;
+              const siblingBtns = bookEl.querySelectorAll(`.quiz-opt-btn[data-q="${qIdx}"]`);
+              siblingBtns.forEach((b) => b.classList.remove('correct', 'wrong'));
+              quizBtn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+              const badge = bookEl.querySelector('#quizScoreBadge');
+              if (badge) {
+                const s0 = quizScoreRef.current[0] === true ? 1 : 0;
+                const s1 = quizScoreRef.current[1] === true ? 1 : 0;
+                badge.textContent = `SCORE: ${s0 + s1}/2`;
+              }
+              if (isCorrect) playSound('click');
+            }
+            return;
+          }
+
+          const stampBtn = target.closest('#btnStampComplete') as HTMLButtonElement | null;
+          if (stampBtn) {
+            e.stopPropagation();
+            if (isStampedRef.current) return;
+            isStampedRef.current = true;
+            playSound('thud');
+            const stampEl = bookEl.querySelector('#stampBadge');
+            if (stampEl) stampEl.classList.add('stamped');
+            confetti({
+              particleCount: 65,
+              spread: 70,
+              origin: { y: 0.7 },
+              colors: ['#D63B24', '#151412', '#9A6B16', '#F5F0E4']
+            });
+            setInkyMessage("Edition #143 Stamped! Go build something extraordinary.");
+            setShowInkyBubble(true);
+          }
+        };
+
+        bookEl.addEventListener('dblclick', handleDblClick);
+        bookEl.addEventListener('click', handleDelegatedClick);
+
+        // Countdown timer to 06:00 IST morning press (direct DOM update, zero React re-render)
+        const updateTimerDOM = () => {
+          const timerEl = bookEl.querySelector('#nextPressTimer');
+          if (!timerEl) return;
+          const now = new Date();
+          const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+          const ist = new Date(utc + 5.5 * 3600000);
+          const next = new Date(ist);
+          next.setHours(6, 0, 0, 0);
+          if (ist.getTime() >= next.getTime()) {
+            next.setDate(next.getDate() + 1);
+          }
+          const diff = Math.max(0, next.getTime() - ist.getTime());
+          const hh = String(Math.floor(diff / 3600000)).padStart(2, '0');
+          const mm = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+          const ss = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+          timerEl.textContent = `${hh}h ${mm}m ${ss}s`;
+        };
+        updateTimerDOM();
+        timerInterval = window.setInterval(updateTimerDOM, 1000);
+
+        // Living Ink Halftone Canvas Animation (Page 01) — auto-paused offscreen & 30fps throttled
+        const canvas = bookEl.querySelector('#livingInkCanvas') as HTMLCanvasElement | null;
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            let isVisible = false;
+            let frameSkip = false;
+            let t = 0;
+
+            const renderCanvas = () => {
+              if (!isVisible) {
+                canvasAnimId = 0;
+                return;
+              }
+              frameSkip = !frameSkip;
+              if (!frameSkip) {
+                t += 0.055;
+                const w = canvas.width;
+                const h = canvas.height;
+                ctx.clearRect(0, 0, w, h);
+
+                const cols = 28;
+                const rows = 6;
+                const dx = w / cols;
+                const dy = h / rows;
+
+                for (let r = 0; r < rows; r++) {
+                  for (let c = 0; c < cols; c++) {
+                    const x = (c + 0.5) * dx;
+                    const y = (r + 0.5) * dy;
+                    const dist = Math.hypot(x - w * 0.35, y - h * 0.5);
+                    const wave = Math.sin(dist * 0.08 - t) * 0.5 + 0.5;
+                    const rad = Math.max(0.8, wave * 2.8);
+
+                    ctx.fillStyle = wave > 0.65 ? '#D63B24' : '#151412';
+                    ctx.beginPath();
+                    ctx.arc(x, y, rad, 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                }
+              }
+              canvasAnimId = requestAnimationFrame(renderCanvas);
+            };
+
+            canvasIo = new IntersectionObserver(
+              ([entry]) => {
+                isVisible = entry.isIntersecting;
+                if (isVisible && !canvasAnimId) {
+                  canvasAnimId = requestAnimationFrame(renderCanvas);
+                }
+              },
+              { threshold: 0.01 }
+            );
+            canvasIo.observe(canvas);
+          }
+        }
+
+        cleanupHandlers = () => {
+          bookEl.removeEventListener('dblclick', handleDblClick);
+          bookEl.removeEventListener('click', handleDelegatedClick);
+        };
 
         setTurnReady(true);
       } catch (err) {
@@ -202,6 +798,10 @@ export function IPhoneDuoStage({
 
     return () => {
       cancelled = true;
+      if (timerInterval) window.clearInterval(timerInterval);
+      if (canvasIo) canvasIo.disconnect();
+      if (canvasAnimId) cancelAnimationFrame(canvasAnimId);
+      if (cleanupHandlers) cleanupHandlers();
       try {
         const $ = (window as any).jQuery;
         if ($ && turnBookRef.current && $(turnBookRef.current).data('turn')) {
@@ -209,93 +809,7 @@ export function IPhoneDuoStage({
         }
       } catch (_) {}
     };
-  }, [playSound]);
-
-  // Countdown timer to 06:00 IST morning press
-  useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
-      const ist = new Date(utc + 5.5 * 3600000);
-      const next = new Date(ist);
-      next.setHours(6, 0, 0, 0);
-      if (ist.getTime() >= next.getTime()) {
-        next.setDate(next.getDate() + 1);
-      }
-      const diff = Math.max(0, next.getTime() - ist.getTime());
-      const hh = String(Math.floor(diff / 3600000)).padStart(2, '0');
-      const mm = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-      const ss = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-      setIstCountdown(`${hh}h ${mm}m ${ss}s`);
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Living Ink Halftone Canvas Animation (Page 01) — auto-paused offscreen & 30fps throttled
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animId = 0;
-    let isVisible = false;
-    let frameSkip = false;
-    let t = 0;
-
-    const render = () => {
-      if (!isVisible) {
-        animId = 0;
-        return;
-      }
-      frameSkip = !frameSkip;
-      if (!frameSkip) {
-        t += 0.055;
-        const w = canvas.width;
-        const h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
-
-        const cols = 28;
-        const rows = 6;
-        const dx = w / cols;
-        const dy = h / rows;
-
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const x = (c + 0.5) * dx;
-            const y = (r + 0.5) * dy;
-            const dist = Math.hypot(x - w * 0.35, y - h * 0.5);
-            const wave = Math.sin(dist * 0.08 - t) * 0.5 + 0.5;
-            const rad = Math.max(0.8, wave * 2.8);
-
-            ctx.fillStyle = wave > 0.65 ? '#D63B24' : '#151412';
-            ctx.beginPath();
-            ctx.arc(x, y, rad, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      }
-      animId = requestAnimationFrame(render);
-    };
-
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        isVisible = entry.isIntersecting;
-        if (isVisible && !animId) {
-          animId = requestAnimationFrame(render);
-        }
-      },
-      { threshold: 0.01 }
-    );
-    io.observe(canvas);
-
-    return () => {
-      io.disconnect();
-      if (animId) cancelAnimationFrame(animId);
-    };
-  }, []);
+  }, [playSound, goToSpread]);
 
   // Inky cursor eye tracking
   useEffect(() => {
@@ -322,38 +836,6 @@ export function IPhoneDuoStage({
     window.addEventListener('mousemove', handleMove, { passive: true });
     return () => window.removeEventListener('mousemove', handleMove);
   }, []);
-
-  // Jump to specific spread (0..3) using Turn.js full page curl animation
-  const goToSpread = useCallback((targetSpread: number, silent = false) => {
-    const clamped = Math.max(0, Math.min(3, targetSpread));
-    const prevSpread = currentSpreadRef.current;
-    const targetPage = clamped * 2 + 2; // Spread 0 -> p2, 1 -> p4, 2 -> p6, 3 -> p8
-
-    try {
-      const $ = (window as any).jQuery;
-      if ($ && turnBookRef.current && $(turnBookRef.current).data('turn')) {
-        const $book = $(turnBookRef.current);
-        const curPage = $book.turn('page');
-        if (curPage !== targetPage) {
-          if (clamped === prevSpread + 1) {
-            $book.turn('next');
-          } else if (clamped === prevSpread - 1) {
-            $book.turn('previous');
-          } else {
-            $book.turn('page', targetPage);
-          }
-        }
-      }
-    } catch (_) {}
-
-    setCurrentSpread(clamped);
-    if (onSpreadChange) onSpreadChange(clamped);
-
-    if (!silent) {
-      setInkyMessage(SPREAD_INKY_NOTES[clamped]);
-      setShowInkyBubble(true);
-    }
-  }, [onSpreadChange]);
 
   // Sync external controlledSpread if provided
   useEffect(() => {
@@ -384,31 +866,6 @@ export function IPhoneDuoStage({
     }
   }, [scrollProgress, isManualScrub, turnReady, goToSpread]);
 
-  // Stamp ritual with confetti
-  const handleStamp = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (isStamped) return;
-    setIsStamped(true);
-    playSound('thud');
-    confetti({
-      particleCount: 65,
-      spread: 70,
-      origin: { y: 0.7 },
-      colors: ['#D63B24', '#151412', '#9A6B16', '#F5F0E4']
-    });
-    setInkyMessage("Edition #143 Stamped! Go build something extraordinary.");
-    setShowInkyBubble(true);
-  };
-
-  // Copy code snippet
-  const handleCopyCode = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    navigator.clipboard.writeText(MOE_PYTHON_SNIPPET);
-    setCodeCopied(true);
-    playSound('click');
-    setTimeout(() => setCodeCopied(false), 2000);
-  };
-
   // Kinematic Transforms for 3D Hardware Geometry
   const { leftRotY, centerX, camRotY, camRotX } = useMemo(() => {
     const t = foldAngle / 180;
@@ -422,7 +879,7 @@ export function IPhoneDuoStage({
 
   const [isFlatReading, setIsFlatReading] = useState(false);
 
-  // Switch preserve-3d -> flat only after the 620ms unfold transition finishes so Turn.js flips cleanly
+  // Switch preserve-3d -> flat after the unfold transition finishes so Turn.js flips cleanly
   useEffect(() => {
     if (foldAngle >= 175) {
       const t = window.setTimeout(() => setIsFlatReading(true), 640);
@@ -586,453 +1043,17 @@ export function IPhoneDuoStage({
 
           {/* =================================================================
               TURN.JS REALISTIC CURVED PAPER-PEEL BROADSHEET (PAGES 1–8)
-              Light-mode archival newsprint with zero center crease
+              Framed 100% inside unified 680x440 titanium bezel, zero React DOM inside turnBookRef
               ================================================================= */}
           <div
             id="newspaperBook"
             className={isBookActive ? 'active' : ''}
             aria-label="The Daily Circuit 8-Page Broadsheet"
           >
-            <div className="turn-flipbook-clip">
-              <div ref={turnBookRef} className="turn-flipbook">
-                {/* Turn.js Page 1 (Front cover placeholder — hidden, starts directly on Spread 2-3) */}
-                <div className="paper-surface" />
-
-                {/* Turn.js Page 2 -> BROADSHEET PAGE 01 */}
-                <div className="paper-surface">
-                  <div className="news-pad">
-                    <div>
-                      <div className="flex items-center justify-between font-mono text-[7.8px] uppercase tracking-widest pb-1 border-b-2 news-rule-strong" style={{ color: 'var(--paper-muted)' }}>
-                        <span>EDITION #143 · VOL. XXIV</span>
-                        <span>06:00 IST WIRE</span>
-                        <span>PAGE 01</span>
-                      </div>
-                      <div className="text-center py-1 border-b news-rule">
-                        <div className="font-serif font-extrabold text-[20px] leading-none tracking-tight">THE DAILY CIRCUIT</div>
-                      </div>
-                      <div className="mt-1.5 inline-block px-1.5 py-0.5 rounded font-mono text-[7.2px] font-bold uppercase tracking-wider text-white" style={{ background: 'var(--paper-accent)' }}>
-                        LEAD DISPATCH · arXiv:2611.26350
-                      </div>
-                      <h2 className="font-serif font-bold text-[14.5px] leading-[1.15] mt-1">
-                        Beam MoE Unveils 501B Sparse Parameters for Agent Workloads
-                      </h2>
-                      <p className="text-[8.5px] leading-[1.35] mt-1" style={{ color: 'var(--paper-muted)' }}>
-                        Reflection Team activates just 23.4B parameters per pass, cutting multi-step tool latency 3.4× with sub-12ms lookahead routing.
-                      </p>
-                    </div>
-
-                    <div className="my-1 rounded-md overflow-hidden border news-rule relative" style={{ height: 56, background: '#121214' }}>
-                      <canvas ref={canvasRef} className="w-full h-full block" width={298} height={56} />
-                      <span className="absolute bottom-1 left-1.5 font-mono text-[6.5px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-black/75 text-white/85 pointer-events-none">
-                        FIG 1. LIVING INK · SPARSE ROUTING TOPOLOGY
-                      </span>
-                    </div>
-
-                    <div className="news-card p-2">
-                      <div className="font-mono text-[7.2px] font-bold uppercase tracking-widest mb-1" style={{ color: 'var(--paper-gold)' }}>
-                        60-SECOND BRIEF
-                      </div>
-                      <ul className="space-y-0.5 text-[8px] leading-snug">
-                        <li>• <strong>Beam-501B</strong> hits 84.6% SWE-Bench at 4.67% active compute.</li>
-                        <li>• <strong>beam-moe/sparse-router</strong> surges +2,190★ in 24 hours.</li>
-                        <li>• <strong>Apple M5 Max</strong> pushes 820 GB/s unified memory bandwidth.</li>
-                      </ul>
-                    </div>
-
-                    <div className="pt-1 border-t news-rule flex justify-between font-mono text-[7.2px]" style={{ color: 'var(--paper-muted)' }}>
-                      <span>96.8% SIGNAL RATIO</span>
-                      <span className="text-[#D63B24] font-semibold">PEEL RIGHT CORNER →</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Turn.js Page 3 -> BROADSHEET PAGE 02 */}
-                <div className="paper-surface">
-                  <div className="news-pad">
-                    <div>
-                      <div className="flex items-center justify-between font-mono text-[7.8px] uppercase tracking-widest pb-1 border-b news-rule" style={{ color: 'var(--paper-muted)' }}>
-                        <span>MODEL LEADERBOARDS</span>
-                        <span>PAGE 02</span>
-                      </div>
-                      <h2 className="font-serif font-bold text-[15.5px] mt-1 mb-1.5">Verified Benchmark Deltas</h2>
-
-                      <div className="space-y-1.5">
-                        <div className="news-card p-1.5">
-                          <div className="flex justify-between items-center font-mono text-[8px]">
-                            <strong className="font-serif text-[11px]">Beam-501B-MoE</strong>
-                            <span style={{ color: 'var(--paper-green)' }} className="font-bold">84.6% (+2.2%)</span>
-                          </div>
-                          <div className="h-1 rounded-full bg-black/10 overflow-hidden mt-1">
-                            <div className="h-full rounded-full" style={{ width: '84.6%', background: 'var(--paper-accent)' }} />
-                          </div>
-                          <p className="text-[7.5px] mt-0.5" style={{ color: 'var(--paper-muted)' }}>SWE-Bench Verified · 23.4B active / 501B sparse.</p>
-                        </div>
-
-                        <div className="news-card p-1.5">
-                          <div className="flex justify-between items-center font-mono text-[8px]">
-                            <strong className="font-serif text-[11px]">Claude 4.5</strong>
-                            <span style={{ color: 'var(--paper-green)' }} className="font-bold">82.4% (+1.8%)</span>
-                          </div>
-                          <div className="h-1 rounded-full bg-black/10 overflow-hidden mt-1">
-                            <div className="h-full rounded-full" style={{ width: '82.4%', background: 'var(--paper-gold)' }} />
-                          </div>
-                          <p className="text-[7.5px] mt-0.5" style={{ color: 'var(--paper-muted)' }}>Lowest multi-file patch regression across Rust &amp; TS.</p>
-                        </div>
-
-                        <div className="news-card p-1.5">
-                          <div className="flex justify-between items-center font-mono text-[8px]">
-                            <strong className="font-serif text-[11px]">Gemini 3 Pro</strong>
-                            <span style={{ color: 'var(--paper-green)' }} className="font-bold">86.2% (+3.1%)</span>
-                          </div>
-                          <div className="h-1 rounded-full bg-black/10 overflow-hidden mt-1">
-                            <div className="h-full rounded-full" style={{ width: '86.2%', background: '#0284C7' }} />
-                          </div>
-                          <p className="text-[7.5px] mt-0.5" style={{ color: 'var(--paper-muted)' }}>GPQA Diamond leader · 1M native context.</p>
-                        </div>
-
-                        <div className="news-card p-1.5">
-                          <div className="flex justify-between items-center font-mono text-[8px]">
-                            <strong className="font-serif text-[11px]">DeepSeek-R2</strong>
-                            <span style={{ color: 'var(--paper-green)' }} className="font-bold">79.8% (+4.6%)</span>
-                          </div>
-                          <div className="h-1 rounded-full bg-black/10 overflow-hidden mt-1">
-                            <div className="h-full rounded-full" style={{ width: '79.8%', background: 'var(--paper-green)' }} />
-                          </div>
-                          <p className="text-[7.5px] mt-0.5" style={{ color: 'var(--paper-muted)' }}>Open weights (MIT) · Best cost-per-verified patch locally.</p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="pt-1 border-t news-rule flex justify-between font-mono text-[7.2px]" style={{ color: 'var(--paper-muted)' }}>
-                      <span>CONTAMINATION AUDITED</span>
-                      <span className="text-[#D63B24] font-semibold cursor-pointer" onClick={(e) => { e.stopPropagation(); goToSpread(1); }}>FLIP → PAGE 3</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Turn.js Page 4 -> BROADSHEET PAGE 03 */}
-                <div className="paper-surface">
-                  <div className="news-pad">
-                    <div>
-                      <div className="flex items-center justify-between font-mono text-[7.8px] uppercase tracking-widest pb-1 border-b news-rule" style={{ color: 'var(--paper-muted)' }}>
-                        <span>24H GITHUB VELOCITY</span>
-                        <span>PAGE 03</span>
-                      </div>
-                      <h2 className="font-serif font-bold text-[15.5px] mt-1 mb-1.5">Trending Engineering Repos</h2>
-                      <div className="space-y-1.5">
-                        <div className="news-card p-1.5">
-                          <div className="flex justify-between items-center font-mono text-[8.5px] font-bold">
-                            <span>beam-moe/sparse-router</span>
-                            <span style={{ color: 'var(--paper-green)' }}>★ +2,190</span>
-                          </div>
-                          <div className="font-mono text-[6.8px] uppercase tracking-wider" style={{ color: 'var(--paper-gold)' }}>CUDA · TRITON · C++20</div>
-                          <p className="text-[7.6px] mt-0.5 leading-snug" style={{ color: 'var(--paper-muted)' }}>Fused top-k expert dispatch kernel eliminating PCIe stalls.</p>
-                        </div>
-
-                        <div className="news-card p-1.5">
-                          <div className="flex justify-between items-center font-mono text-[8.5px] font-bold">
-                            <span>vllm-project/vllm-flash</span>
-                            <span style={{ color: 'var(--paper-green)' }}>★ +1,840</span>
-                          </div>
-                          <div className="font-mono text-[6.8px] uppercase tracking-wider" style={{ color: 'var(--paper-gold)' }}>PYTHON · CUDA · METAL</div>
-                          <p className="text-[7.6px] mt-0.5 leading-snug" style={{ color: 'var(--paper-muted)' }}>Speculative tree-attention sustaining 48 tok/s on 24GB laptops.</p>
-                        </div>
-
-                        <div className="news-card p-1.5">
-                          <div className="flex justify-between items-center font-mono text-[8.5px] font-bold">
-                            <span>zero-dep/tiny-vector</span>
-                            <span style={{ color: 'var(--paper-green)' }}>★ +920</span>
-                          </div>
-                          <div className="font-mono text-[6.8px] uppercase tracking-wider" style={{ color: 'var(--paper-gold)' }}>RUST · WASM</div>
-                          <p className="text-[7.6px] mt-0.5 leading-snug" style={{ color: 'var(--paper-muted)' }}>Sub-45KB gzipped vector index for instant semantic search.</p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="pt-1 border-t news-rule flex justify-between font-mono text-[7.2px]" style={{ color: 'var(--paper-muted)' }}>
-                      <span>+5,660 STARS / 24H</span>
-                      <span className="cursor-pointer" onClick={(e) => { e.stopPropagation(); goToSpread(0); }}>← P1–2</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Turn.js Page 5 -> BROADSHEET PAGE 04 */}
-                <div className="paper-surface">
-                  <div className="news-pad">
-                    <div>
-                      <div className="flex items-center justify-between font-mono text-[7.8px] uppercase tracking-widest pb-1 border-b news-rule" style={{ color: 'var(--paper-muted)' }}>
-                        <span>ARXIV RESEARCH DESK</span>
-                        <span>PAGE 04</span>
-                      </div>
-                      <h2 className="font-serif font-bold text-[15.5px] mt-1 mb-1.5">3 Distilled Frontier Papers</h2>
-                      <div className="space-y-1.5">
-                        <article className="news-card p-1.5">
-                          <div className="flex justify-between font-mono text-[7.2px]">
-                            <span className="font-bold" style={{ color: 'var(--paper-accent)' }}>arXiv:2611.26350</span>
-                            <span style={{ color: 'var(--paper-green)' }} className="font-bold">-62% FLOPs</span>
-                          </div>
-                          <h3 className="font-serif font-bold text-[10.5px] leading-snug mt-0.5">Beam MoE: Lookahead Prefetching</h3>
-                          <p className="text-[7.6px] mt-0.5 leading-snug" style={{ color: 'var(--paper-muted)' }}>
-                            Prefetches next-layer experts across PCIe while current blocks execute.
-                          </p>
-                        </article>
-
-                        <article className="news-card p-1.5">
-                          <div className="flex justify-between font-mono text-[7.2px]">
-                            <span className="font-bold" style={{ color: 'var(--paper-gold)' }}>arXiv:2611.08421</span>
-                            <span style={{ color: 'var(--paper-green)' }} className="font-bold">72% KV Cut</span>
-                          </div>
-                          <h3 className="font-serif font-bold text-[10.5px] leading-snug mt-0.5">SparseKV: Attention-Sink Eviction</h3>
-                          <p className="text-[7.6px] mt-0.5 leading-snug" style={{ color: 'var(--paper-muted)' }}>
-                            Lets 128k monorepos fit inside 8GB VRAM with under 0.3% perplexity drift.
-                          </p>
-                        </article>
-
-                        <article className="news-card p-1.5">
-                          <div className="flex justify-between font-mono text-[7.2px]">
-                            <span className="font-bold" style={{ color: '#0284C7' }}>arXiv:2611.19044</span>
-                            <span style={{ color: 'var(--paper-green)' }} className="font-bold">3.1× Decode</span>
-                          </div>
-                          <h3 className="font-serif font-bold text-[10.5px] leading-snug mt-0.5">Tree-Attention Speculative Drafting</h3>
-                          <p className="text-[7.6px] mt-0.5 leading-snug" style={{ color: 'var(--paper-muted)' }}>
-                            Verifies 6-token draft trees in one pass with exact mathematical equivalence.
-                          </p>
-                        </article>
-                      </div>
-                    </div>
-                    <div className="pt-1 border-t news-rule flex justify-between font-mono text-[7.2px]" style={{ color: 'var(--paper-muted)' }}>
-                      <span>PEER-REVIEWED CODE</span>
-                      <span className="text-[#D63B24] font-semibold cursor-pointer" onClick={(e) => { e.stopPropagation(); goToSpread(2); }}>FLIP → PAGE 5</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Turn.js Page 6 -> BROADSHEET PAGE 05 */}
-                <div className="paper-surface">
-                  <div className="news-pad">
-                    <div>
-                      <div className="flex items-center justify-between font-mono text-[7.8px] uppercase tracking-widest pb-1 border-b news-rule" style={{ color: 'var(--paper-muted)' }}>
-                        <span>SILICON &amp; SYSTEMS WATCH</span>
-                        <span>PAGE 05</span>
-                      </div>
-                      <h2 className="font-serif font-bold text-[15.5px] mt-1 mb-1.5">Hardware &amp; Quantization</h2>
-                      <div className="space-y-1.5">
-                        <div className="news-card p-2">
-                          <div className="flex justify-between font-mono text-[7.6px]">
-                            <span className="font-bold" style={{ color: 'var(--paper-accent)' }}>NVIDIA BLACKWELL ULTRA</span>
-                            <span>288GB HBM3e</span>
-                          </div>
-                          <p className="text-[7.8px] mt-0.5 leading-snug" style={{ color: 'var(--paper-muted)' }}>
-                            Native FP4 tensor cores double sparse MoE token throughput per rack.
-                          </p>
-                        </div>
-
-                        <div className="news-card p-2">
-                          <div className="flex justify-between font-mono text-[7.6px]">
-                            <span className="font-bold" style={{ color: 'var(--paper-gold)' }}>APPLE M5 MAX UNIFIED</span>
-                            <span>820 GB/s BW</span>
-                          </div>
-                          <p className="text-[7.8px] mt-0.5 leading-snug" style={{ color: 'var(--paper-muted)' }}>
-                            128GB unified pool runs 23.4B-active MoE models at 51 tok/s silently on battery.
-                          </p>
-                        </div>
-
-                        <div className="news-card p-2 font-mono text-[7.6px] space-y-1">
-                          <div className="text-[7px] font-bold uppercase tracking-wider" style={{ color: 'var(--paper-muted)' }}>LOCAL QUANTIZATION BENCHMARKS</div>
-                          <div className="flex justify-between"><span>FP8 (Baseline)</span><strong>100.0% Acc · 38 tok/s</strong></div>
-                          <div className="flex justify-between"><span>Q4_K_M (4-Bit)</span><strong style={{ color: 'var(--paper-green)' }}>99.4% Acc · 54 tok/s</strong></div>
-                          <div className="flex justify-between"><span>IQ2_XS (2-Bit)</span><strong style={{ color: 'var(--paper-accent)' }}>91.2% Acc · 76 tok/s</strong></div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="pt-1 border-t news-rule flex justify-between font-mono text-[7.2px]" style={{ color: 'var(--paper-muted)' }}>
-                      <span>SYSTEMS TELEMETRY</span>
-                      <span className="cursor-pointer" onClick={(e) => { e.stopPropagation(); goToSpread(1); }}>← P3–4</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Turn.js Page 7 -> BROADSHEET PAGE 06 */}
-                <div className="paper-surface">
-                  <div className="news-pad">
-                    <div>
-                      <div className="flex items-center justify-between font-mono text-[7.8px] uppercase tracking-widest pb-1 border-b news-rule" style={{ color: 'var(--paper-muted)' }}>
-                        <span>WEEKEND BUILD BLUEPRINT</span>
-                        <span>PAGE 06</span>
-                      </div>
-                      <div className="flex items-center justify-between gap-2 mt-1 mb-1">
-                        <h2 className="font-serif font-bold text-[14.5px] leading-tight">Local MoE Router in Python</h2>
-                        <button
-                          type="button"
-                          onClick={handleCopyCode}
-                          className="px-2 py-0.5 rounded font-mono text-[7.5px] font-bold uppercase tracking-wider border news-rule hover:border-[#D63B24] transition cursor-pointer"
-                          style={{ background: 'var(--paper-card)', color: 'var(--paper-ink)' }}
-                        >
-                          {codeCopied ? 'Copied ✓' : 'Copy Code'}
-                        </button>
-                      </div>
-                      <p className="text-[7.8px] leading-snug mb-1" style={{ color: 'var(--paper-muted)' }}>
-                        Sub-12ms PyTorch top-k gating with softmax weight renormalization:
-                      </p>
-                      <div className="code-block-mini">
-                        {MOE_PYTHON_SNIPPET}
-                      </div>
-                    </div>
-                    <div className="pt-1 border-t news-rule flex justify-between font-mono text-[7.2px]" style={{ color: 'var(--paper-muted)' }}>
-                      <span>PYTORCH 2.5 · CUDA READY</span>
-                      <span className="text-[#D63B24] font-semibold cursor-pointer" onClick={(e) => { e.stopPropagation(); goToSpread(3); }}>FLIP → P7–8</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Turn.js Page 8 -> BROADSHEET PAGE 07 */}
-                <div className="paper-surface">
-                  <div className="news-pad">
-                    <div>
-                      <div className="flex items-center justify-between font-mono text-[7.8px] uppercase tracking-widest pb-1 border-b news-rule" style={{ color: 'var(--paper-muted)' }}>
-                        <span>EDITORIAL EVIDENCE AUDIT</span>
-                        <span>PAGE 07</span>
-                      </div>
-                      <h2 className="font-serif font-bold text-[15px] mt-1 mb-1.5">96.8% Verified Signal</h2>
-                      <div className="news-card p-2 mb-2 font-mono text-[7.8px] space-y-1">
-                        <div className="flex justify-between"><span>24h Items Ingested</span><strong>1,420</strong></div>
-                        <div className="flex justify-between"><span>Engagement Bait Dropped</span><strong style={{ color: 'var(--paper-accent)' }}>-1,374</strong></div>
-                        <div className="flex justify-between border-t news-rule pt-0.5"><span>Verified Edition #143</span><strong style={{ color: 'var(--paper-green)' }}>46 (96.8% Signal)</strong></div>
-                      </div>
-                      <div className="space-y-1.5">
-                        <div className="news-card p-2">
-                          <div className="font-mono text-[7px] font-bold uppercase tracking-wider" style={{ color: 'var(--paper-accent)' }}>✕ HYPE DEBUNKED</div>
-                          <p className="text-[7.8px] mt-0.5 leading-snug" style={{ color: 'var(--paper-muted)' }}>
-                            Viral "1-bit 100B model on a smartwatch" used a hidden cloud proxy—weights were never released.
-                          </p>
-                        </div>
-                        <div className="news-card p-2">
-                          <div className="font-mono text-[7px] font-bold uppercase tracking-wider" style={{ color: 'var(--paper-green)' }}>✓ VERIFIED BREAKTHROUGH</div>
-                          <p className="text-[7.8px] mt-0.5 leading-snug" style={{ color: 'var(--paper-muted)' }}>
-                            Beam MoE 501B lookahead routing reproduced across 3 labs within 0.4% of paper latency.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="pt-1 border-t news-rule flex justify-between font-mono text-[7.2px]" style={{ color: 'var(--paper-muted)' }}>
-                      <span>FINITE BY DESIGN</span>
-                      <span className="cursor-pointer" onClick={(e) => { e.stopPropagation(); goToSpread(2); }}>← P5–6</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Turn.js Page 9 -> BROADSHEET PAGE 08 */}
-                <div className="paper-surface">
-                  <div className="news-pad">
-                    <div>
-                      <div className="flex items-center justify-between font-mono text-[7.8px] uppercase tracking-widest pb-1 border-b news-rule" style={{ color: 'var(--paper-muted)' }}>
-                        <span>BACK PAGE RITUAL</span>
-                        <span>PAGE 08 / 08</span>
-                      </div>
-                      <div className="flex items-center justify-between mt-1.5 mb-1.5">
-                        <h2 className="font-serif font-bold text-[15px] leading-tight">Architecture Check</h2>
-                        <span className="font-mono text-[8px] font-bold px-2 py-0.5 rounded-full border news-rule" style={{ color: 'var(--paper-gold)' }}>
-                          SCORE: {(quizScore[0] !== null && quizScore[1] !== null) ? `${(quizScore[0] ? 1 : 0) + (quizScore[1] ? 1 : 0)}/2` : '0/2'}
-                        </span>
-                      </div>
-
-                      <div className="space-y-1.5 mb-2">
-                        <div className="news-card p-2">
-                          <div className="text-[8px] font-semibold mb-1">1. How many parameters activate per pass in Beam MoE 501B?</div>
-                          <div className="grid grid-cols-3 gap-1">
-                            <button
-                              type="button"
-                              onClick={(e) => { e.stopPropagation(); setQuizScore([false, quizScore[1]]); }}
-                              className={`quiz-opt-btn ${quizScore[0] === false ? 'wrong' : ''}`}
-                            >
-                              A. 250B
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setQuizScore([true, quizScore[1]]);
-                                playSound('click');
-                              }}
-                              className={`quiz-opt-btn ${quizScore[0] === true ? 'correct' : ''}`}
-                            >
-                              B. 23.4B
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => { e.stopPropagation(); setQuizScore([false, quizScore[1]]); }}
-                              className={`quiz-opt-btn ${quizScore[0] === false ? 'wrong' : ''}`}
-                            >
-                              C. 501B
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="news-card p-2">
-                          <div className="text-[8px] font-semibold mb-1">2. What cuts 128k context VRAM usage by 72% in SparseKV?</div>
-                          <div className="grid grid-cols-2 gap-1">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setQuizScore([quizScore[0], true]);
-                                playSound('click');
-                              }}
-                              className={`quiz-opt-btn ${quizScore[1] === true ? 'correct' : ''}`}
-                            >
-                              A. Attention-sink eviction
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => { e.stopPropagation(); setQuizScore([quizScore[0], false]); }}
-                              className={`quiz-opt-btn ${quizScore[1] === false ? 'wrong' : ''}`}
-                            >
-                              B. Dropping layers
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <button
-                          type="button"
-                          onClick={handleStamp}
-                          className="w-full py-2 px-3 rounded-lg font-mono text-[9px] font-bold uppercase tracking-[0.13em] text-white transition active:scale-95 cursor-pointer shadow-md"
-                          style={{ background: 'var(--paper-accent)' }}
-                        >
-                          STAMP EDITION COMPLETE
-                        </button>
-                        <div className={`ink-stamp ${isStamped ? 'stamped' : ''}`}>
-                          EDITION #143 COMPLETE — GO BUILD
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="pt-1.5 border-t news-rule flex items-center justify-between font-mono text-[7.5px]">
-                      <span style={{ color: 'var(--paper-muted)' }}>NEXT 06:00 IST PRESS</span>
-                      <strong className="tabular-nums">{istCountdown}</strong>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Turn.js Page 10 (Back cover placeholder — guarded by turning listener) */}
-                <div className="paper-surface" />
+            <div className="duo-open-bezel">
+              <div className="turn-flipbook-clip">
+                <div ref={turnBookRef} className="turn-flipbook" />
               </div>
-            </div>
-
-            {/* Peeling Corner Dog-Ears */}
-            <div
-              className={`dog-ear dog-ear-left ${currentSpread > 0 ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
-              onClick={() => goToSpread(currentSpread - 1)}
-              title="Flip Backward (←)"
-            >
-              <span className="font-mono text-[11px] font-bold text-[#D63B24] pl-2.5 pb-2">←</span>
-            </div>
-
-            <div
-              className={`dog-ear dog-ear-right ${currentSpread < 3 ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
-              onClick={() => goToSpread(currentSpread + 1)}
-              title="Flip Forward (→)"
-            >
-              <span className="font-mono text-[11px] font-bold text-[#D63B24] pr-2.5 pb-2">→</span>
             </div>
           </div>
         </div>
