@@ -215,7 +215,7 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
   const [maxRollTravel, setMaxRollTravel] = useState(2100);
   const maxRollTravelRef = useRef(2100);
   const sheetRef = useRef<HTMLDivElement>(null);
-  const curtainRef = useRef<HTMLDivElement>(null);
+  const revealMaskRef = useRef<HTMLDivElement>(null);
   const waxSealRef = useRef<WaxSealHandle>(null);
 
   const [pipelineEdition, setPipelineEdition] = useState<any>(null);
@@ -349,28 +349,19 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
     const applyUnrollVisuals = (p: number) => {
       waxSealRef.current?.setProgress(p);
 
-      const unrollRatio = Math.min(1, Math.max(0, (p - 0.20) / 0.78));
-      const revealedHeight = Math.round(unrollRatio * maxRollTravelRef.current);
-
-      if (curtainRef.current) {
+      if (revealMaskRef.current) {
         if (p >= 0.98) {
-          curtainRef.current.style.display = 'none';
+          revealMaskRef.current.style.height = 'auto';
+          revealMaskRef.current.style.overflow = 'visible';
         } else {
-          curtainRef.current.style.display = 'block';
-          curtainRef.current.style.transform = `translate3d(0, ${revealedHeight + 24}px, 0)`;
+          const revealedHeight = Math.round(p * maxRollTravelRef.current);
+          revealMaskRef.current.style.height = `${revealedHeight + 24}px`;
+          revealMaskRef.current.style.overflow = 'hidden';
         }
       }
 
       if (sheetRef.current) {
-        if (p >= 0.98) {
-          sheetRef.current.style.transform = 'none';
-          sheetRef.current.style.opacity = '1';
-        } else {
-          const rotX = ((1 - p) * -6).toFixed(2);
-          const sc = (0.97 + p * 0.03).toFixed(4);
-          sheetRef.current.style.transform = `perspective(1400px) rotateX(${rotX}deg) scale(${sc})`;
-          sheetRef.current.style.opacity = p < 0.04 ? '0' : Math.min(1, p * 2.2).toFixed(3);
-        }
+        sheetRef.current.style.opacity = p < 0.02 ? '0' : '1';
       }
     };
 
@@ -659,35 +650,27 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
           </div>
         </div>
       ) : (
-        <div className="relative max-w-[1260px] mx-auto mt-16 sm:mt-24 overflow-hidden">
+        <div className="relative max-w-[1260px] mx-auto mt-16 sm:mt-24">
           <WaxSealManuscriptUnroll 
             ref={waxSealRef}
             maxRollTravel={maxRollTravel}
-            onBreakSeal={() => {
-              const homeHeight = window.innerHeight || 850;
-              window.scrollTo({ top: homeHeight * 0.45 + 1650, behavior: 'smooth' });
-            }}
           />
 
-          {/* GPU-Composited Curtain Mask (replaces expensive clip-path repaint) */}
+          {/* Transparent Reveal Mask (Floral background stays 100% visible below cylinder) */}
           <div
-            ref={curtainRef}
-            className="absolute inset-0 z-20 pointer-events-none will-change-transform"
-            style={{ background: '#0a0a0c', transform: 'translate3d(0, 24px, 0)' }}
-            aria-hidden="true"
-          />
-
-          {/* Main Printed Broadsheet Container with GPU-Only Unroll */}
-          <div 
-            ref={sheetRef}
-            className="miranda-sheet will-change-transform"
-            data-perch="true"
-            data-mascot-note="Edition #143 Broadsheet. Continuous 8-page infinite signal feed."
-            style={{
-              transformOrigin: 'top center',
-              opacity: 0,
-            }}
+            ref={revealMaskRef}
+            style={{ height: '24px', overflow: 'hidden', contain: 'layout style' }}
           >
+            {/* Main Printed Broadsheet Container */}
+            <div 
+              ref={sheetRef}
+              className="miranda-sheet"
+              data-perch="true"
+              data-mascot-note="Edition #143 Broadsheet. Continuous 8-page infinite signal feed."
+              style={{
+                opacity: 0,
+              }}
+            >
         {/* Glowing Copper PCB Reading Spine on the left paper edge */}
         <div 
           className="hidden xl:block absolute left-0 top-0 bottom-0 w-[3px] pointer-events-none rounded-l-sm"
@@ -1520,6 +1503,7 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
             </table>
           </div>
         </section>
+      </div>
       </div>
       </div>
       )}
