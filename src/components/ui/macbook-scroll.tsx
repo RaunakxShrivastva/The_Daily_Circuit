@@ -55,15 +55,15 @@ export const MacbookScroll = ({
   const scaleX = useTransform(
     scrollYProgress,
     [0, 0.35],
-    [1.2, isMobile ? 1 : 1.4],
+    [1.15, isMobile ? 1 : 1.18],
   );
   const scaleY = useTransform(
     scrollYProgress,
     [0, 0.35],
-    [0.6, isMobile ? 1 : 1.4],
+    [0.6, isMobile ? 1 : 1.18],
   );
-  // Slide screen smoothly out of the lid and LOCK cleanly above the mechanical keyboard (never overlaps)
-  const translate = useTransform(scrollYProgress, [0, 0.42, 1], [0, 310, 310]);
+  // Slide screen smoothly out of the lid (y=195px -> bottom at 648px) so it locks cleanly ABOVE the keyboard
+  const translate = useTransform(scrollYProgress, [0, 0.42, 1], [0, 195, 195]);
   const rotate = useTransform(scrollYProgress, [0.08, 0.12, 0.35], [-28, -28, 0]);
   const textTransform = useTransform(scrollYProgress, [0, 0.3], [0, 100]);
   const textOpacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
@@ -71,7 +71,7 @@ export const MacbookScroll = ({
   return (
     <div
       ref={ref}
-      className="flex min-h-[660px] shrink-0 scale-[0.35] transform flex-col items-center justify-start py-0 [perspective:800px] sm:scale-50 md:scale-100 md:pt-12 md:pb-4"
+      className="flex shrink-0 scale-[0.35] transform flex-col items-center justify-start py-0 [perspective:800px] sm:scale-50 md:scale-100 md:pt-8 md:pb-36"
     >
       {title ? (
         <motion.h2
