@@ -26,14 +26,20 @@ const TechReelsStage = lazy(() =>
     default: m.TechReelsStage,
   }))
 );
+const ResearchStage = lazy(() =>
+  import("./components/research/ResearchStage").then((m) => ({
+    default: m.ResearchStage,
+  }))
+);
 
 export default function App() {
-  const [viewMode, setViewMode] = useState<"3d" | "miranda" | "reels">(() => {
+  const [viewMode, setViewMode] = useState<"3d" | "miranda" | "reels" | "research">(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       if (params.get("mode") === "3d") return "3d";
       if (params.get("mode") === "2d") return "miranda";
       if (params.get("mode") === "reels") return "reels";
+      if (params.get("mode") === "research") return "research";
     }
     return "miranda";
   });
@@ -79,10 +85,10 @@ export default function App() {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, []);
 
-  const handleViewChange = useCallback((mode: "3d" | "miranda" | "reels") => {
+  const handleViewChange = useCallback((mode: "3d" | "miranda" | "reels" | "research") => {
     setBroadsheetReady(true);
     setViewMode(mode);
-    if (mode === "reels") {
+    if (mode === "reels" || mode === "research") {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     }
   }, []);
@@ -196,11 +202,15 @@ export default function App() {
         </Suspense>
       )}
 
-      {/* Main Experience View: Reels Feed OR HomePageStage + Code-split Broadsheet */}
+      {/* Main Experience View: Reels / Research / HomePageStage + Broadsheet */}
       <main className="relative z-10">
         {viewMode === "reels" ? (
           <Suspense fallback={<div className="min-h-screen flex items-center justify-center font-mono text-xs text-zinc-400">Loading Tech &amp; AI Reels...</div>}>
             <TechReelsStage />
+          </Suspense>
+        ) : viewMode === "research" ? (
+          <Suspense fallback={<div className="min-h-screen flex items-center justify-center font-mono text-xs text-zinc-400">Loading Research Anatomy Workbench...</div>}>
+            <ResearchStage />
           </Suspense>
         ) : (
           <>

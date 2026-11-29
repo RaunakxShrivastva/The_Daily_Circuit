@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 
 interface LiquidGlassNavbarProps {
-  viewMode: "3d" | "miranda" | "reels";
-  onViewChange: (mode: "3d" | "miranda" | "reels") => void;
+  viewMode: "3d" | "miranda" | "reels" | "research";
+  onViewChange: (mode: "3d" | "miranda" | "reels" | "research") => void;
   startExpandedTrigger?: boolean;
 }
 
@@ -34,7 +34,7 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
 
   const STATES: Record<string, { w: number; h: number }> = {
     collapsed: { w: 180, h: 34 },
-    idle: { w: 468, h: 46 },
+    idle: { w: 546, h: 46 },
     search: { w: 500, h: 124 },
     audio: { w: 460, h: 118 },
   };
@@ -516,6 +516,17 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
                     title="Curated Tech & AI YouTube Shorts"
                   >
                     Reels
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onViewChange(viewMode === "research" ? "miranda" : "research");
+                    }}
+                    className={`notch-link cursor-pointer ${viewMode === "research" ? "active" : ""}`}
+                    title="Interactive Research Paper Anatomy"
+                  >
+                    Research
                   </button>
                 </div>
 
