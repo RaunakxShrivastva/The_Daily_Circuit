@@ -50,6 +50,7 @@
 
   html {
     min-height: 100%;
+    overscroll-behavior-y: none;
   }
 
   #root {
@@ -66,6 +67,7 @@
     text-rendering: optimizeLegibility;
     overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior-y: none;
   }
 
   ::selection { background: var(--blue); color: var(--paper); }

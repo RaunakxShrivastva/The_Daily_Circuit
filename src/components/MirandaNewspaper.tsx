@@ -1520,9 +1520,9 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
       </section>
 
       {/* Two Full-Screen Pages at the End of the Broadsheet */}
-      {belowFoldReady && (
+      {(belowFoldReady || viewMode === '3d') && (
         <Suspense fallback={null}>
-          <EditorialCurtainFooter />
+          <EditorialCurtainFooter viewMode={viewMode} />
         </Suspense>
       )}
 
