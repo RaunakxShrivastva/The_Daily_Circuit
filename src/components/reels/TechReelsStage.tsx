@@ -514,25 +514,89 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
   const currentIndex = activeReel ? filteredReels.findIndex((r) => r.id === activeReel.id) : 0;
 
   return (
-    <div className="w-full h-screen flex flex-col bg-[#09090B] text-[#F4EFE6] font-sans overflow-hidden select-none relative z-30">
+    <div className="w-full h-screen flex flex-col bg-transparent text-[#F4EFE6] font-sans overflow-hidden select-none relative z-30">
+      {/* Ambient Botanical Impressionist Background with Soft Vignette for Refraction Realism */}
+      <div
+        className="fixed inset-0 z-0 pointer-events-none bg-cover bg-center bg-no-repeat opacity-80 transition-opacity duration-700"
+        style={{ backgroundImage: "url('/images/main_bg.webp')" }}
+      />
+      <div
+        className="fixed inset-0 z-0 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 30%, rgba(9, 9, 11, 0.45) 0%, rgba(9, 9, 11, 0.76) 60%, rgba(9, 9, 11, 0.94) 100%)",
+        }}
+      />
+
       <style>{`
-        
         .thin-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
         .thin-scroll::-webkit-scrollbar-track { background: transparent; }
-        .thin-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 9999px; }
-        .thin-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.24); }
+        .thin-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 9999px; }
+        .thin-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.32); }
+
+        /* Apple Liquid Glass iOS 26/27 Platter */
+        .apple-glass-platter {
+          background: rgba(14, 14, 18, 0.72);
+          backdrop-filter: blur(32px) saturate(200%);
+          -webkit-backdrop-filter: blur(32px) saturate(200%);
+          border: 1px solid rgba(255, 255, 255, 0.13);
+          box-shadow:
+            inset 0 1px 1px 0 rgba(255, 255, 255, 0.22),
+            inset 0 -1px 1px 0 rgba(0, 0, 0, 0.45),
+            0 24px 48px -12px rgba(0, 0, 0, 0.75);
+        }
+
+        /* Apple Liquid Glass Inset Cards */
+        .apple-glass-card {
+          background: rgba(22, 22, 28, 0.62);
+          backdrop-filter: blur(16px) saturate(160%);
+          -webkit-backdrop-filter: blur(16px) saturate(160%);
+          border: 1px solid rgba(255, 255, 255, 0.08);
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 24px -6px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Apple Liquid Glass Input/Search Wells */
+        .apple-glass-inset {
+          background: rgba(10, 10, 14, 0.58);
+          backdrop-filter: blur(14px);
+          -webkit-backdrop-filter: blur(14px);
+          border: 1px solid rgba(255, 255, 255, 0.09);
+          box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Apple Floating Action Capsule */
+        .apple-action-capsule {
+          background: rgba(14, 14, 18, 0.78);
+          backdrop-filter: blur(28px) saturate(200%);
+          -webkit-backdrop-filter: blur(28px) saturate(200%);
+          border: 1px solid rgba(255, 255, 255, 0.15);
+          box-shadow:
+            inset 0 1px 1px 0 rgba(255, 255, 255, 0.28),
+            0 20px 40px -10px rgba(0, 0, 0, 0.7);
+          border-radius: 9999px;
+        }
+
+        /* Apple Theater Video Player Bezel */
+        .apple-theater-bezel {
+          border-radius: 36px;
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          box-shadow: 
+            inset 0 1px 2px 0 rgba(255, 255, 255, 0.3),
+            inset 0 -1px 2px 0 rgba(0, 0, 0, 0.6),
+            0 32px 80px -16px rgba(0, 0, 0, 0.9),
+            0 0 0 1px rgba(0, 0, 0, 0.7);
+        }
 
         .reel-frame {
           height: min(calc(100vh - 68px), 760px);
           aspect-ratio: 9 / 16;
           max-width: calc(100vw - 84px);
-          border-radius: 20px;
         }
         @media (max-width: 640px) {
           .reel-frame {
             height: min(calc(100vh - 58px), 640px);
             max-width: calc(100vw - 64px);
-            border-radius: 16px;
+            border-radius: 28px !important;
           }
         }
 
@@ -555,26 +619,35 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
         .anim-disc-pulse { animation: discPulse 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
         .panel-rail {
-          transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                      min-width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                      opacity 0.2s ease,
-                      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+          transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                      min-width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                      margin 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                      opacity 0.22s ease,
+                      transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .rail-hidden-left {
           width: 0px !important;
           min-width: 0px !important;
-          border-right-width: 0px !important;
+          margin-left: 0px !important;
+          margin-right: 0px !important;
+          padding: 0px !important;
+          border-width: 0px !important;
           opacity: 0;
           overflow: hidden;
           pointer-events: none;
+          transform: translateX(-30px) scale(0.96);
         }
         .rail-hidden-right {
           width: 0px !important;
           min-width: 0px !important;
-          border-left-width: 0px !important;
+          margin-left: 0px !important;
+          margin-right: 0px !important;
+          padding: 0px !important;
+          border-width: 0px !important;
           opacity: 0;
           overflow: hidden;
           pointer-events: none;
+          transform: translateX(30px) scale(0.96);
         }
 
         .tip-wrap { position: relative; }
@@ -584,9 +657,10 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
           top: 50%;
           transform: translateY(-50%) translateX(4px);
           padding: 4px 8px;
-          border-radius: 6px;
-          background: #16161A;
-          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 8px;
+          background: rgba(14, 14, 18, 0.88);
+          backdrop-filter: blur(16px);
+          border: 1px solid rgba(255, 255, 255, 0.14);
           font-family: monospace;
           font-size: 10px;
           color: #F4EFE6;
@@ -594,6 +668,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
           opacity: 0;
           pointer-events: none;
           transition: opacity 0.15s ease, transform 0.15s ease;
+          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
         }
         .tip-wrap:hover .tip-label {
           opacity: 1;
@@ -604,12 +679,12 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
       {/* =======================================================================
           MAIN 3-COLUMN FULL-VIEWPORT WORKSPACE (NOTCH NAVBAR FLOATS ABOVE)
           ======================================================================= */}
-      <div className="flex-1 min-h-0 w-full flex relative overflow-hidden">
+      <div className="flex-1 min-h-0 w-full flex relative z-10 overflow-hidden">
         {/* Mobile Backdrop */}
         {((!leftOpen && false) || (leftOpen && typeof window !== 'undefined' && window.innerWidth < 1024)) && (
           <div
             onClick={() => setLeftOpen(false)}
-            className="fixed inset-0 top-0 bg-black/65 z-20 xl:hidden"
+            className="fixed inset-0 top-0 bg-black/65 backdrop-blur-sm z-20 xl:hidden"
           />
         )}
 
@@ -619,7 +694,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
             type="button"
             onClick={() => setLeftOpen(true)}
             title="Open Channels ([)"
-            className="fixed left-3 top-3.5 z-40 px-2.5 py-1.5 rounded-lg bg-[#0F0F12]/90 backdrop-blur border border-white/[0.12] text-[#8E8E93] hover:text-[#F4EFE6] flex items-center gap-2 shadow-lg transition cursor-pointer text-xs font-mono"
+            className="fixed left-3.5 top-3.5 z-40 px-3.5 py-1.5 rounded-full apple-glass-platter text-[#8E8E93] hover:text-[#F4EFE6] hover:scale-105 active:scale-95 flex items-center gap-2 shadow-lg transition cursor-pointer text-xs font-mono"
           >
             <img
               src="/favicon.svg"
@@ -636,7 +711,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
             type="button"
             onClick={() => setRightOpen(true)}
             title="Open Context & Queue (])"
-            className="fixed right-3 top-3.5 z-40 px-2.5 py-1.5 rounded-lg bg-[#0F0F12]/90 backdrop-blur border border-white/[0.12] text-[#8E8E93] hover:text-[#F4EFE6] flex items-center gap-1.5 shadow-lg transition cursor-pointer text-xs font-mono"
+            className="fixed right-3.5 top-3.5 z-40 px-3.5 py-1.5 rounded-full apple-glass-platter text-[#8E8E93] hover:text-[#F4EFE6] hover:scale-105 active:scale-95 flex items-center gap-1.5 shadow-lg transition cursor-pointer text-xs font-mono"
           >
             <span>QUEUE</span>
             <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -647,22 +722,22 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
         )}
 
         {/* =====================================================================
-            2. LEFT DOCKED CHANNELS SIDEBAR (260px, COLLAPSIBLE WITH "[")
+            2. LEFT FLOATING CHANNELS PLATTER (268px, APPLE LIQUID GLASS)
             ===================================================================== */}
         <aside
-          className={`panel-rail w-[260px] min-w-[260px] h-full bg-[#0F0F12] border-r border-white/[0.08] flex flex-col z-30 max-lg:fixed max-lg:left-0 max-lg:top-0 max-lg:bottom-0 max-lg:h-auto ${
+          className={`panel-rail my-3 ml-3 h-[calc(100vh-24px)] w-[268px] min-w-[268px] apple-glass-platter rounded-[26px] flex flex-col z-30 max-lg:fixed max-lg:left-0 max-lg:top-3 max-lg:bottom-3 max-lg:my-0 max-lg:h-[calc(100vh-24px)] ${
             leftOpen ? '' : 'rail-hidden-left'
           }`}
         >
           {/* Channels Header with Real Daily Circuit Brand Logo */}
           <div className="p-3.5 pb-2.5 flex items-center justify-between border-b border-white/[0.08] shrink-0">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <img
                 src="/favicon.svg"
                 alt="The Daily Circuit"
-                className="w-5 h-5 rounded-[5px] object-cover ring-1 ring-white/10"
+                className="w-5 h-5 rounded-[6px] object-cover ring-1 ring-white/20 shadow-sm"
               />
-              <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#F4EFE6]">
+              <span className="font-mono text-[11px] font-semibold tracking-[0.16em] text-[#F4EFE6]">
                 CHANNELS
               </span>
             </div>
@@ -670,7 +745,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
               type="button"
               onClick={() => setLeftOpen(false)}
               title="Collapse Channels ([)"
-              className="w-7 h-7 rounded flex items-center justify-center text-[#8E8E93] hover:text-[#F4EFE6] hover:bg-[#16161A] transition cursor-pointer"
+              className="w-7 h-7 rounded-full flex items-center justify-center text-[#8E8E93] hover:text-[#F4EFE6] bg-white/[0.04] hover:bg-white/[0.12] transition cursor-pointer"
             >
               <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="18" y1="6" x2="6" y2="18" />
@@ -680,9 +755,9 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
           </div>
 
           {/* Quick Search Input inside Channels Sidebar */}
-          <div className="px-3 pt-2 pb-2 border-b border-white/[0.08] shrink-0">
+          <div className="px-3 pt-2.5 pb-2.5 border-b border-white/[0.08] shrink-0">
             <div className="relative flex items-center">
-              <svg className="w-3.5 h-3.5 text-[#8E8E93] absolute left-2.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg className="w-3.5 h-3.5 text-[#8E8E93] absolute left-3 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
@@ -692,13 +767,13 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search reels or channels... (/)"
-                className="w-full h-7 pl-8 pr-7 rounded bg-[#16161A] border border-white/[0.08] text-[11.5px] text-[#F4EFE6] placeholder:text-[#8E8E93]/70 focus:outline-none focus:border-white/20 transition"
+                className="w-full h-8 pl-9 pr-7 rounded-xl apple-glass-inset text-[11.5px] text-[#F4EFE6] placeholder:text-[#8E8E93]/70 focus:outline-none focus:border-white/25 transition"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2 text-[10px] text-[#8E8E93] hover:text-[#F4EFE6] cursor-pointer"
+                  className="absolute right-2.5 text-[11px] text-[#8E8E93] hover:text-[#F4EFE6] cursor-pointer"
                 >
                   ✕
                 </button>
@@ -715,10 +790,10 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                 setActiveChannel('all');
                 setSearchQuery('');
               }}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] font-medium transition cursor-pointer ${
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[12.5px] font-medium transition cursor-pointer ${
                 activeChannel === 'all'
-                  ? 'bg-[#E42B1A] text-white shadow-[0_0_16px_rgba(228,43,26,0.35)]'
-                  : 'text-[#F4EFE6]/80 hover:text-[#F4EFE6] hover:bg-[#16161A]'
+                  ? 'bg-gradient-to-r from-[#E42B1A] to-[#F13A28] text-white shadow-[0_4px_16px_rgba(228,43,26,0.45)] border border-white/20'
+                  : 'text-[#F4EFE6]/85 hover:text-[#F4EFE6] hover:bg-white/[0.06]'
               }`}
             >
               <span className="flex items-center gap-2.5">
@@ -728,7 +803,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                 </svg>
                 <span>All Tech &amp; AI</span>
               </span>
-              <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-black/30 text-white">
+              <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-full bg-black/30 text-white font-semibold">
                 {ALL_TECH_REELS.length}
               </span>
             </button>
@@ -737,10 +812,10 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
             <button
               type="button"
               onClick={() => setActiveChannel('saved')}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-[12.5px] font-medium transition cursor-pointer ${
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[12.5px] font-medium transition cursor-pointer ${
                 activeChannel === 'saved'
-                  ? 'bg-[#16161A] border border-white/[0.08] text-[#F4EFE6]'
-                  : 'text-[#8E8E93] hover:text-[#F4EFE6] hover:bg-[#16161A]'
+                  ? 'bg-white/[0.10] border border-white/15 text-[#F4EFE6]'
+                  : 'text-[#8E8E93] hover:text-[#F4EFE6] hover:bg-white/[0.06]'
               }`}
             >
               <span className="flex items-center gap-2.5">
@@ -756,7 +831,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
           </div>
 
           {/* CHANNELS Header */}
-          <div className="px-4 pt-3.5 pb-1.5 flex items-center justify-between shrink-0">
+          <div className="px-4 pt-3 pb-1.5 flex items-center justify-between shrink-0">
             <span className="font-mono text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8E8E93]">
               CHANNELS
             </span>
@@ -766,7 +841,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
           </div>
 
           {/* Curated 11 Tech Channels List */}
-          <div className="flex-1 overflow-y-auto thin-scroll px-2.5 pb-3 space-y-0.5">
+          <div className="flex-1 overflow-y-auto thin-scroll px-2 pb-3 space-y-0.5">
             {CURATED_TECH_CHANNELS.map((ch) => {
               const active = activeChannel === ch.id;
               const count = ALL_TECH_REELS.filter((r) => r.channelId === ch.id).length;
@@ -775,15 +850,15 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                   key={ch.id}
                   type="button"
                   onClick={() => setActiveChannel(ch.id)}
-                  className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-left transition cursor-pointer ${
+                  className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-left transition cursor-pointer ${
                     active
-                      ? 'bg-[#16161A] text-[#F4EFE6] border border-white/[0.08]'
-                      : 'text-[#F4EFE6]/80 hover:bg-[#16161A]/70 border border-transparent'
+                      ? 'bg-white/[0.10] text-[#F4EFE6] border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]'
+                      : 'text-[#F4EFE6]/80 hover:bg-white/[0.06] border border-transparent'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div
-                      className="w-7 h-7 rounded-md flex items-center justify-center font-mono text-[10px] font-semibold text-white shrink-0 overflow-hidden"
+                      className="w-7 h-7 rounded-[8px] flex items-center justify-center font-mono text-[10px] font-semibold text-white shrink-0 overflow-hidden ring-1 ring-white/15 shadow-sm"
                       style={{
                         backgroundColor: ch.accent + '22',
                         border: `1px solid ${ch.accent}66`,
@@ -828,21 +903,21 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
         </aside>
 
         {/* =====================================================================
-            3. CENTER 9:16 REEL THEATER (FLEX-1, CENTERED)
+            3. CENTER 9:16 REEL THEATER (FLEX-1, APPLE LIQUID GLASS THEATER)
             ===================================================================== */}
-        <main className="flex-1 min-w-0 h-full bg-[#09090B] relative flex items-center justify-center overflow-hidden pt-12 sm:pt-14 pb-3">
+        <main className="flex-1 min-w-0 h-full relative flex items-center justify-center overflow-hidden pt-12 sm:pt-14 pb-3">
           {/* Subtle topic-colored glow behind player */}
           {activeReel && (
             <div
-              className="pointer-events-none absolute w-[360px] h-[480px] rounded-full blur-[110px] opacity-[0.16] transition-colors duration-500"
+              className="pointer-events-none absolute w-[380px] h-[520px] rounded-full blur-[120px] opacity-[0.20] transition-colors duration-700"
               style={{ background: activeReel.accent }}
             />
           )}
 
           {/* Empty Search / Saved State */}
           {!activeReel ? (
-            <div className="relative z-10 bg-[#0F0F12] border border-white/[0.08] rounded-2xl p-7 max-w-sm text-center">
-              <div className="w-10 h-10 rounded-xl bg-[#16161A] border border-white/[0.08] flex items-center justify-center mx-auto mb-3 text-[#8E8E93]">
+            <div className="relative z-10 apple-glass-platter rounded-[26px] p-7 max-w-sm text-center">
+              <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/[0.12] flex items-center justify-center mx-auto mb-3 text-[#8E8E93]">
                 <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <circle cx="11" cy="11" r="8" />
                   <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -860,7 +935,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                   setActiveChannel('all');
                   setSearchQuery('');
                 }}
-                className="px-4 py-2 rounded-lg bg-[#E42B1A] hover:bg-[#E42B1A]/90 text-[12.5px] font-medium text-white transition cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#E42B1A] to-[#F13A28] hover:opacity-90 text-[12.5px] font-medium text-white transition cursor-pointer shadow-lg active:scale-95"
               >
                 Show All Tech &amp; AI
               </button>
@@ -868,10 +943,10 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
           ) : (
             /* Active Reel Theater Stage */
             <div className="relative z-10 flex items-center gap-3.5">
-              {/* 9:16 Vertical Reel Player */}
+              {/* 9:16 Vertical Reel Player with Apple Theater Bezel */}
               <div
                 ref={playerRef}
-                className={`reel-frame relative overflow-hidden bg-[#0B0B0E] border border-white/[0.08] shadow-[0_24px_70px_rgba(0,0,0,0.75)] flex flex-col justify-between ${
+                className={`reel-frame relative overflow-hidden bg-black apple-theater-bezel flex flex-col justify-between ${
                   reelAnimDir === 'down' ? 'anim-reel-up' : reelAnimDir === 'up' ? 'anim-reel-down' : ''
                 }`}
               >
@@ -897,10 +972,10 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-transparent to-black/85" />
 
                 {/* Top Overlay: Channel Pill (Left) + Mute Button (Right) */}
-                <div className="relative z-20 p-3 flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-[#09090B]/85 backdrop-blur-md border border-white/[0.12] min-w-0 max-w-[68%] shadow-sm">
+                <div className="relative z-20 p-3.5 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-black/60 backdrop-blur-xl border border-white/15 min-w-0 max-w-[70%] shadow-md">
                     <div
-                      className="w-5 h-5 rounded-full overflow-hidden shrink-0 border border-white/20 bg-[#16161A] flex items-center justify-center"
+                      className="w-5 h-5 rounded-full overflow-hidden shrink-0 border border-white/20 bg-[#16161A] flex items-center justify-center shadow-sm"
                       style={{ backgroundColor: activeReel.accent }}
                     >
                       {activeChannelMeta?.avatar ? (
@@ -931,7 +1006,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                       }}
                       title="Mute / Unmute (M)"
                       aria-label="Mute or unmute"
-                      className="w-7 h-7 rounded-full bg-[#09090B]/75 backdrop-blur-md border border-white/[0.08] flex items-center justify-center text-[#F4EFE6]/90 hover:bg-[#16161A] transition cursor-pointer"
+                      className="w-7 h-7 rounded-full bg-black/60 backdrop-blur-xl border border-white/15 flex items-center justify-center text-[#F4EFE6]/90 hover:bg-white/15 hover:text-white transition cursor-pointer active:scale-90"
                     >
                       {isMuted ? (
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -949,14 +1024,14 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                   </div>
                 </div>
 
-                {/* Center Click Surface: Play/Pause Disc + Synced Captions */}
+                {/* Center Click Surface: Play/Pause Disc */}
                 <div
                   onClick={togglePlay}
                   className="relative z-20 flex-1 flex flex-col items-center justify-center px-5 cursor-pointer"
                 >
                   {/* Center Flash Disc */}
                   <div
-                    className={`w-14 h-14 rounded-full bg-[#09090B]/80 border border-white/15 backdrop-blur-md flex items-center justify-center text-[#F4EFE6] pointer-events-none transition-opacity ${
+                    className={`w-14 h-14 rounded-full bg-black/60 border border-white/20 backdrop-blur-xl flex items-center justify-center text-[#F4EFE6] pointer-events-none transition-opacity shadow-lg ${
                       discFlash ? 'anim-disc-pulse' : 'opacity-0'
                     }`}
                   >
@@ -971,12 +1046,10 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                       </svg>
                     )}
                   </div>
-
-                  {/* Live Synced Captions Overlay (Removed per user request) */}
                 </div>
 
                 {/* Bottom Overlay: Time, Scrubber & Official YouTube Link */}
-                <div className="relative z-20 px-3.5 pb-3 pt-1.5 space-y-2">
+                <div className="relative z-20 px-4 pb-3.5 pt-4 space-y-2 bg-gradient-to-t from-black/95 via-black/70 to-transparent">
                   <div className="flex items-center justify-between font-mono text-[11px] text-[#F4EFE6]/85 tabular-nums">
                     <span>{fmtTime(currentTime)} / {fmtTime(activeReel.duration)}</span>
                     <span className="text-[10px] text-[#8E8E93]">
@@ -994,12 +1067,12 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                     onTouchStart={onTouchStartScrub}
                     className="w-full h-3 flex items-center cursor-pointer group/scrub touch-none"
                   >
-                    <div className="w-full h-[3px] group-hover/scrub:h-[5px] bg-white/20 rounded-full relative transition-all">
+                    <div className="w-full h-[3.5px] group-hover/scrub:h-[6px] bg-white/20 rounded-full relative transition-all">
                       <div
-                        className="h-full bg-[#E42B1A] rounded-full relative"
+                        className="h-full bg-gradient-to-r from-[#F13A28] to-[#E42B1A] rounded-full relative shadow-[0_0_8px_rgba(228,43,26,0.6)]"
                         style={{ width: `${(progressRatio * 100).toFixed(2)}%` }}
                       >
-                        <span className="w-2.5 h-2.5 rounded-full bg-[#F4EFE6] ring-2 ring-[#E42B1A] absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 opacity-0 group-hover/scrub:opacity-100 transition-opacity" />
+                        <span className="w-3 h-3 rounded-full bg-[#F4EFE6] ring-2 ring-[#E42B1A] shadow-md absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 opacity-0 group-hover/scrub:opacity-100 transition-opacity" />
                       </div>
                     </div>
                   </div>
@@ -1013,7 +1086,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                       href={activeReel.youtubeUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#09090B]/70 border border-white/[0.08] text-[#F4EFE6]/85 hover:text-white transition"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-[#F4EFE6]/85 hover:text-white hover:bg-white/10 transition"
                     >
                       <svg className="w-3.5 h-3.5 text-[#FF0000]" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
@@ -1024,15 +1097,15 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                 </div>
               </div>
 
-              {/* Floating Vertical Action Stack Beside the Player */}
-              <div className="flex flex-col items-center gap-2 z-20">
+              {/* Apple Liquid Glass Floating Action Capsule Beside the Player */}
+              <div className="apple-action-capsule p-1.5 flex flex-col items-center gap-2 z-20">
                 {/* Prev (↑) */}
                 <div className="tip-wrap">
                   <button
                     type="button"
                     onClick={() => stepReel(-1)}
                     aria-label="Previous Reel"
-                    className="w-10 h-10 rounded-full bg-[#0F0F12] hover:bg-[#16161A] border border-white/[0.08] flex items-center justify-center text-[#F4EFE6]/85 hover:text-white transition cursor-pointer active:scale-95"
+                    className="w-10 h-10 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/[0.12] flex items-center justify-center text-[#F4EFE6]/90 hover:text-white transition cursor-pointer active:scale-90"
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="18 15 12 9 6 15" />
@@ -1041,13 +1114,13 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                   <span className="tip-label">Prev · ↑</span>
                 </div>
 
-                {/* Next (↓) in Vermilion */}
+                {/* Next (↓) in Apple Vermilion */}
                 <div className="tip-wrap">
                   <button
                     type="button"
                     onClick={() => stepReel(1)}
                     aria-label="Next Reel"
-                    className="w-10 h-10 rounded-full bg-[#E42B1A] hover:bg-[#E42B1A]/90 border border-white/15 flex items-center justify-center text-white transition cursor-pointer active:scale-95 shadow-[0_0_16px_rgba(228,43,26,0.35)]"
+                    className="w-10 h-10 rounded-full bg-gradient-to-b from-[#F13A28] to-[#E42B1A] border border-white/25 flex items-center justify-center text-white transition cursor-pointer active:scale-90 shadow-[0_4px_16px_rgba(228,43,26,0.45)]"
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="6 9 12 15 18 9" />
@@ -1056,7 +1129,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                   <span className="tip-label">Next · ↓</span>
                 </div>
 
-                <div className="w-5 h-px bg-white/[0.08] my-0.5" />
+                <div className="w-5 h-px bg-white/[0.12] my-0.5" />
 
                 {/* Mute (M) */}
                 <div className="tip-wrap">
@@ -1064,7 +1137,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                     type="button"
                     onClick={toggleMute}
                     aria-label="Mute or unmute"
-                    className="w-10 h-10 rounded-full bg-[#0F0F12] hover:bg-[#16161A] border border-white/[0.08] flex items-center justify-center text-[#F4EFE6]/85 hover:text-white transition cursor-pointer active:scale-95"
+                    className="w-10 h-10 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/[0.12] flex items-center justify-center text-[#F4EFE6]/90 hover:text-white transition cursor-pointer active:scale-90"
                   >
                     {isMuted ? (
                       <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -1088,10 +1161,10 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                     type="button"
                     onClick={toggleSave}
                     aria-label="Save Reel"
-                    className={`w-10 h-10 rounded-full border border-white/[0.08] flex items-center justify-center transition cursor-pointer active:scale-95 ${
+                    className={`w-10 h-10 rounded-full border border-white/[0.12] flex items-center justify-center transition cursor-pointer active:scale-90 ${
                       savedIds.has(activeReel.id)
-                        ? 'bg-[#16161A] text-[#E42B1A] border-[#E42B1A]/40'
-                        : 'bg-[#0F0F12] hover:bg-[#16161A] text-[#F4EFE6]/85 hover:text-white'
+                        ? 'bg-[#E42B1A]/20 text-[#E42B1A] border-[#E42B1A]/40'
+                        : 'bg-white/[0.06] hover:bg-white/[0.14] text-[#F4EFE6]/90 hover:text-white'
                     }`}
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill={savedIds.has(activeReel.id) ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -1107,7 +1180,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                     type="button"
                     onClick={shareCurrent}
                     aria-label="Share Reel"
-                    className="w-10 h-10 rounded-full bg-[#0F0F12] hover:bg-[#16161A] border border-white/[0.08] flex items-center justify-center text-[#F4EFE6]/85 hover:text-white transition cursor-pointer active:scale-95"
+                    className="w-10 h-10 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/[0.12] flex items-center justify-center text-[#F4EFE6]/90 hover:text-white transition cursor-pointer active:scale-90"
                   >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                       <circle cx="18" cy="5" r="3" />
@@ -1125,10 +1198,10 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
         </main>
 
         {/* =====================================================================
-            4. RIGHT EDITORIAL CONTEXT & QUEUE PANEL (320px, COLLAPSIBLE WITH "]")
+            4. RIGHT EDITORIAL CONTEXT & QUEUE PLATTER (330px, APPLE LIQUID GLASS)
             ===================================================================== */}
         <aside
-          className={`panel-rail w-[320px] min-w-[320px] h-full bg-[#0F0F12] border-l border-white/[0.08] flex flex-col z-30 max-xl:fixed max-xl:right-0 max-xl:top-0 max-xl:bottom-0 max-xl:h-auto ${
+          className={`panel-rail my-3 mr-3 h-[calc(100vh-24px)] w-[330px] min-w-[330px] apple-glass-platter rounded-[26px] flex flex-col z-30 max-xl:fixed max-xl:right-0 max-xl:top-3 max-xl:bottom-3 max-xl:my-0 max-xl:h-[calc(100vh-24px)] ${
             rightOpen ? '' : 'rail-hidden-right'
           }`}
         >
@@ -1137,12 +1210,12 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
             <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#8E8E93] uppercase">
               Editorial Context
             </span>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setShowShortcuts(true)}
                 title="Keyboard Shortcuts (?)"
-                className="w-6 h-6 rounded border border-white/[0.08] font-mono text-[11px] text-[#8E8E93] hover:text-[#F4EFE6] hover:bg-[#16161A] flex items-center justify-center transition cursor-pointer"
+                className="w-6 h-6 rounded-full border border-white/[0.12] font-mono text-[11px] text-[#8E8E93] hover:text-[#F4EFE6] bg-white/[0.04] hover:bg-white/[0.12] flex items-center justify-center transition cursor-pointer"
               >
                 ?
               </button>
@@ -1150,7 +1223,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                 type="button"
                 onClick={() => setRightOpen(false)}
                 title="Collapse Panel (])"
-                className="w-6 h-6 rounded flex items-center justify-center text-[#8E8E93] hover:text-[#F4EFE6] hover:bg-[#16161A] transition cursor-pointer"
+                className="w-6 h-6 rounded-full flex items-center justify-center text-[#8E8E93] hover:text-[#F4EFE6] bg-white/[0.04] hover:bg-white/[0.12] transition cursor-pointer"
               >
                 <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18" />
@@ -1160,12 +1233,12 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
             </div>
           </div>
           {activeReel && (
-            <div className="p-5 border-b border-white/[0.08] shrink-0">
+            <div className="p-4 border-b border-white/[0.08] shrink-0">
               {/* Category Badge */}
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-medium tracking-[0.14em] uppercase">
+              <div className="flex items-center justify-between mb-2">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium tracking-[0.14em] uppercase">
                   <span
-                    className="w-1.5 h-1.5 rounded-full"
+                    className="w-1.5 h-1.5 rounded-full animate-pulse"
                     style={{ backgroundColor: activeReel.accent }}
                   />
                   <span className="text-[#F4EFE6]/90">{activeReel.category}</span>
@@ -1174,12 +1247,12 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
               </div>
 
               {/* Editorial Serif Headline */}
-              <h1 className="font-serif text-[21px] leading-[1.25] font-medium text-[#F4EFE6] tracking-[-0.01em] mb-3.5">
+              <h1 className="font-serif text-[19px] leading-[1.28] font-medium text-[#F4EFE6] tracking-[-0.01em] mb-3">
                 {activeReel.title}
               </h1>
 
               {/* Creator Row with Real Profile Picture */}
-              <div className="flex items-center gap-2.5 mb-3">
+              <div className="flex items-center gap-2.5 mb-3 p-2 rounded-xl apple-glass-card">
                 <div
                   className="w-8 h-8 rounded-full overflow-hidden shrink-0 border border-white/20 bg-[#16161A] flex items-center justify-center shadow-md"
                   style={{ backgroundColor: activeReel.accent }}
@@ -1209,7 +1282,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
               </div>
 
               {/* Brief Signal Summary */}
-              <p className="text-[12.5px] leading-relaxed text-[#8E8E93] mb-4">
+              <p className="text-[12px] leading-relaxed text-[#8E8E93] mb-3.5">
                 {activeReel.summary}
               </p>
 
@@ -1218,21 +1291,21 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                 href={activeReel.youtubeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full h-9 rounded-lg bg-[#16161A] hover:bg-white/[0.08] border border-white/[0.08] text-[12px] font-medium text-[#F4EFE6] flex items-center justify-center gap-1.5 transition"
+                className="w-full h-9 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/[0.12] text-[12px] font-medium text-[#F4EFE6] flex items-center justify-center gap-1.5 transition active:scale-98 shadow-sm"
               >
                 <span>Watch on YouTube</span>
                 <span className="text-[#E42B1A] text-[13px] leading-none">↗</span>
               </a>
 
               {/* Attribution Note */}
-              <p className="mt-2.5 font-mono text-[10px] leading-relaxed text-[#8E8E93]/75">
+              <p className="mt-2 font-mono text-[9.5px] leading-relaxed text-[#8E8E93]/75">
                 Official YouTube Embed — Views &amp; ad revenue go directly to creators.
               </p>
             </div>
           )}
 
           {/* UP NEXT Queue Header */}
-          <div className="px-5 pt-3.5 pb-2 flex items-center justify-between shrink-0">
+          <div className="px-5 pt-3 pb-2 flex items-center justify-between shrink-0">
             <span className="font-mono text-[10px] font-semibold tracking-[0.16em] uppercase text-[#8E8E93]">
               Up Next
             </span>
@@ -1242,7 +1315,7 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
           </div>
 
           {/* Scrollable Queue List with Clearance for Corner Inky Chatbot */}
-          <div className="flex-1 overflow-y-auto thin-scroll px-3 pb-24 space-y-1">
+          <div className="flex-1 overflow-y-auto thin-scroll px-3 pb-28 space-y-1.5">
             {filteredReels.map((r) => {
               const isCur = activeReel?.id === r.id;
               return (
@@ -1258,14 +1331,14 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                       setTimeout(() => setReelAnimDir(null), 300);
                     }
                   }}
-                  className={`w-full flex items-center gap-3 p-2 rounded-lg text-left transition cursor-pointer ${
+                  className={`w-full flex items-center gap-3 p-2.5 rounded-xl text-left transition cursor-pointer ${
                     isCur
-                      ? 'bg-[#16161A] border border-white/[0.08]'
-                      : 'hover:bg-[#16161A]/60 border border-transparent'
+                      ? 'bg-white/[0.12] border border-white/20 shadow-[0_4px_16px_rgba(0,0,0,0.35)]'
+                      : 'apple-glass-card hover:bg-white/[0.08] border border-white/[0.06]'
                   }`}
                 >
                   {/* Real YouTube Short Thumbnail */}
-                  <div className="w-11 h-16 rounded-md shrink-0 relative overflow-hidden border border-white/[0.12] bg-[#16161A] shadow-sm">
+                  <div className="w-11 h-16 rounded-[9px] shrink-0 relative overflow-hidden border border-white/[0.14] bg-black/40 shadow-sm">
                     {r.videoId ? (
                       <img
                         src={`https://i.ytimg.com/vi/${r.videoId}/mqdefault.jpg`}
@@ -1289,14 +1362,14 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
                       </div>
                     )}
                     {isCur && (
-                      <span className="absolute bottom-1 left-1.5 right-1.5 h-0.5 rounded-full bg-[#E42B1A] shadow-[0_0_6px_#E42B1A]" />
+                      <span className="absolute bottom-1 left-1.5 right-1.5 h-0.5 rounded-full bg-[#E42B1A] shadow-[0_0_8px_#E42B1A]" />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className={`text-[12px] font-medium leading-snug line-clamp-2 ${isCur ? 'text-[#F4EFE6]' : 'text-[#F4EFE6]/80'}`}>
                       {r.title}
                     </p>
-                    <div className="flex items-center justify-between gap-2 mt-1 font-mono text-[10px] text-[#8E8E93]">
+                    <div className="flex items-center justify-between gap-2 mt-1.5 font-mono text-[10px] text-[#8E8E93]">
                       <span className="truncate">{r.channelName}</span>
                       <span className="shrink-0">{fmtTime(r.duration)}</span>
                     </div>
