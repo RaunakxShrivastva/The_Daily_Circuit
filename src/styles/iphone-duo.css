@@ -345,6 +345,37 @@
   pointer-events: auto;
 }
 
+/* Turn.js Flipbook Container inside iPhone Duo (Rounded bezel clip, zero black crease) */
+.turn-flipbook-clip {
+  position: relative;
+  width: 668px;
+  height: 428px;
+  border-radius: 26px;
+  overflow: hidden;
+  background-color: var(--paper-bg);
+}
+
+.turn-flipbook {
+  width: 668px;
+  height: 428px;
+}
+
+.turn-flipbook .page {
+  width: 334px;
+  height: 428px;
+  background-color: var(--paper-bg);
+  color: var(--paper-ink);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  overflow: hidden;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Keep Turn.js page-turn gradients subtle & warm without creating a dark center line when flat */
+.turn-flipbook .shadow {
+  box-shadow: 0 4px 18px rgba(21, 20, 18, 0.14) !important;
+}
+
 /* Newsprint Paper Surface Texture */
 .paper-surface {
   background-color: var(--paper-bg);

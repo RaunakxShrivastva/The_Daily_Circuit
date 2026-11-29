@@ -1,13 +1,13 @@
 {
   "rewrites": [
     {
-      "source": "/((?!assets/|images/|photos/|fonts/|editions/|audio/|\\.well-known/|favicon.svg|hero-loop.mp4|icons.svg|inky-avatar.svg|robots.txt|sitemap.xml|llms.txt).*)",
+      "source": "/((?!assets/|images/|photos/|fonts/|editions/|audio/|vendor/|\\.well-known/|favicon.svg|hero-loop.mp4|icons.svg|inky-avatar.svg|robots.txt|sitemap.xml|llms.txt).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
     {
-      "source": "/(assets|fonts|images|photos|audio)/(.*)",
+      "source": "/(assets|fonts|images|photos|audio|vendor)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
