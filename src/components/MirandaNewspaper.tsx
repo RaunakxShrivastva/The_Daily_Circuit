@@ -350,12 +350,10 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
 
       if (revealMaskRef.current) {
         if (p >= 0.98) {
-          revealMaskRef.current.style.height = 'auto';
-          revealMaskRef.current.style.overflow = 'visible';
+          revealMaskRef.current.style.clipPath = 'none';
         } else {
           const revealedHeight = Math.round(p * maxRollTravelRef.current);
-          revealMaskRef.current.style.height = `${revealedHeight + 24}px`;
-          revealMaskRef.current.style.overflow = 'hidden';
+          revealMaskRef.current.style.clipPath = `inset(0 0 calc(100% - ${revealedHeight + 24}px) 0)`;
         }
       }
 
@@ -364,11 +362,11 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
       }
     };
 
-    // Smooth physics lerp loop that sleeps when settled (zero React re-renders, zero idle CPU)
+    // Smooth physics lerp loop running at 60/120fps via GPU clip-path (zero Layout Reflow)
     const updateLoop = () => {
       const diff = targetUnroll - currentUnroll;
       if (Math.abs(diff) > 0.001) {
-        currentUnroll += diff * 0.16;
+        currentUnroll += diff * 0.18;
         applyUnrollVisuals(currentUnroll);
         animFrameId = requestAnimationFrame(updateLoop);
       } else {
@@ -380,10 +378,19 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
       }
     };
 
+    let lastSectionId = '';
+    let lastShowRail = false;
+    let lastSectionCheckTime = 0;
+
     const handleScroll = () => {
       const scrollY = window.scrollY;
       const homeHeight = window.innerHeight || 850;
-      setShowPageRail(scrollY > homeHeight * 0.7);
+
+      const shouldShowRail = scrollY > homeHeight * 0.7;
+      if (shouldShowRail !== lastShowRail) {
+        lastShowRail = shouldShowRail;
+        setShowPageRail(shouldShowRail);
+      }
 
       // Second-Page Scroll Runway: Unroll begins as second page enters viewport
       const scrollStart = homeHeight * 0.45;
@@ -393,12 +400,20 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
         animFrameId = requestAnimationFrame(updateLoop);
       }
 
-      const scrollPos = scrollY + 200;
-      for (let i = PAGE_SECTIONS.length - 1; i >= 0; i--) {
-        const el = document.getElementById(PAGE_SECTIONS[i].id);
-        if (el && el.offsetTop <= scrollPos) {
-          setActiveSection(PAGE_SECTIONS[i].id);
-          break;
+      // Throttle section offset DOM reads to eliminate layout thrashing
+      const now = performance.now();
+      if (now - lastSectionCheckTime > 120) {
+        lastSectionCheckTime = now;
+        const scrollPos = scrollY + 200;
+        for (let i = PAGE_SECTIONS.length - 1; i >= 0; i--) {
+          const el = document.getElementById(PAGE_SECTIONS[i].id);
+          if (el && el.offsetTop <= scrollPos) {
+            if (lastSectionId !== PAGE_SECTIONS[i].id) {
+              lastSectionId = PAGE_SECTIONS[i].id;
+              setActiveSection(PAGE_SECTIONS[i].id);
+            }
+            break;
+          }
         }
       }
     };
@@ -649,10 +664,10 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
             maxRollTravel={maxRollTravel}
           />
 
-          {/* Transparent Reveal Mask (Floral background stays 100% visible below cylinder) */}
+          {/* GPU-Composited Reveal Mask (Zero Layout Reflow; floral background stays 100% visible below cylinder) */}
           <div
             ref={revealMaskRef}
-            style={{ height: '24px', overflow: 'hidden', contain: 'layout style' }}
+            style={{ clipPath: 'inset(0 0 calc(100% - 24px) 0)', willChange: 'clip-path' }}
           >
             {/* Main Printed Broadsheet Container */}
             <div 

@@ -1,7 +1,12 @@
 import { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
+import Lenis from "lenis";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { LiquidGlassNavbar } from "./components/navigation/LiquidGlassNavbar";
 import { CinematicIntroOverlay } from "./components/motion/CinematicIntroOverlay";
 import { HomePageStage } from "./components/home/HomePageStage";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const MirandaNewspaper = lazy(() =>
   import("./components/MirandaNewspaper").then((m) => ({
@@ -52,6 +57,45 @@ export default function App() {
   const [extrasReady, setExtrasReady] = useState(false);
   const [broadsheetReady, setBroadsheetReady] = useState(false);
   const spotlightRef = useRef<HTMLDivElement>(null);
+  const lenisRef = useRef<Lenis | null>(null);
+
+  // Unified 60/120fps Lenis Smooth Scroll driven by GSAP Ticker (per gsap-web skill)
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
+
+    const lenis = new Lenis({
+      lerp: 0.09,
+      smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.4,
+    });
+    lenisRef.current = lenis;
+
+    lenis.on("scroll", ScrollTrigger.update);
+
+    const tickerCb = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(tickerCb);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      gsap.ticker.remove(tickerCb);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  // Pause Lenis during full-viewport Reels mode so internal wheel navigation stays snappy
+  useEffect(() => {
+    if (!lenisRef.current) return;
+    if (viewMode === "reels") {
+      lenisRef.current.stop();
+    } else {
+      lenisRef.current.start();
+    }
+  }, [viewMode]);
 
   // Activate broadsheet & overlays immediately on real user interaction (scroll/pointer/keys) or 6.5s idle
   useEffect(() => {
@@ -93,6 +137,9 @@ export default function App() {
   const handleViewChange = useCallback((mode: "3d" | "miranda" | "reels" | "research") => {
     setBroadsheetReady(true);
     setViewMode(mode);
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true });
+    }
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, []);
 
@@ -106,12 +153,21 @@ export default function App() {
       if (viewMode === "3d") {
         const el = document.getElementById("broadsheet-3d-section");
         if (el) {
-          el.scrollIntoView({ behavior: "smooth" });
+          if (lenisRef.current) {
+            lenisRef.current.scrollTo(el, { duration: 1.2 });
+          } else {
+            el.scrollIntoView({ behavior: "smooth" });
+          }
           return;
         }
       }
       const homeHeight = window.innerHeight || 850;
-      window.scrollTo({ top: homeHeight * 0.45 + 1650, behavior: "smooth" });
+      const targetY = homeHeight * 0.45 + 1650;
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(targetY, { duration: 1.3 });
+      } else {
+        window.scrollTo({ top: targetY, behavior: "smooth" });
+      }
     }, 60);
   }, [viewMode]);
 
