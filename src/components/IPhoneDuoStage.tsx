@@ -8,13 +8,6 @@ interface IPhoneDuoStageProps {
   onSpreadChange?: (spread: number) => void;
 }
 
-const SPREAD_INKY_NOTES = [
-  "Spread 1: Beam MoE 501B with 23.4B active sparse routing. Living Ink canvas is live!",
-  "Spread 2: Top GitHub velocity & 3 distilled frontier ArXiv papers.",
-  "Spread 3: Hardware telemetry & local Python MoE router kernel.",
-  "Spread 4: Complete the architecture quiz and stamp your edition!"
-];
-
 const MOE_PYTHON_SNIPPET = `import torch, torch.nn as nn
 
 class BeamMoERouter(nn.Module):
@@ -451,14 +444,9 @@ export function IPhoneDuoStage({
   const [baseScale, setBaseScale] = useState(1.0);
   const [foldAngle, setFoldAngle] = useState(0); // 0° = closed, 180° = unfolded flat
   const [isManualScrub, setIsManualScrub] = useState(false);
-  const [inkyMessage, setInkyMessage] = useState("Edition #143 is live — scroll to unfold Duo, then peel, double-click, or scroll to flip!");
-  const [showInkyBubble, setShowInkyBubble] = useState(true);
   const [turnReady, setTurnReady] = useState(false);
 
   const turnBookRef = useRef<HTMLDivElement | null>(null);
-  const inkyPupilLRef = useRef<SVGCircleElement | null>(null);
-  const inkyPupilRRef = useRef<SVGCircleElement | null>(null);
-  const inkyBtnRef = useRef<HTMLButtonElement | null>(null);
   const currentSpreadRef = useRef(currentSpread);
   currentSpreadRef.current = currentSpread;
 
@@ -559,11 +547,6 @@ export function IPhoneDuoStage({
     currentSpreadRef.current = clamped;
     setCurrentSpread(clamped);
     if (onSpreadChangeRef.current) onSpreadChangeRef.current(clamped);
-
-    if (!silent) {
-      setInkyMessage(SPREAD_INKY_NOTES[clamped]);
-      setShowInkyBubble(true);
-    }
   }, []);
 
   // Initialize Turn.js flipbook cleanly in imperative DOM (zero React child reconciliation)
@@ -617,8 +600,6 @@ export function IPhoneDuoStage({
               currentSpreadRef.current = s;
               setCurrentSpread(s);
               if (onSpreadChangeRef.current) onSpreadChangeRef.current(s);
-              setInkyMessage(SPREAD_INKY_NOTES[s]);
-              setShowInkyBubble(true);
             },
           },
         });
@@ -697,8 +678,6 @@ export function IPhoneDuoStage({
               origin: { y: 0.7 },
               colors: ['#D63B24', '#151412', '#9A6B16', '#F5F0E4']
             });
-            setInkyMessage("Edition #143 Stamped! Go build something extraordinary.");
-            setShowInkyBubble(true);
           }
         };
 
@@ -810,32 +789,6 @@ export function IPhoneDuoStage({
       } catch (_) {}
     };
   }, [playSound, goToSpread]);
-
-  // Inky cursor eye tracking
-  useEffect(() => {
-    const handleMove = (e: MouseEvent) => {
-      const btn = inkyBtnRef.current;
-      if (!btn) return;
-      const r = btn.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width * 0.5);
-      const dy = e.clientY - (r.top + r.height * 0.5);
-      const ang = Math.atan2(dy, dx);
-      const dist = Math.min(2.0, Math.hypot(dx, dy) / 60);
-      const px = Math.cos(ang) * dist;
-      const py = Math.sin(ang) * dist;
-
-      if (inkyPupilLRef.current) {
-        inkyPupilLRef.current.setAttribute('cx', (24 + px).toFixed(2));
-        inkyPupilLRef.current.setAttribute('cy', (30 + py).toFixed(2));
-      }
-      if (inkyPupilRRef.current) {
-        inkyPupilRRef.current.setAttribute('cx', (36 + px).toFixed(2));
-        inkyPupilRRef.current.setAttribute('cy', (30 + py).toFixed(2));
-      }
-    };
-    window.addEventListener('mousemove', handleMove, { passive: true });
-    return () => window.removeEventListener('mousemove', handleMove);
-  }, []);
 
   // Sync external controlledSpread if provided
   useEffect(() => {
@@ -1057,40 +1010,6 @@ export function IPhoneDuoStage({
             </div>
           </div>
         </div>
-      </div>
-
-      {/* =================================================================
-          INKY PRESS-BOT COMPANION (Bottom Right)
-          ================================================================= */}
-      <div className="duo-inky-wrap">
-        <div
-          className={`duo-inky-bubble ${showInkyBubble ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'}`}
-          role="status"
-        >
-          {inkyMessage}
-        </div>
-
-        <button
-          ref={inkyBtnRef}
-          type="button"
-          onClick={() => {
-            playSound('click');
-            setShowInkyBubble((v) => !v);
-          }}
-          className="duo-inky-btn"
-          aria-label="Inky Editorial Bot"
-        >
-          <svg viewBox="0 0 60 60" className="w-9 h-9">
-            <rect x="8" y="10" width="44" height="40" rx="14" fill="#151412" stroke="#484A52" strokeWidth="2" />
-            <circle cx="24" cy="30" r="6" fill="#F5F3EE" />
-            <circle cx="36" cy="30" r="6" fill="#F5F3EE" />
-            <circle ref={inkyPupilLRef} cx="24" cy="30" r="2.8" fill="#151412" />
-            <circle ref={inkyPupilRRef} cx="36" cy="30" r="2.8" fill="#151412" />
-            <path d="M 23 41 Q 30 46 37 41" stroke="#F5F3EE" strokeWidth="2" strokeLinecap="round" fill="none" />
-            <line x1="30" y1="2" x2="30" y2="10" stroke="#FF453A" strokeWidth="2.5" strokeLinecap="round" />
-            <circle cx="30" cy="3" r="2.5" fill="#FF453A" />
-          </svg>
-        </button>
       </div>
     </div>
   );
