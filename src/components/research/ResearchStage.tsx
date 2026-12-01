@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import {
   ArrowLeft,
-  BookOpen,
   ExternalLink,
   Pause,
   Play,
@@ -33,6 +32,88 @@ function getPaperMeta(paper: ResearchPaperDeconstruction, index: number) {
   };
 }
 
+/**
+ * Pre-renders each research paper cover onto a lightweight offscreen canvas once.
+ * Using a single <img> per ring card eliminates 600+ nested DOM nodes and text
+ * re-rasterization during 3D rotation, locking the ring at 60/120fps.
+ */
+function renderPaperCoverDataUrl(
+  paper: ResearchPaperDeconstruction,
+  accent: string,
+  category: string
+): string {
+  if (typeof document === 'undefined') return '';
+  const w = 180;
+  const h = 248;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return '';
+
+  // Warm archival paper base
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, '#f7f3ea');
+  bg.addColorStop(1, '#eae2d2');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // Top category color bar
+  ctx.fillStyle = accent;
+  ctx.fillRect(0, 0, w, 14);
+
+  // Subtle paper border
+  ctx.strokeStyle = 'rgba(21, 20, 18, 0.14)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, w - 2, h - 2);
+
+  // arXiv ID
+  ctx.fillStyle = '#52525b';
+  ctx.font = 'bold 13px monospace';
+  ctx.fillText(paper.arxivId.replace(/^arXiv:/i, ''), 14, 38);
+
+  // Divider rule
+  ctx.fillStyle = 'rgba(21, 20, 18, 0.18)';
+  ctx.fillRect(14, 48, w - 28, 1.5);
+
+  // Paper Title (wrapped cleanly to 4 lines)
+  ctx.fillStyle = '#151412';
+  ctx.font = 'bold 17px Georgia, serif';
+  const words = paper.title.split(' ');
+  let line = '';
+  let y = 74;
+  let lineCount = 0;
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + ' ';
+    if (ctx.measureText(testLine).width > w - 28 && n > 0) {
+      ctx.fillText(line.trim(), 14, y);
+      line = words[n] + ' ';
+      y += 21;
+      lineCount++;
+      if (lineCount >= 4) break;
+    } else {
+      line = testLine;
+    }
+  }
+  if (lineCount < 4 && line.trim()) {
+    ctx.fillText(line.trim(), 14, y);
+  }
+
+  // Printed abstract schematic lines
+  ctx.fillStyle = 'rgba(21, 20, 18, 0.22)';
+  for (let i = 0; i < 4; i++) {
+    const lw = i === 3 ? w * 0.55 : w - 28;
+    ctx.fillRect(14, 174 + i * 10, lw, 2.5);
+  }
+
+  // Bottom category stamp
+  ctx.fillStyle = accent;
+  ctx.font = 'bold 12px monospace';
+  ctx.fillText(category, 14, h - 18);
+
+  return canvas.toDataURL('image/png');
+}
+
 export function ResearchStage({ onBackToHome }: ResearchStageProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const galleryRef = useRef<HTMLDivElement>(null);
@@ -43,6 +124,7 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
     paper: ResearchPaperDeconstruction;
     accent: string;
     category: string;
+    arxivUrl: string;
   } | null>(null);
   const [selectedPaper, setSelectedPaper] = useState<{
     paper: ResearchPaperDeconstruction;
@@ -51,11 +133,24 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
     arxivUrl: string;
   } | null>(null);
 
-  const count = 72;
-  const radius = 410;
+  // Pre-render the 12 paper cover textures once
+  const paperCovers = useMemo(() => {
+    return RESEARCH_PAPERS.map((paper, idx) => {
+      const meta = getPaperMeta(paper, idx);
+      return {
+        paper,
+        ...meta,
+        coverSrc: renderPaperCoverDataUrl(paper, meta.accent, meta.category),
+      };
+    });
+  }, []);
+
+  // VengeanceUI CircularGallery exact geometry
+  const count = 108;
+  const radius = 400;
   const tilt = 55;
-  const itemWidth = 64;
-  const itemHeight = 88;
+  const itemWidth = 48;
+  const itemHeight = 66;
   const autoRotateSpeed = 3.2;
 
   const optsRef = useRef({ autoRotate, autoRotateSpeed, parallax: true, tilt });
@@ -78,23 +173,23 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
     const angleIncrement = 360 / items.length;
     const baseAngles = items.map((_, i) => i * angleIncrement - 90);
 
-    // Seat each paper card on the tilted 3D ring (VengeanceUI CircularGallery geometry)
     items.forEach((item, i) => {
       gsap.set(item, {
         rotationY: 50,
         rotationZ: baseAngles[i],
         transformOrigin: `50% ${radius}px`,
+        force3D: true,
       });
     });
-    gsap.set(gallery, { rotationY: 0 });
+    gsap.set(gallery, { rotationY: 0, force3D: true });
 
     const fitRing = () => {
       const { width, height } = root.getBoundingClientRect();
       if (!width || !height) return;
       const scale = Math.min(
-        1.05,
-        (width - 48) / (radius * 2.2),
-        (height - 96) / (radius * 1.65)
+        1.08,
+        (width - 48) / (radius * 2.15),
+        (height - 64) / (radius * 1.6)
       );
       gsap.set(gallery, { scale: Math.max(0.28, scale) });
     };
@@ -103,25 +198,34 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
     fitRing();
 
     if (previewWrapRef.current) {
-      gsap.set(previewWrapRef.current, { opacity: 0, scale: 0.96 });
+      gsap.set(previewWrapRef.current, { opacity: 0, scale: 0.97 });
     }
 
+    // Zero-GC quickSetters for 120fps ring rotation + quickTo for smooth parallax
     const setZ = items.map((item) => gsap.quickSetter(item, 'rotationZ', 'deg'));
+    const rotXTo = gsap.quickTo(gallery, 'rotationX', {
+      duration: 0.9,
+      ease: 'power2.out',
+    });
+    const rotYTo = gsap.quickTo(gallery, 'rotationY', {
+      duration: 0.9,
+      ease: 'power2.out',
+    });
 
-    // Entrance animation: ring settles into tilt + cards bloom in randomly
+    // Entrance settle
     gsap.fromTo(
       gallery,
-      { rotationX: optsRef.current.tilt + 16, opacity: 0 },
+      { rotationX: optsRef.current.tilt + 14, opacity: 0 },
       {
         rotationX: optsRef.current.tilt,
         opacity: 1,
-        duration: 1.35,
+        duration: 1.1,
         ease: 'power3.out',
       }
     );
     gsap.from(items, {
       opacity: 0,
-      duration: 0.55,
+      duration: 0.5,
       ease: 'power1.out',
       stagger: { amount: 0.45, from: 'random' },
     });
@@ -141,7 +245,7 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
       if (auto && !reducedMotion && !dragging) {
         target += (speed / 60) * gsap.ticker.deltaRatio();
       }
-      current += (target - current) * 0.055;
+      current += (target - current) * 0.06;
       for (let i = 0; i < setZ.length; i++) {
         setZ[i](baseAngles[i] + current);
       }
@@ -177,18 +281,13 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
         const rect = root.getBoundingClientRect();
         const px = (e.clientX - rect.left) / rect.width - 0.5;
         const py = (e.clientY - rect.top) / rect.height - 0.5;
-        gsap.to(gallery, {
-          rotationX: optsRef.current.tilt + py * 3.5,
-          rotationY: px * 3.5,
-          duration: 1.4,
-          ease: 'power2.out',
-          overwrite: 'auto',
-        });
+        rotXTo(optsRef.current.tilt + py * 3);
+        rotYTo(px * 3);
       }
       if (dragging) {
         const dx = e.clientX - lastX;
         dragDistanceRef.current += Math.abs(dx);
-        target += dx * 0.32;
+        target += dx * 0.3;
         lastX = e.clientX;
       }
     };
@@ -202,7 +301,7 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
     const onWheel = (e: WheelEvent) => {
       if ((e.target as HTMLElement).closest('[data-modal]')) return;
       const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-      target += delta * 0.08;
+      target += delta * 0.07;
     };
 
     root.addEventListener('pointerdown', onPointerDown);
@@ -224,29 +323,25 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
     };
   }, []);
 
-  const handleCardEnter = (
-    paper: ResearchPaperDeconstruction,
-    accent: string,
-    category: string
-  ) => {
-    setHoveredPaper({ paper, accent, category });
+  const showPreviewCard = (item: (typeof paperCovers)[number]) => {
+    setHoveredPaper(item);
     if (previewWrapRef.current) {
       gsap.to(previewWrapRef.current, {
         opacity: 1,
         scale: 1,
-        duration: 0.2,
+        duration: 0.15,
         ease: 'power2.out',
         overwrite: true,
       });
     }
   };
 
-  const handleCardLeave = () => {
+  const hidePreviewCard = () => {
     if (previewWrapRef.current) {
       gsap.to(previewWrapRef.current, {
         opacity: 0,
-        scale: 0.96,
-        duration: 0.25,
+        scale: 0.97,
+        duration: 0.22,
         ease: 'power1.out',
         overwrite: true,
       });
@@ -256,32 +351,19 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
   return (
     <section
       ref={rootRef}
-      className="relative w-full h-screen select-none overflow-hidden [perspective:1500px] bg-transparent"
+      className="relative w-full h-screen touch-none select-none overflow-hidden [perspective:1500px] bg-[radial-gradient(circle_at_50%_42%,#17171a,#050505)]"
       style={{ cursor: 'grab' }}
       aria-label="Research Paper Circular 3D Gallery"
     >
-      {/* Ambient Botanical Oil Painting Backdrop + Deep Studio Vignette */}
-      <div
-        className="fixed inset-0 z-0 pointer-events-none bg-cover bg-center bg-no-repeat opacity-75"
-        style={{ backgroundImage: "url('/images/main_bg.webp')" }}
-      />
-      <div
-        className="fixed inset-0 z-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 45%, rgba(11, 10, 14, 0.45) 0%, rgba(9, 9, 12, 0.80) 58%, rgba(5, 5, 8, 0.96) 100%)',
-        }}
-      />
-
-      {/* Top Floating Editorial Header Bar (Clears Mac Notch Navbar) */}
+      {/* Top Floating Header Bar (Clears Mac Notch Navbar) */}
       <div className="relative z-30 pt-16 sm:pt-18 px-4 sm:px-8 flex items-center justify-between gap-3 pointer-events-none">
-        <div className="pointer-events-auto flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-black/55 backdrop-blur-xl border border-white/12 shadow-lg">
+        <div className="pointer-events-auto flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#111114]/90 border border-white/12 shadow-lg">
           <Sparkles size={13} className="text-[#E42B1A]" />
           <span className="font-mono text-[10.5px] font-semibold tracking-[0.16em] uppercase text-[#F4EFE6]">
             Research Paper Gallery
           </span>
           <span className="hidden sm:inline font-mono text-[10px] text-[#8E8E93] border-l border-white/15 pl-2.5">
-            {RESEARCH_PAPERS.length} ARXIV PAPERS · DRAG OR SCROLL TO SPIN
+            {RESEARCH_PAPERS.length} ARXIV PAPERS · HOVER TO PREVIEW
           </span>
         </div>
 
@@ -289,7 +371,7 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
           <button
             type="button"
             onClick={() => setAutoRotate((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/55 hover:bg-white/10 backdrop-blur-xl border border-white/12 font-mono text-[10.5px] uppercase tracking-wider text-[#F4EFE6]/90 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#111114]/90 hover:bg-white/10 border border-white/12 font-mono text-[10.5px] uppercase tracking-wider text-[#F4EFE6]/90 transition cursor-pointer"
           >
             {autoRotate ? <Pause size={11} /> : <Play size={11} />}
             <span>{autoRotate ? 'Pause Ring' : 'Spin Ring'}</span>
@@ -299,7 +381,7 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
             <button
               type="button"
               onClick={onBackToHome}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/55 hover:bg-white/10 backdrop-blur-xl border border-white/12 font-mono text-[10.5px] uppercase tracking-wider text-[#F4EFE6] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111114]/90 hover:bg-white/10 border border-white/12 font-mono text-[10.5px] uppercase tracking-wider text-[#F4EFE6] transition cursor-pointer"
             >
               <ArrowLeft size={12} />
               <span className="hidden sm:inline">Broadsheet</span>
@@ -308,172 +390,104 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
         </div>
       </div>
 
-      {/* Center Preview Card (Tracks Hovered Paper on the Ring) */}
+      {/* Center Preview Card — Pops up smoothly in the middle of the ring on Hover (VengeanceUI style) */}
       <div
         ref={previewWrapRef}
-        className="pointer-events-none absolute left-1/2 top-[52%] z-20 w-[340px] sm:w-[410px] max-w-[88vw] -translate-x-1/2 -translate-y-1/2 rounded-[24px] p-5 sm:p-6 opacity-0 bg-[#101014]/82 backdrop-blur-2xl border border-white/15 shadow-[0_28px_70px_rgba(0,0,0,0.85)]"
+        className="pointer-events-none absolute left-1/2 top-1/2 z-20 w-[340px] sm:w-[390px] max-w-[82vw] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl opacity-0 bg-[#121216] border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.85)]"
       >
         {hoveredPaper && (
           <>
-            <div className="flex items-center justify-between gap-2 mb-2.5">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-[#F4EFE6]/90">
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{ backgroundColor: hoveredPaper.accent }}
-                />
-                {hoveredPaper.category}
-              </span>
-              <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-white/[0.07] border border-white/10 text-amber-300">
-                {hoveredPaper.paper.arxivId}
-              </span>
-            </div>
+            <div
+              className="h-1.5 w-full"
+              style={{ backgroundColor: hoveredPaper.accent }}
+            />
+            <div className="p-5">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.15em] text-[#F4EFE6]/90">
+                  <span
+                    className="w-2 h-2 rounded-full"
+                    style={{ backgroundColor: hoveredPaper.accent }}
+                  />
+                  {hoveredPaper.category}
+                </span>
+                <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-white/[0.07] border border-white/10 text-amber-300">
+                  {hoveredPaper.paper.arxivId}
+                </span>
+              </div>
 
-            <h2 className="font-serif text-[18px] sm:text-[20px] leading-snug font-semibold text-[#F4EFE6] mb-2 line-clamp-2">
-              {hoveredPaper.paper.title}
-            </h2>
+              <h2 className="font-serif text-[18px] sm:text-[19px] leading-snug font-semibold text-[#F4EFE6] mb-1.5 line-clamp-2">
+                {hoveredPaper.paper.title}
+              </h2>
 
-            <p className="font-mono text-[10px] text-[#8E8E93] mb-3">
-              {hoveredPaper.paper.authors} · {hoveredPaper.paper.date}
-            </p>
+              <p className="font-mono text-[10px] text-[#8E8E93] mb-2.5">
+                {hoveredPaper.paper.authors} · {hoveredPaper.paper.date}
+              </p>
 
-            <p className="text-[12.5px] leading-relaxed text-neutral-300 mb-3.5 line-clamp-3">
-              {hoveredPaper.paper.coreIdea}
-            </p>
+              <p className="text-[12px] leading-relaxed text-neutral-300 mb-3 line-clamp-3">
+                {hoveredPaper.paper.coreIdea}
+              </p>
 
-            <div className="flex items-center justify-between pt-2.5 border-t border-white/10 font-mono text-[10px]">
-              <span className="text-emerald-400 font-semibold">
-                {hoveredPaper.paper.metricBadge}
-              </span>
-              <span className="text-[#8E8E93]">Click card to inspect ↗</span>
+              <div className="flex items-center justify-between pt-2.5 border-t border-white/10 font-mono text-[10px]">
+                <span className="text-emerald-400 font-semibold">
+                  {hoveredPaper.paper.metricBadge}
+                </span>
+                <span className="text-[#8E8E93]">Click card to inspect ↗</span>
+              </div>
             </div>
           </>
         )}
       </div>
 
-      {/* Subtle Idle Hint in Center when no card is hovered */}
-      {!hoveredPaper && !selectedPaper && (
-        <div className="pointer-events-none absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 z-0 text-center opacity-55">
-          <BookOpen size={22} className="mx-auto mb-2 text-[#F4EFE6]/50" />
-          <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#F4EFE6]/60">
-            Hover a Paper · Drag to Spin
-          </p>
-        </div>
-      )}
-
-      {/* 3D Tilted Circular Ring of Research Paper Covers */}
+      {/* 3D Tilted Circular Ring (Pure single <img> per card for locked 120fps) */}
       <div
         ref={galleryRef}
-        className="absolute left-1/2 top-[16%] z-10 -translate-x-1/2 [transform-style:preserve-3d]"
+        className="absolute left-1/2 top-[14%] z-10 -translate-x-1/2 [transform-style:preserve-3d]"
       >
         {Array.from({ length: count }).map((_, i) => {
-          const paperIdx = i % RESEARCH_PAPERS.length;
-          const paper = RESEARCH_PAPERS[paperIdx];
-          const meta = getPaperMeta(paper, paperIdx);
-
+          const item = paperCovers[i % paperCovers.length];
           return (
             <div
               key={i}
               data-ring-item
-              onMouseEnter={() =>
-                handleCardEnter(paper, meta.accent, meta.category)
-              }
-              onMouseLeave={handleCardLeave}
+              onMouseEnter={() => showPreviewCard(item)}
+              onMouseLeave={hidePreviewCard}
               onClick={() => {
                 if (dragDistanceRef.current < 8) {
-                  setSelectedPaper({
-                    paper,
-                    accent: meta.accent,
-                    category: meta.category,
-                    arxivUrl: meta.arxivUrl,
-                  });
+                  setSelectedPaper(item);
                 }
               }}
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[4px] bg-[#F4EFE6] text-[#151412] shadow-lg shadow-black/40 ring-1 ring-black/20 [transform-style:preserve-3d] transition-[transform,filter] duration-300 hover:scale-115 hover:brightness-105 cursor-pointer"
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[3px] bg-[#f5f0e4] ring-1 ring-white/20 [transform-style:preserve-3d] cursor-pointer"
               style={{ width: itemWidth, height: itemHeight, margin: 10 }}
             >
-              {/* Miniature Research Paper Cover Layout */}
-              <div
-                className="h-1.5 w-full"
-                style={{ backgroundColor: meta.accent }}
+              <img
+                src={item.coverSrc}
+                alt={item.paper.title}
+                draggable={false}
+                className="h-full w-full object-cover transition-transform duration-200 hover:scale-110"
               />
-              <div className="p-1.5 flex flex-col justify-between h-[calc(100%-6px)]">
-                <div>
-                  <div className="font-mono text-[5.5px] font-bold tracking-wider uppercase text-neutral-500 truncate">
-                    {paper.arxivId.replace('arXiv:', '')}
-                  </div>
-                  <div className="font-serif text-[7px] font-bold leading-[1.15] text-[#151412] line-clamp-3 mt-0.5">
-                    {paper.title}
-                  </div>
-                </div>
-
-                {/* Printed Manuscript Rule Lines */}
-                <div className="space-y-[2px] opacity-40">
-                  <div className="h-[1px] w-full bg-neutral-700" />
-                  <div className="h-[1px] w-4/5 bg-neutral-700" />
-                  <div className="h-[1px] w-3/5 bg-neutral-700" />
-                </div>
-
-                <div
-                  className="font-mono text-[5px] font-semibold uppercase tracking-wider truncate"
-                  style={{ color: meta.accent }}
-                >
-                  {meta.category}
-                </div>
-              </div>
             </div>
           );
         })}
       </div>
 
-      {/* Edge Vignette for Peripheral Depth */}
+      {/* Edge Vignette */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-20 bg-[radial-gradient(circle_at_50%_48%,transparent_55%,rgba(5,5,8,0.68))]"
+        className="pointer-events-none absolute inset-0 z-20 bg-[radial-gradient(circle_at_50%_45%,transparent_60%,rgba(5,5,5,0.6))]"
       />
-
-      {/* Bottom Quick-Select Paper Strip */}
-      <div className="pointer-events-none absolute bottom-5 left-0 right-0 z-30 flex justify-center px-4">
-        <div className="pointer-events-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-xl border border-white/12 overflow-x-auto max-w-full shadow-xl">
-          {RESEARCH_PAPERS.slice(0, 6).map((p, idx) => {
-            const meta = getPaperMeta(p, idx);
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() =>
-                  setSelectedPaper({
-                    paper: p,
-                    accent: meta.accent,
-                    category: meta.category,
-                    arxivUrl: meta.arxivUrl,
-                  })
-                }
-                className="px-2.5 py-1 rounded-full font-mono text-[10px] text-[#F4EFE6]/80 hover:text-white hover:bg-white/10 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5"
-              >
-                <span
-                  className="w-1.5 h-1.5 rounded-full"
-                  style={{ backgroundColor: meta.accent }}
-                />
-                <span>{p.title.split(':')[0]}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
 
       {/* Full Paper Anatomy Inspector Modal */}
       {selectedPaper && (
         <div
           data-modal
           onClick={() => setSelectedPaper(null)}
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <div
             data-modal
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-[26px] bg-[#101014]/92 backdrop-blur-2xl border border-white/15 p-6 sm:p-8 text-[#F4EFE6] shadow-[0_32px_90px_rgba(0,0,0,0.9)]"
+            className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-[24px] bg-[#101014] border border-white/15 p-6 sm:p-8 text-[#F4EFE6] shadow-2xl"
           >
-            {/* Modal Header */}
             <div className="flex items-start justify-between gap-4 mb-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span
@@ -506,7 +520,6 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
               {selectedPaper.paper.authors} · {selectedPaper.paper.date}
             </p>
 
-            {/* Abstract TL;DR */}
             <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 mb-5">
               <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8E8E93] mb-1.5">
                 Abstract TL;DR
@@ -516,7 +529,6 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
               </p>
             </div>
 
-            {/* Physical Machine Analogy */}
             <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 mb-5 flex items-start gap-3">
               <Cpu size={18} className="text-amber-400 shrink-0 mt-0.5" />
               <div>
@@ -532,7 +544,6 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
               </div>
             </div>
 
-            {/* Key Specs Grid */}
             <div className="grid grid-cols-2 gap-2.5 mb-5">
               {selectedPaper.paper.specRows.map((row) => (
                 <div
@@ -549,7 +560,6 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
               ))}
             </div>
 
-            {/* Breakdown Layers */}
             {selectedPaper.paper.breakdownLayers.length > 0 && (
               <div className="mb-6 space-y-2.5">
                 <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#8E8E93]">
@@ -577,7 +587,6 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
               </div>
             )}
 
-            {/* Footer Actions */}
             <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-white/10">
               <button
                 type="button"
