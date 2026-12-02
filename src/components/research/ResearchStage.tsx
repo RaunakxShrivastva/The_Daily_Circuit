@@ -14,6 +14,7 @@ import {
   RESEARCH_PAPERS,
   type ResearchPaperDeconstruction,
 } from '../../data/researchPapers';
+import { TopographyBackground } from './TopographyBackground';
 
 interface ResearchStageProps {
   onBackToHome?: () => void;
@@ -351,10 +352,18 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
   return (
     <section
       ref={rootRef}
-      className="relative w-full h-screen touch-none select-none overflow-hidden [perspective:1500px] bg-[radial-gradient(circle_at_50%_42%,#17171a,#050505)]"
+      className="relative w-full h-screen touch-none select-none overflow-hidden [perspective:1500px] bg-black"
       style={{ cursor: 'grab' }}
       aria-label="Research Paper Circular 3D Gallery"
     >
+      {/* Interactive Topographic Contour Background */}
+      <TopographyBackground
+        levels={16}
+        speed={1}
+        scale={1}
+        peak={1}
+        interactive={true}
+      />
       {/* Top Floating Header Bar (Clears Mac Notch Navbar) */}
       <div className="relative z-30 pt-16 sm:pt-18 px-4 sm:px-8 flex items-center justify-between gap-3 pointer-events-none">
         <div className="pointer-events-auto flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#111114]/90 border border-white/12 shadow-lg">
