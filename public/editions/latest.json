@@ -17,7 +17,7 @@
         "Inference cost reduced by 74% compared to standard containerized VM fleets.",
         "Deterministic replay logs allow instant recovery across distributed worker clusters."
       ],
-      "photo": "/photos/daily-lead.jpg",
+      "photo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Quantum-computer-Chalmers_2017.jpg/1280px-Quantum-computer-Chalmers_2017.jpg",
       "photoCaption": "Quantum processor architecture driving the urgent transition to post-quantum cryptography."
     },
     "page2_models": {

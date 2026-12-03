@@ -490,6 +490,7 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
         byline: 'The Daily Circuit Dispatch',
         dateline: pipelineEdition.date || 'Today',
         readTime: '4 min',
+        url: p1.sourceUrl || undefined,
         photo: p1.photo || '/photos/lead.jpg',
         photoCaption: p1.photoCaption || p1.subheadline || 'Verified daily engineering dispatch.',
         body: p1.leadBody || [],
@@ -785,9 +786,15 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
               <div className="miranda-lead__photo-container">
                 <img 
                   src={leadStory?.photo || '/photos/lead.jpg'} 
-                  alt="" 
+                  alt={leadStory?.headline || 'Lead story'} 
                   loading="lazy"
                   decoding="async"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (!img.src.endsWith('/photos/lead.jpg')) {
+                      img.src = '/photos/lead.jpg';
+                    }
+                  }}
                   className="miranda-lead__photo"
                 />
                 <div className="miranda-halftone-overlay" />

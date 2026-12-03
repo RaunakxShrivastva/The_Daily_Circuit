@@ -3,6 +3,8 @@ import time
 import json
 import datetime
 from concurrent.futures import ThreadPoolExecutor
+from html.parser import HTMLParser
+from urllib.parse import urljoin
 import requests
 from google import genai
 from google.genai import types
@@ -17,6 +19,70 @@ REQUIRED_PAGES = [
     "page7_builders",
     "page8_signoff",
 ]
+
+
+class ArticleExtractor(HTMLParser):
+    def __init__(self, base_url: str):
+        super().__init__()
+        self.base_url = base_url
+        self.og_image = ""
+        self.description = ""
+        self.paragraphs: list[str] = []
+        self._in_p = False
+        self._skip_depth = 0
+        self._cur_p: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs):
+        t = tag.lower()
+        d = {k.lower(): (v or "") for k, v in attrs}
+        if t in ("script", "style", "nav", "footer", "header", "aside", "noscript"):
+            self._skip_depth += 1
+        elif t == "meta":
+            prop = d.get("property", "").lower() or d.get("name", "").lower()
+            content = d.get("content", "").strip()
+            if prop in ("og:image", "twitter:image", "twitter:image:src") and content and not self.og_image:
+                self.og_image = urljoin(self.base_url, content)
+            elif prop in ("og:description", "description") and content and not self.description:
+                self.description = content
+        elif t == "p" and self._skip_depth == 0:
+            self._in_p = True
+            self._cur_p = []
+
+    def handle_endtag(self, tag: str):
+        t = tag.lower()
+        if t in ("script", "style", "nav", "footer", "header", "aside", "noscript"):
+            self._skip_depth = max(0, self._skip_depth - 1)
+        elif t == "p" and self._in_p:
+            self._in_p = False
+            txt = " ".join("".join(self._cur_p).split())
+            if len(txt) > 50:
+                self.paragraphs.append(txt)
+
+    def handle_data(self, data: str):
+        if self._in_p and self._skip_depth == 0:
+            self._cur_p.append(data)
+
+
+def extract_article_context(url: str) -> tuple[str, str]:
+    """Fetch original article webpage and extract (og:image, readable body context)."""
+    if not url or not url.startswith("http"):
+        return "", ""
+    try:
+        res = requests.get(
+            url,
+            headers={"User-Agent": "Mozilla/5.0 (compatible; TheDailyCircuit/1.0)"},
+            timeout=6,
+        )
+        if res.status_code != 200 or "text/html" not in res.headers.get("Content-Type", ""):
+            return "", ""
+        parser = ArticleExtractor(res.url)
+        parser.feed(res.text[:160000])
+        body_text = " ".join(parser.paragraphs[:10])[:2600]
+        if not body_text and parser.description:
+            body_text = parser.description[:600]
+        return parser.og_image, body_text
+    except Exception:
+        return "", ""
 
 
 def safe_get_json(url: str, headers: dict | None = None, timeout: int = 12):
@@ -104,8 +170,23 @@ def fetch_24h_signals() -> dict:
             {"name": "deepseek-ai/DeepSeek-V3", "downloads": 650000, "likes": 4100, "tag": "text-generation"},
         ]
 
+    # Enrich top 5 stories with real article body context & og:image from the original websites
+    stories.sort(key=lambda s: s.get("score") or 0, reverse=True)
+    top_stories = stories[:15]
+
+    def enrich_story(st: dict) -> dict:
+        og_img, body_ctx = extract_article_context(st.get("url", ""))
+        if og_img:
+            st["ogImage"] = og_img
+        if body_ctx:
+            st["articleContext"] = body_ctx
+        return st
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        top_stories[:5] = list(pool.map(enrich_story, top_stories[:5]))
+
     return {
-        "stories": stories[:15],
+        "stories": top_stories,
         "repos": repos[:6],
         "models": models[:6],
         "papers": papers[:5]
@@ -520,28 +601,31 @@ Raw 24h Signals:
     return edition
 
 
-def fetch_matching_lead_photo(headline: str, photo_query: str = "") -> str:
-    """Fetch a real landscape editorial photo from Wikimedia Commons matching the headline."""
-    queries = []
-    if photo_query and photo_query.strip():
-        queries.append(photo_query.strip())
+def resolve_lead_photo(stories: list[dict], headline: str, photo_query: str = "") -> tuple[str, str]:
+    """Use the original article's og:image directly; fall back to Wikimedia URL or local fallback."""
+    lead_url = stories[0].get("url", "") if stories else ""
 
-    # Fallback query from significant headline keywords
+    # 1. Prefer original article's og:image from the matched top story
+    for st in stories[:5]:
+        if st.get("ogImage"):
+            # If top story has its own og:image, use it immediately
+            if st == stories[0] or any(w.lower() in headline.lower() for w in st.get("title", "").split() if len(w) >= 5):
+                print(f"[PHOTO] Using original article og:image -> {st['ogImage']}")
+                return st["ogImage"], st.get("url", lead_url)
+
+    # 2. Fallback: direct Wikimedia Commons URL (no binary saved to Git)
+    queries = [photo_query.strip()] if photo_query and photo_query.strip() else []
     stop_words = {
         "the", "and", "for", "with", "that", "this", "from", "into", "over",
         "advises", "immediate", "transition", "new", "how", "why", "what",
         "are", "was", "has", "have", "will", "can", "not", "all", "its",
     }
-    words = [w.strip(".,:;!?\"'()[]") for w in headline.split()]
-    keywords = [w for w in words if len(w) >= 4 and w.lower() not in stop_words]
+    keywords = [w.strip(".,:;!?\"'()[]") for w in headline.split()]
+    keywords = [w for w in keywords if len(w) >= 4 and w.lower() not in stop_words]
     if keywords:
         queries.append(" ".join(keywords[:3]))
-    queries.append("microchip server technology")
 
     headers = {"User-Agent": "TheDailyCircuit/1.0 (https://the-daily-circuit-nine.vercel.app)"}
-    os.makedirs("public/photos", exist_ok=True)
-    out_path = "public/photos/daily-lead.jpg"
-
     for q in queries:
         try:
             res = requests.get(
@@ -551,43 +635,35 @@ def fetch_matching_lead_photo(headline: str, photo_query: str = "") -> str:
                     "generator": "search",
                     "gsrsearch": f"{q} filetype:bitmap",
                     "gsrnamespace": 6,
-                    "gsrlimit": 8,
+                    "gsrlimit": 6,
                     "prop": "imageinfo",
                     "iiprop": "url|mime|size",
                     "iiurlwidth": 1280,
                     "format": "json",
                 },
                 headers=headers,
-                timeout=10,
+                timeout=8,
             )
             res.raise_for_status()
-            pages = res.json().get("query", {}).get("pages", {})
-            for page in pages.values():
+            for page in res.json().get("query", {}).get("pages", {}).values():
                 info_list = page.get("imageinfo") or []
                 if not info_list:
                     continue
                 ii = info_list[0]
-                mime = ii.get("mime", "")
-                w = ii.get("width", 0)
-                h = ii.get("height", 0)
                 img_url = ii.get("thumburl") or ii.get("url")
                 if (
                     img_url
-                    and mime in ("image/jpeg", "image/png", "image/webp")
-                    and w >= 800
-                    and h > 0
-                    and w >= h
+                    and ii.get("mime", "") in ("image/jpeg", "image/png", "image/webp")
+                    and ii.get("width", 0) >= 800
+                    and ii.get("height", 0) > 0
+                    and ii.get("width", 0) >= ii.get("height", 0)
                 ):
-                    img_res = requests.get(img_url, headers=headers, timeout=15)
-                    if img_res.status_code == 200 and len(img_res.content) > 15000:
-                        with open(out_path, "wb") as f:
-                            f.write(img_res.content)
-                        print(f"[PHOTO] Saved matching lead photo for '{q}' -> {out_path}")
-                        return "/photos/daily-lead.jpg"
+                    print(f"[PHOTO] Using Wikimedia fallback URL for '{q}' -> {img_url}")
+                    return img_url, lead_url
         except Exception as e:
             print(f"[WARN] Wikimedia photo search failed for '{q}': {str(e)[:100]}")
 
-    return "/photos/lead.jpg"
+    return "/photos/lead.jpg", lead_url
 
 
 if __name__ == "__main__":
@@ -598,10 +674,14 @@ if __name__ == "__main__":
     print("Compiling today's 8-page edition with Gemini...")
     edition = compile_daily_edition(signals)
     p1 = edition.get("pages", {}).get("page1_front", {})
-    p1["photo"] = fetch_matching_lead_photo(
+    lead_photo, source_url = resolve_lead_photo(
+        signals.get("stories", []),
         p1.get("headline", ""),
         p1.get("photoQuery", ""),
     )
+    p1["photo"] = lead_photo
+    if source_url:
+        p1["sourceUrl"] = source_url
     if not p1.get("photoCaption"):
         p1["photoCaption"] = p1.get("subheadline", "Verified daily engineering dispatch.")
 
