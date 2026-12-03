@@ -4,6 +4,7 @@ import {
   ALL_TECH_REELS,
   type TechReelItem,
 } from '../../data/techReels';
+import { TopographyBackground } from '../research/TopographyBackground';
 
 interface TechReelsStageProps {
   onBackToHome?: () => void;
@@ -514,18 +515,15 @@ export function TechReelsStage({ onBackToHome, onViewChange }: TechReelsStagePro
   const currentIndex = activeReel ? filteredReels.findIndex((r) => r.id === activeReel.id) : 0;
 
   return (
-    <div className="w-full h-screen flex flex-col bg-transparent text-[#F4EFE6] font-sans overflow-hidden select-none relative z-30">
-      {/* Ambient Botanical Impressionist Background with Soft Vignette for Refraction Realism */}
-      <div
-        className="fixed inset-0 z-0 pointer-events-none bg-cover bg-center bg-no-repeat opacity-80 transition-opacity duration-700"
-        style={{ backgroundImage: "url('/images/main_bg.webp')" }}
-      />
-      <div
-        className="fixed inset-0 z-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 30%, rgba(9, 9, 11, 0.45) 0%, rgba(9, 9, 11, 0.76) 60%, rgba(9, 9, 11, 0.94) 100%)",
-        }}
+    <div className="w-full h-screen flex flex-col bg-black text-[#F4EFE6] font-sans overflow-hidden select-none relative z-30">
+      {/* Interactive Topographic Contour Background (matches Research tab) */}
+      <TopographyBackground
+        levels={16}
+        speed={1}
+        scale={1}
+        peak={1}
+        interactive={true}
+        className="!fixed z-0"
       />
 
       <style>{`
