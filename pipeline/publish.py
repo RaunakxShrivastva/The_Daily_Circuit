@@ -292,15 +292,79 @@ def generate_fallback_edition(raw_signals: dict, today_str: str) -> dict:
     }
 
 
+def get_next_issue_number() -> int:
+    try:
+        with open("public/editions/latest.json", "r", encoding="utf-8") as f:
+            prev = json.load(f)
+            return int(prev.get("issueNumber", 42)) + 1
+    except Exception:
+        return 43
+
+
+def clean_json_text(text: str) -> str:
+    text = text.strip()
+    if text.startswith("```json"):
+        text = text[7:]
+    if text.startswith("```"):
+        text = text[3:]
+    if text.endswith("```"):
+        text = text[:-3]
+    return text.strip()
+
+
+def synthesize_with_groq(prompt: str, groq_key: str) -> dict | None:
+    groq_models = [
+        "llama-3.3-70b-versatile",
+        "openai/gpt-oss-120b",
+    ]
+    endpoint = "https://api.groq.com/openai/v1/chat/completions"
+    headers = {
+        "Authorization": f"Bearer {groq_key}",
+        "Content-Type": "application/json",
+    }
+
+    for model_name in groq_models:
+        try:
+            print(f"Synthesizing backup edition with Groq ({model_name})...")
+            res = requests.post(
+                endpoint,
+                headers=headers,
+                json={
+                    "model": model_name,
+                    "messages": [
+                        {
+                            "role": "system",
+                            "content": "You are the Editor-in-Chief of The Daily Circuit. Output strictly valid JSON matching the requested schema.",
+                        },
+                        {"role": "user", "content": prompt},
+                    ],
+                    "response_format": {"type": "json_object"},
+                    "temperature": 0.3,
+                },
+                timeout=35,
+            )
+            res.raise_for_status()
+            content = res.json()["choices"][0]["message"]["content"]
+            edition = json.loads(clean_json_text(content))
+            validate_edition(edition)
+            print(f"[SUCCESS] Compiled 8-page edition via Groq ({model_name})!")
+            return edition
+        except Exception as e:
+            print(f"[WARN] Groq ({model_name}) failed: {str(e)[:140]}")
+    return None
+
+
 def compile_daily_edition(raw_signals: dict) -> dict:
     api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    groq_key = os.environ.get("GROQ_API_KEY")
     today_str = datetime.date.today().isoformat()
+    issue_num = get_next_issue_number()
 
-    if not api_key:
-        print("[INFO] No Gemini API key detected. Generating clean synthesized edition...")
-        return generate_fallback_edition(raw_signals, today_str)
-
-    client = genai.Client(api_key=api_key)
+    if not api_key and not groq_key:
+        print("[INFO] No Gemini or Groq API key detected. Generating clean synthesized edition...")
+        edition = generate_fallback_edition(raw_signals, today_str)
+        edition["issueNumber"] = issue_num
+        return edition
 
     prompt = f"""
 You are the Editor-in-Chief of THE DAILY CIRCUIT, a finite 8-page tech & AI newspaper for engineers and CS students.
@@ -409,47 +473,50 @@ Raw 24h Signals:
 {json.dumps(raw_signals, indent=2)}
 """
 
-    models_to_try = [
-        "gemini-3.5-flash",
-        "gemini-3.7-flash",
-        "gemini-3.5-flash-lite",
-        "gemini-3.1-flash-lite",
-        "gemini-3.8-flash",
-    ]
+    if api_key:
+        client = genai.Client(api_key=api_key)
+        models_to_try = [
+            "gemini-2.5-flash",
+            "gemini-2.0-flash",
+            "gemini-3.5-flash",
+            "gemini-3.7-flash",
+        ]
 
-    for model_name in models_to_try:
-        for attempt in range(2):
-            try:
-                print(f"Synthesizing with {model_name} (attempt {attempt + 1})...")
-                response = client.models.generate_content(
-                    model=model_name,
-                    contents=prompt,
-                    config=types.GenerateContentConfig(
-                        response_mime_type="application/json",
-                        temperature=0.3,
-                    ),
-                )
-                text = response.text.strip()
-                if text.startswith("```json"):
-                    text = text[7:]
-                if text.startswith("```"):
-                    text = text[3:]
-                if text.endswith("```"):
-                    text = text[:-3]
-                edition = json.loads(text.strip())
-                validate_edition(edition)
-                print(f"[SUCCESS] Compiled 8-page edition via {model_name}!")
-                return edition
-            except Exception as e:
-                err_msg = str(e)
-                print(f"[WARN] {model_name} attempt {attempt + 1} failed: {err_msg[:120]}")
-                if any(code in err_msg for code in ("503", "429", "UNAVAILABLE")):
-                    time.sleep(3)
-                elif "404" in err_msg or "NOT_FOUND" in err_msg:
-                    break
+        for model_name in models_to_try:
+            for attempt in range(2):
+                try:
+                    print(f"Synthesizing with {model_name} (attempt {attempt + 1})...")
+                    response = client.models.generate_content(
+                        model=model_name,
+                        contents=prompt,
+                        config=types.GenerateContentConfig(
+                            response_mime_type="application/json",
+                            temperature=0.3,
+                        ),
+                    )
+                    edition = json.loads(clean_json_text(response.text))
+                    validate_edition(edition)
+                    edition["issueNumber"] = issue_num
+                    print(f"[SUCCESS] Compiled 8-page edition via {model_name}!")
+                    return edition
+                except Exception as e:
+                    err_msg = str(e)
+                    print(f"[WARN] {model_name} attempt {attempt + 1} failed: {err_msg[:120]}")
+                    if any(code in err_msg for code in ("503", "429", "UNAVAILABLE")):
+                        time.sleep(3)
+                    elif "404" in err_msg or "NOT_FOUND" in err_msg:
+                        break
+
+    if groq_key:
+        groq_edition = synthesize_with_groq(prompt, groq_key)
+        if groq_edition:
+            groq_edition["issueNumber"] = issue_num
+            return groq_edition
 
     print("[INFO] Fallback triggered: compiling deterministic edition from raw signals...")
-    return generate_fallback_edition(raw_signals, today_str)
+    edition = generate_fallback_edition(raw_signals, today_str)
+    edition["issueNumber"] = issue_num
+    return edition
 
 
 if __name__ == "__main__":
