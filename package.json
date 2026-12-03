@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "knip": "knip",
+    "test:e2e": "playwright test",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
     "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@rolldown/binding-linux-x64-gnu": "^1.2.19",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.19.2",
