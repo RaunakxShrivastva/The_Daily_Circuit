@@ -2,6 +2,7 @@ import os
 import time
 import json
 import datetime
+from concurrent.futures import ThreadPoolExecutor
 import requests
 from google import genai
 from google.genai import types
@@ -29,19 +30,22 @@ def safe_get_json(url: str, headers: dict | None = None, timeout: int = 12):
 
 
 def fetch_24h_signals() -> dict:
-    # 1. Hacker News (last 24h)
+    # 1. Hacker News (last 24h, parallelized)
     stories = []
     cutoff = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=24)).timestamp()
-    hn_ids = safe_get_json("https://hacker-news.firebaseio.com/v0/topstories.json") or []
+    hn_ids = safe_get_json("https://hacker-news.firebaseio.com/v0/topstories.json", timeout=6) or []
 
-    for item_id in hn_ids[:40]:
-        item = safe_get_json(f"https://hacker-news.firebaseio.com/v0/item/{item_id}.json", timeout=5)
-        if item and item.get("time", 0) >= cutoff and item.get("score", 0) >= 60:
-            stories.append({
-                "title": item.get("title"),
-                "url": item.get("url", ""),
-                "score": item.get("score"),
-            })
+    def fetch_hn_item(item_id):
+        return safe_get_json(f"https://hacker-news.firebaseio.com/v0/item/{item_id}.json", timeout=4)
+
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        for item in pool.map(fetch_hn_item, hn_ids[:25]):
+            if item and item.get("time", 0) >= cutoff and item.get("score", 0) >= 60:
+                stories.append({
+                    "title": item.get("title"),
+                    "url": item.get("url", ""),
+                    "score": item.get("score"),
+                })
 
     # 2. GitHub Trending AI / Dev Repos (last 24h)
     yesterday = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
@@ -474,38 +478,33 @@ Raw 24h Signals:
 """
 
     if api_key:
-        client = genai.Client(api_key=api_key)
+        client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(timeout=20000),
+        )
         models_to_try = [
             "gemini-2.5-flash",
             "gemini-2.0-flash",
-            "gemini-3.5-flash",
-            "gemini-3.7-flash",
         ]
 
         for model_name in models_to_try:
-            for attempt in range(2):
-                try:
-                    print(f"Synthesizing with {model_name} (attempt {attempt + 1})...")
-                    response = client.models.generate_content(
-                        model=model_name,
-                        contents=prompt,
-                        config=types.GenerateContentConfig(
-                            response_mime_type="application/json",
-                            temperature=0.3,
-                        ),
-                    )
-                    edition = json.loads(clean_json_text(response.text))
-                    validate_edition(edition)
-                    edition["issueNumber"] = issue_num
-                    print(f"[SUCCESS] Compiled 8-page edition via {model_name}!")
-                    return edition
-                except Exception as e:
-                    err_msg = str(e)
-                    print(f"[WARN] {model_name} attempt {attempt + 1} failed: {err_msg[:120]}")
-                    if any(code in err_msg for code in ("503", "429", "UNAVAILABLE")):
-                        time.sleep(3)
-                    elif "404" in err_msg or "NOT_FOUND" in err_msg:
-                        break
+            try:
+                print(f"Synthesizing with {model_name}...")
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        temperature=0.3,
+                    ),
+                )
+                edition = json.loads(clean_json_text(response.text))
+                validate_edition(edition)
+                edition["issueNumber"] = issue_num
+                print(f"[SUCCESS] Compiled 8-page edition via {model_name}!")
+                return edition
+            except Exception as e:
+                print(f"[WARN] {model_name} failed: {str(e)[:140]}")
 
     if groq_key:
         groq_edition = synthesize_with_groq(prompt, groq_key)
