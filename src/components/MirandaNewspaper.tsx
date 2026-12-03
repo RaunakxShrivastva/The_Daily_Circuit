@@ -490,8 +490,8 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
         byline: 'The Daily Circuit Dispatch',
         dateline: pipelineEdition.date || 'Today',
         readTime: '4 min',
-        photo: '/photos/lead.jpg',
-        photoCaption: 'Autonomous micro-actors orchestrating distributed task graphs.',
+        photo: p1.photo || '/photos/lead.jpg',
+        photoCaption: p1.photoCaption || p1.subheadline || 'Verified daily engineering dispatch.',
         body: p1.leadBody || [],
         tags: ['Distributed Systems', 'Agent Substrate', 'Inference'],
         sources: [

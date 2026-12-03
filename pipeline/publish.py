@@ -383,6 +383,8 @@ Using ONLY the real 24-hour signals below, generate today's edition ({today_str}
     "page1_front": {{
       "headline": "Max 75 chars, punchy, factual",
       "subheadline": "Max 140 chars summary",
+      "photoQuery": "2-4 word real photography search query matching the headline (e.g. 'quantum computer', 'semiconductor wafer', 'server data center')",
+      "photoCaption": "Concise 1-sentence editorial photo caption matching the headline",
       "leadBody": ["Paragraph 1 (max 55 words)", "Paragraph 2 (max 55 words)", "Paragraph 3 (max 55 words)"],
       "sixtySecondBrief": ["Bullet 1", "Bullet 2", "Bullet 3"]
     }},
@@ -518,6 +520,76 @@ Raw 24h Signals:
     return edition
 
 
+def fetch_matching_lead_photo(headline: str, photo_query: str = "") -> str:
+    """Fetch a real landscape editorial photo from Wikimedia Commons matching the headline."""
+    queries = []
+    if photo_query and photo_query.strip():
+        queries.append(photo_query.strip())
+
+    # Fallback query from significant headline keywords
+    stop_words = {
+        "the", "and", "for", "with", "that", "this", "from", "into", "over",
+        "advises", "immediate", "transition", "new", "how", "why", "what",
+        "are", "was", "has", "have", "will", "can", "not", "all", "its",
+    }
+    words = [w.strip(".,:;!?\"'()[]") for w in headline.split()]
+    keywords = [w for w in words if len(w) >= 4 and w.lower() not in stop_words]
+    if keywords:
+        queries.append(" ".join(keywords[:3]))
+    queries.append("microchip server technology")
+
+    headers = {"User-Agent": "TheDailyCircuit/1.0 (https://the-daily-circuit-nine.vercel.app)"}
+    os.makedirs("public/photos", exist_ok=True)
+    out_path = "public/photos/daily-lead.jpg"
+
+    for q in queries:
+        try:
+            res = requests.get(
+                "https://commons.wikimedia.org/w/api.php",
+                params={
+                    "action": "query",
+                    "generator": "search",
+                    "gsrsearch": f"{q} filetype:bitmap",
+                    "gsrnamespace": 6,
+                    "gsrlimit": 8,
+                    "prop": "imageinfo",
+                    "iiprop": "url|mime|size",
+                    "iiurlwidth": 1280,
+                    "format": "json",
+                },
+                headers=headers,
+                timeout=10,
+            )
+            res.raise_for_status()
+            pages = res.json().get("query", {}).get("pages", {})
+            for page in pages.values():
+                info_list = page.get("imageinfo") or []
+                if not info_list:
+                    continue
+                ii = info_list[0]
+                mime = ii.get("mime", "")
+                w = ii.get("width", 0)
+                h = ii.get("height", 0)
+                img_url = ii.get("thumburl") or ii.get("url")
+                if (
+                    img_url
+                    and mime in ("image/jpeg", "image/png", "image/webp")
+                    and w >= 800
+                    and h > 0
+                    and w >= h
+                ):
+                    img_res = requests.get(img_url, headers=headers, timeout=15)
+                    if img_res.status_code == 200 and len(img_res.content) > 15000:
+                        with open(out_path, "wb") as f:
+                            f.write(img_res.content)
+                        print(f"[PHOTO] Saved matching lead photo for '{q}' -> {out_path}")
+                        return "/photos/daily-lead.jpg"
+        except Exception as e:
+            print(f"[WARN] Wikimedia photo search failed for '{q}': {str(e)[:100]}")
+
+    return "/photos/lead.jpg"
+
+
 if __name__ == "__main__":
     print("Fetching live 24h signals...")
     signals = fetch_24h_signals()
@@ -525,6 +597,14 @@ if __name__ == "__main__":
 
     print("Compiling today's 8-page edition with Gemini...")
     edition = compile_daily_edition(signals)
+    p1 = edition.get("pages", {}).get("page1_front", {})
+    p1["photo"] = fetch_matching_lead_photo(
+        p1.get("headline", ""),
+        p1.get("photoQuery", ""),
+    )
+    if not p1.get("photoCaption"):
+        p1["photoCaption"] = p1.get("subheadline", "Verified daily engineering dispatch.")
+
     today = datetime.date.today().isoformat()
 
     os.makedirs("public/editions", exist_ok=True)

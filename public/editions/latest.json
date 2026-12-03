@@ -16,7 +16,9 @@
         "Decoupled state engines cut agent provisioning latency to sub-second thresholds.",
         "Inference cost reduced by 74% compared to standard containerized VM fleets.",
         "Deterministic replay logs allow instant recovery across distributed worker clusters."
-      ]
+      ],
+      "photo": "/photos/daily-lead.jpg",
+      "photoCaption": "Quantum processor architecture driving the urgent transition to post-quantum cryptography."
     },
     "page2_models": {
       "releases": [
