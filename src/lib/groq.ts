@@ -6,6 +6,10 @@ const GROQ_API_KEY =
 
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 
+export function getGroqApiKey(): string {
+  return GROQ_API_KEY;
+}
+
 export async function askGroq(prompt: string, systemPrompt?: string): Promise<string> {
   const defaultSystem =
     "You are Inky, the witty and brilliant AI assistant for The Daily Circuit newspaper created by Raunak Shrivastva. Provide crisp, direct, factual, and insightful engineering answers in 2-3 sentences max. Maintain high signal and zero filler.";
@@ -40,7 +44,7 @@ export async function askGroq(prompt: string, systemPrompt?: string): Promise<st
     console.warn("Groq 120B query failed, switching to 27B fallback:", err);
   }
 
-  // Fallback to high-speed Qwen model on Groq
+  // Fallback to fast Llama 3.3 70B on Groq
   try {
     const res = await fetch(GROQ_ENDPOINT, {
       method: "POST",
@@ -49,10 +53,10 @@ export async function askGroq(prompt: string, systemPrompt?: string): Promise<st
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "qwen/qwen3.8-27b",
+        model: "llama-3.3-70b-versatile",
         messages,
         temperature: 0.3,
-        max_tokens: 350,
+        max_tokens: 400,
       }),
     });
 

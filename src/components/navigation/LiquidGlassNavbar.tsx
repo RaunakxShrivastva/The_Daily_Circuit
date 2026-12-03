@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
+import { generateLiveSpokenBrief } from "../../lib/editionContext";
+import { speakText, stopSpeaking, type VoiceStateDetail } from "../../lib/voice";
 
 interface LiquidGlassNavbarProps {
   viewMode: "3d" | "miranda" | "reels" | "research";
@@ -10,6 +12,8 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
   const [activeState, setActiveState] = useState<"collapsed" | "idle" | "search" | "audio">("collapsed");
   const [activeSection, setActiveSection] = useState("home");
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [isLoadingAudio, setIsLoadingAudio] = useState(false);
+  const [briefSubtitle, setBriefSubtitle] = useState("Live Daily Edition · Spoken by Inky");
   const [searchQuery, setSearchQuery] = useState("");
   const [currentTime, setCurrentTime] = useState("");
   const [readerState, setReaderState] = useState<{
@@ -26,7 +30,6 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
   const rimPathRef = useRef<SVGPathElement>(null);
   const progressPathRef = useRef<SVGPathElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   // MacBook Notch Geometry Constants
   const EAR = 22;
@@ -36,7 +39,7 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
     collapsed: { w: 180, h: 34 },
     idle: { w: 546, h: 46 },
     search: { w: 500, h: 124 },
-    audio: { w: 460, h: 118 },
+    audio: { w: 480, h: 122 },
   };
 
   // Start in collapsed state initially
@@ -44,22 +47,17 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
   const targetRef = useRef({ ...STATES.collapsed });
   const velRef = useRef({ w: 0, h: 0 });
 
-  // 1. Initialize Real Native HTML5 Audio
+  // 1. Sync Global AI Voice Playback State
   useEffect(() => {
-    const audio = new Audio("/audio/daily_digest.mp3");
-    audio.preload = "none";
-    audio.onplay = () => setIsPlayingAudio(true);
-    audio.onpause = () => setIsPlayingAudio(false);
-    audio.onended = () => setIsPlayingAudio(false);
-    audio.onerror = (e) => {
-      console.warn("Audio load error:", e);
-      setIsPlayingAudio(false);
+    const onVoiceState = (e: Event) => {
+      const detail = (e as CustomEvent<VoiceStateDetail>).detail;
+      if (!detail) return;
+      setIsPlayingAudio(detail.speaking);
+      setIsLoadingAudio(detail.loading);
     };
-    audioRef.current = audio;
-
+    window.addEventListener("daily-circuit:voice-state", onVoiceState);
     return () => {
-      audio.pause();
-      audio.src = "";
+      window.removeEventListener("daily-circuit:voice-state", onVoiceState);
     };
   }, []);
 
@@ -302,25 +300,25 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
   };
 
   // 60-Second Real Audio Digest Play / Pause
-  const togglePlayAudio = (e?: React.MouseEvent) => {
+  const togglePlayAudio = async (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    const audio = audioRef.current;
-    if (!audio) return;
 
-    if (isPlayingAudio) {
-      audio.pause();
+    if (isPlayingAudio || isLoadingAudio) {
+      stopSpeaking();
+      return;
+    }
+
+    setIsLoadingAudio(true);
+    setBriefSubtitle("Reading today's live edition...");
+    try {
+      const { script, issueNumber, date } = await generateLiveSpokenBrief();
+      setBriefSubtitle(`Issue #${issueNumber} (${date}) · Inky AI Voice`);
+      await speakText(script, "notch");
+    } catch (err) {
+      console.warn("Live AI brief error:", err);
+      setIsLoadingAudio(false);
       setIsPlayingAudio(false);
-    } else {
-      audio.currentTime = 0;
-      audio
-        .play()
-        .then(() => {
-          setIsPlayingAudio(true);
-        })
-        .catch((err) => {
-          console.warn("Audio playback error:", err);
-          setIsPlayingAudio(false);
-        });
+      setBriefSubtitle("Live Daily Edition · Spoken by Inky");
     }
   };
 
@@ -567,9 +565,10 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
                       setNotchState("audio");
                     }}
                     className={`notch-btn cursor-pointer ${activeState === "audio" ? "active" : ""}`}
-                    aria-label="Audio Brief"
+                    aria-label="Inky AI Voice"
+                    title="AI Voice Newspaper Brief & Talk"
                   >
-                    {isPlayingAudio ? "❚❚ 60s" : "60s"}
+                    {isLoadingAudio ? "⋯ AI" : isPlayingAudio ? "❚❚ AI" : "🎙 AI"}
                   </button>
                 </div>
               </div>
@@ -598,16 +597,27 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
                 </div>
               </div>
 
-              {/* Expanded Audio State Panel with Real Audio Playback */}
+              {/* Expanded AI Voice State Panel (Live Daily Newspaper Brief + Talk to Inky) */}
               <div className="notch-panel" data-panel="audio">
                 <div className="notch-audio-row">
-                  <button type="button" id="notch-play-btn" onClick={togglePlayAudio} className="notch-play">
-                    {isPlayingAudio ? "❚❚" : "▶"}
+                  <button type="button" id="notch-play-btn" onClick={togglePlayAudio} className="notch-play" title="Play Live AI Brief">
+                    {isLoadingAudio ? "⋯" : isPlayingAudio ? "❚❚" : "▶"}
                   </button>
                   <div className="notch-audio-meta">
-                    <strong>60-Second Daily Brief</strong>
-                    <span>Issue #143 · AI &amp; Systems (Spoken Edition)</span>
+                    <strong>Inky AI Voice Brief</strong>
+                    <span>{briefSubtitle}</span>
                   </div>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      window.dispatchEvent(new CustomEvent("daily-circuit:open-voice-chat"));
+                    }}
+                    className="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[10px] font-semibold tracking-wide text-white transition cursor-pointer shrink-0"
+                    title="Talk with Inky Voice Mode"
+                  >
+                    🎙 Talk
+                  </button>
                   <div className={`notch-eq ${isPlayingAudio ? "playing" : ""}`} id="notch-eq">
                     <i />
                     <i />

@@ -1,6 +1,12 @@
-import React, { useState, useEffect, useRef } from "react";
-import { Sun, Moon, X, ArrowUp } from "lucide-react";
-import { askGroq } from "../../lib/groq";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { Sun, Moon, X, ArrowUp, Mic, Square, Volume2, VolumeX } from "lucide-react";
+import { askInkyWithLiveEdition, getLiveEdition } from "../../lib/editionContext";
+import {
+  speakText,
+  stopSpeaking,
+  transcribeAudioWithGroq,
+  type VoiceStateDetail,
+} from "../../lib/voice";
 
 interface ChatMessage {
   id: string;
@@ -199,22 +205,49 @@ export function InkyLiquidGlassChat() {
   const [isThinking, setIsThinking] = useState(false);
   const [inputVal, setInputVal] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [isListening, setIsListening] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
 
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "initial",
       sender: "inky",
-      text: "Good afternoon. Issue #142 is off the press — 96.4% verified signal. What would you like to inspect first?",
+      text: "Good morning! I'm Inky — tap the mic to talk or ask me to summarize today's live edition.",
     },
   ]);
 
   const messagesScrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<BlobPart[]>([]);
 
-  // Initialize generated avatar
+  // Initialize generated avatar & live edition greeting
   useEffect(() => {
     const url = createInkyAvatarDataUrl();
     setAvatarUrl(url);
+
+    getLiveEdition().then((ed) => {
+      if (ed?.pages?.page1_front?.headline) {
+        setMessages([
+          {
+            id: "initial",
+            sender: "inky",
+            text: `Issue #${ed.issueNumber || 43} (${ed.date || "Today"}) is live: "${ed.pages.page1_front.headline}". Tap the mic to talk or ask for a spoken summary!`,
+          },
+        ]);
+      }
+    });
+  }, []);
+
+  // Sync voice speaking state
+  useEffect(() => {
+    const onVoiceState = (e: Event) => {
+      const detail = (e as CustomEvent<VoiceStateDetail>).detail;
+      if (detail) setIsSpeaking(detail.speaking);
+    };
+    window.addEventListener("daily-circuit:voice-state", onVoiceState);
+    return () => window.removeEventListener("daily-circuit:voice-state", onVoiceState);
   }, []);
 
   // Listen for global open chat triggers
@@ -238,8 +271,8 @@ export function InkyLiquidGlassChat() {
     }
   }, [messages, isThinking]);
 
-  // Build Inky Reply logic with rich editorial cards + AI fallback
-  const handleSend = async (rawQuery: string) => {
+  // Build Inky Reply logic grounded in today's live edition + Orpheus Voice
+  const handleSend = useCallback(async (rawQuery: string, forceVoice = false) => {
     const q = rawQuery.trim();
     if (!q || isThinking) return;
 
@@ -253,96 +286,102 @@ export function InkyLiquidGlassChat() {
     setInputVal("");
     setIsThinking(true);
 
-    const lower = q.toLowerCase();
-
-    // Check pre-acquired editorial prompts first
     let replyText = "";
-    let cardHtml: string | undefined = undefined;
-
-    if (lower.includes("summarize") || lower.includes("issue") || lower.includes("142")) {
-      replyText = "Here's your verified summary of Issue #142 — 96.4% signal, zero doomscroll:";
-      cardHtml = `
-        <div class="mt-2.5 p-3 rounded-2xl space-y-2 text-[12px]" style="background: var(--card-inner); border: 1px solid var(--divider);">
-          <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider" style="color: var(--fg-muted);">
-            <span>EDITION #142 DIGEST</span>
-            <span class="text-[#30D158] font-semibold">96.4% SIGNAL</span>
-          </div>
-          <p class="leading-snug"><strong>1. Local 70B Speedup:</strong> Parallel tree-decoding hits 48.2 tok/s on 16GB laptops with zero quantization drop.</p>
-          <p class="leading-snug"><strong>2. Open-Weight Surge:</strong> DeepCoder-32B-v3 jumps +5.8% on SWE-bench Verified under Apache-2.0.</p>
-          <p class="leading-snug"><strong>3. Silicon Move:</strong> NVIDIA open-sources its low-level FP4 tensor-core kernel profiler.</p>
-        </div>
-      `;
-    } else if (lower.includes("github") || lower.includes("repo")) {
-      replyText = "Today’s fastest-climbing open-source repository over the last 24 hours:";
-      cardHtml = `
-        <div class="mt-2.5 p-3 rounded-2xl space-y-2" style="background: var(--card-inner); border: 1px solid var(--divider);">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-mono text-[12px] font-semibold">vllm-project/vllm-flash</span>
-            <span class="font-mono text-[11px] font-bold text-[#30D158] tabular-nums">★ +1,840</span>
-          </div>
-          <p class="text-[12px] leading-snug" style="color: var(--fg-secondary);">
-            C++ / CUDA drop-in speculative tree-attention runtime cutting local 70B inference latency by 3.1×.
-          </p>
-          <div class="flex items-center justify-between pt-1.5 font-mono text-[10px]" style="border-top: 1px solid var(--divider); color: var(--fg-muted);">
-            <span>RUNNER-UP: zero-dep/tiny-vector</span>
-            <span>+920 ★</span>
-          </div>
-        </div>
-      `;
-    } else if (lower.includes("accuracy") || lower.includes("delta") || lower.includes("model") || lower.includes("benchmark")) {
-      replyText = "Contamination-audited benchmark deltas from Page 2 & 3:";
-      cardHtml = `
-        <div class="mt-2.5 p-3 rounded-2xl space-y-2.5 font-mono text-[11px]" style="background: var(--card-inner); border: 1px solid var(--divider);">
-          <div>
-            <div class="flex justify-between mb-1"><span>Claude Opus 4.6 · SWE</span><span class="tabular-nums font-bold">82.4% <span class="text-[#30D158]">+1.8%</span></span></div>
-            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-[#FF453A]" style="width: 82.4%;"></div></div>
-          </div>
-          <div>
-            <div class="flex justify-between mb-1"><span>Gemini 3.1 Pro · GPQA</span><span class="tabular-nums font-bold">86.2% <span class="text-[#30D158]">+3.1%</span></span></div>
-            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-[#0A84FF]" style="width: 86.2%;"></div></div>
-          </div>
-          <div>
-            <div class="flex justify-between mb-1"><span>DeepCoder-32B · Open</span><span class="tabular-nums font-bold">78.1% <span class="text-[#30D158]">+5.8%</span></span></div>
-            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-[#30D158]" style="width: 78.1%;"></div></div>
-          </div>
-        </div>
-      `;
-    } else if (lower.includes("60s") || lower.includes("brief")) {
-      replyText = "Your 60-Second Morning Brief — read this, close the tab, and go build:";
-      cardHtml = `
-        <div class="mt-2.5 p-3 rounded-2xl space-y-1.5 text-[12px]" style="background: var(--card-inner); border: 1px solid var(--divider);">
-          <div class="font-mono text-[10px] uppercase tracking-wider text-[#FF453A] font-semibold">06:00 IST PRESS DISPATCH</div>
-          <div>• <strong>Models:</strong> 32B open weights now rival closed coding APIs locally.</div>
-          <div>• <strong>Code:</strong> <span class="font-mono text-[11px]">vllm-flash</span> leads GitHub with +1,840 stars.</div>
-          <div>• <strong>Build:</strong> Weekend guide pairs <span class="font-mono text-[11px]">tiny-vector</span> + AST chunking for offline repo Q&amp;A.</div>
-        </div>
-      `;
-    } else {
-      // Query Groq AI or smart knowledge fallback
-      try {
-        const groqAnswer = await askGroq(
-          `You are Inky the Press-Bot, the witty editorial AI mascot of The Daily Circuit newspaper (Edition #142). Answer concisely in 2-3 sentences with witty engineering charm: ${q}`
-        );
-        replyText = groqAnswer || `I checked Issue #142 for "${q}". Try checking the top models or the 60s brief!`;
-      } catch (_) {
-        replyText = `I checked Issue #142 for "${q}". Try tapping one of the editorial chips below for verified benchmarks, top 24h GitHub repos, or the 60-second brief.`;
-      }
+    try {
+      const { reply } = await askInkyWithLiveEdition(q);
+      replyText = reply;
+    } catch {
+      const ed = await getLiveEdition();
+      const headline = ed?.pages?.page1_front?.headline || "today's AI & Systems edition";
+      replyText = `Today's Issue #${ed?.issueNumber || 43} leads with "${headline}". Try asking about the top models, benchmarks, or GitHub repos!`;
     }
 
-    setTimeout(() => {
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: "inky-" + Date.now(),
+        sender: "inky",
+        text: replyText,
+      },
+    ]);
+    setIsThinking(false);
+    setTimeout(() => inputRef.current?.focus(), 100);
+
+    if (voiceEnabled || forceVoice) {
+      speakText(replyText, "chat");
+    }
+  }, [isThinking, voiceEnabled]);
+
+  const toggleVoiceMic = useCallback(async () => {
+    if (isListening) {
+      mediaRecorderRef.current?.stop();
+      setIsListening(false);
+      return;
+    }
+
+    stopSpeaking();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) audioChunksRef.current.push(ev.data);
+      };
+
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(audioChunksRef.current, { type: "audio/webm" });
+        if (blob.size < 500) return;
+
+        setIsThinking(true);
+        try {
+          const transcript = await transcribeAudioWithGroq(blob);
+          setIsThinking(false);
+          if (transcript) {
+            await handleSend(transcript, true);
+          }
+        } catch (err) {
+          console.warn("Voice transcription failed:", err);
+          setIsThinking(false);
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: "inky-err-" + Date.now(),
+              sender: "inky",
+              text: "Couldn't catch that audio clearly — try speaking again or type your question!",
+            },
+          ]);
+        }
+      };
+
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setIsListening(true);
+    } catch {
       setMessages((prev) => [
         ...prev,
         {
-          id: "inky-" + Date.now(),
+          id: "inky-mic-" + Date.now(),
           sender: "inky",
-          text: replyText,
-          cardHtml,
+          text: "Microphone permission is needed for Voice Mode. Please allow mic access in your browser.",
         },
       ]);
-      setIsThinking(false);
-      setTimeout(() => inputRef.current?.focus(), 100);
-    }, 650);
-  };
+    }
+  }, [isListening, handleSend]);
+
+  // Listen for Notch "Talk" button trigger
+  useEffect(() => {
+    const handleOpenVoice = () => {
+      setIsOpen(true);
+      setVoiceEnabled(true);
+      setTimeout(() => {
+        if (!isListening) toggleVoiceMic();
+      }, 250);
+    };
+    window.addEventListener("daily-circuit:open-voice-chat", handleOpenVoice);
+    return () => window.removeEventListener("daily-circuit:open-voice-chat", handleOpenVoice);
+  }, [isListening, toggleVoiceMic]);
 
   return (
     <>
@@ -492,8 +531,22 @@ export function InkyLiquidGlassChat() {
             </div>
           </div>
 
-          {/* Controls: Theme Toggle + Close Button */}
+          {/* Controls: Voice Toggle + Theme Toggle + Close Button */}
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (isSpeaking) stopSpeaking();
+                setVoiceEnabled((v) => !v);
+              }}
+              className="w-8 h-8 rounded-full flex items-center justify-center transition hover:bg-white/10 active:scale-95 cursor-pointer"
+              style={{ color: voiceEnabled ? "#30D158" : "var(--fg-secondary)" }}
+              title={voiceEnabled ? "Spoken Voice Replies On (Click to mute)" : "Spoken Voice Replies Muted"}
+              aria-label="Toggle Voice Replies"
+            >
+              {voiceEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            </button>
+
             <button
               type="button"
               onClick={() => setTheme((t) => (t === "obsidian" ? "light" : "obsidian"))}
@@ -589,10 +642,10 @@ export function InkyLiquidGlassChat() {
         {/* QUICK-ACTION EDITORIAL CHIPS */}
         <div className="flex gap-1.5 overflow-x-auto px-3.5 pb-2.5 scrollbar-none shrink-0">
           {[
-            "Summarize Issue #142",
+            "Summarize Today's Paper",
             "Top GitHub Repo",
             "Model Accuracy Delta",
-            "60s Brief",
+            "60s Spoken Brief",
           ].map((prompt) => (
             <button
               key={prompt}
@@ -633,13 +686,27 @@ export function InkyLiquidGlassChat() {
               <input
                 ref={inputRef}
                 type="text"
-                placeholder="Ask Inky anything..."
+                placeholder={isListening ? "Listening... tap stop when done" : "Ask Inky or tap mic to talk..."}
                 value={inputVal}
                 onChange={(e) => setInputVal(e.target.value)}
                 autoComplete="off"
                 className="flex-1 bg-transparent outline-none text-[13.5px] tracking-[-0.01em] placeholder:opacity-50"
                 style={{ color: "var(--fg-primary)" }}
               />
+              <button
+                type="button"
+                onClick={toggleVoiceMic}
+                disabled={isThinking}
+                aria-label={isListening ? "Stop listening" : "Talk to Inky"}
+                title={isListening ? "Stop & send voice" : "Talk to Inky (Voice Mode)"}
+                className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 shrink-0 cursor-pointer ${
+                  isListening
+                    ? "bg-[#FF453A] text-white animate-pulse shadow-[0_0_12px_rgba(255,69,58,0.6)]"
+                    : "bg-white/10 hover:bg-white/20 text-white/85"
+                }`}
+              >
+                {isListening ? <Square className="w-3.5 h-3.5 fill-current" /> : <Mic className="w-4 h-4" />}
+              </button>
               <button
                 type="submit"
                 disabled={!inputVal.trim() || isThinking}
