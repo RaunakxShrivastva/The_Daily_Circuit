@@ -5,6 +5,7 @@ import {
   speakText,
   stopSpeaking,
   transcribeAudioWithGroq,
+  unlockVoiceAudio,
   type VoiceStateDetail,
 } from "../../lib/voice";
 
@@ -275,6 +276,10 @@ export function InkyLiquidGlassChat() {
   const handleSend = useCallback(async (rawQuery: string, forceVoice = false) => {
     const q = rawQuery.trim();
     if (!q || isThinking) return;
+
+    if (voiceEnabled || forceVoice) {
+      unlockVoiceAudio();
+    }
 
     const userMsg: ChatMessage = {
       id: "usr-" + Date.now(),

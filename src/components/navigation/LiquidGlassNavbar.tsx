@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { generateLiveSpokenBrief } from "../../lib/editionContext";
-import { speakText, stopSpeaking, type VoiceStateDetail } from "../../lib/voice";
+import { speakText, stopSpeaking, unlockVoiceAudio, type VoiceStateDetail } from "../../lib/voice";
 
 interface LiquidGlassNavbarProps {
   viewMode: "3d" | "miranda" | "reels" | "research";
@@ -308,6 +308,7 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
       return;
     }
 
+    unlockVoiceAudio();
     setIsLoadingAudio(true);
     setBriefSubtitle("Reading today's live edition...");
     try {

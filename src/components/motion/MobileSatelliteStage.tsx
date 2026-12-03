@@ -1,57 +1,36 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { Volume2, VolumeX, Sparkles, Radio, X, ChevronRight, Mic, RotateCcw } from 'lucide-react';
+import { generateLiveSpokenBrief, getLiveEdition } from '../../lib/editionContext';
+import { speakText, stopSpeaking, unlockVoiceAudio, type VoiceStateDetail } from '../../lib/voice';
 
 export function MobileSatelliteStage() {
   const [isOpen, setIsOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(44);
+  const [isLoading, setIsLoading] = useState(false);
+  const [headlineQuote, setHeadlineQuote] = useState('Loading today’s verified edition...');
   const [waveHeights, setWaveHeights] = useState([8, 14, 22, 10, 18, 26, 12, 20]);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Initialize native HTML5 Audio element
+  // Load today's live headline quote
   useEffect(() => {
-    const audio = new Audio('/audio/daily_digest.mp3');
-    audio.preload = 'none';
-
-    const onPlay = () => setIsPlaying(true);
-    const onPause = () => setIsPlaying(false);
-    const onEnded = () => {
-      setIsPlaying(false);
-      setCurrentTime(0);
-    };
-    const onTimeUpdate = () => {
-      setCurrentTime(Math.floor(audio.currentTime));
-      if (audio.duration && !isNaN(audio.duration)) {
-        setDuration(Math.floor(audio.duration));
-      }
-    };
-    const onLoadedMetadata = () => {
-      if (audio.duration && !isNaN(audio.duration)) {
-        setDuration(Math.floor(audio.duration));
-      }
-    };
-
-    audio.addEventListener('play', onPlay);
-    audio.addEventListener('pause', onPause);
-    audio.addEventListener('ended', onEnded);
-    audio.addEventListener('timeupdate', onTimeUpdate);
-    audio.addEventListener('loadedmetadata', onLoadedMetadata);
-
-    audioRef.current = audio;
-
-    return () => {
-      audio.pause();
-      audio.removeEventListener('play', onPlay);
-      audio.removeEventListener('pause', onPause);
-      audio.removeEventListener('ended', onEnded);
-      audio.removeEventListener('timeupdate', onTimeUpdate);
-      audio.removeEventListener('loadedmetadata', onLoadedMetadata);
-      audio.src = '';
-    };
+    getLiveEdition().then((ed) => {
+      const h = ed?.pages?.page1_front?.headline;
+      if (h) setHeadlineQuote(h);
+    });
   }, []);
 
-  // Waveform animation loop during real audio playback
+  // Sync with global AI voice playback state
+  useEffect(() => {
+    const onVoiceState = (e: Event) => {
+      const detail = (e as CustomEvent<VoiceStateDetail>).detail;
+      if (!detail) return;
+      setIsPlaying(detail.speaking);
+      setIsLoading(detail.loading);
+    };
+    window.addEventListener('daily-circuit:voice-state', onVoiceState);
+    return () => window.removeEventListener('daily-circuit:voice-state', onVoiceState);
+  }, []);
+
+  // Waveform animation loop during live AI voice playback
   useEffect(() => {
     if (!isPlaying) {
       setWaveHeights([4, 4, 4, 4, 4, 4, 4, 4]);
@@ -72,27 +51,30 @@ export function MobileSatelliteStage() {
     return () => clearInterval(interval);
   }, [isPlaying]);
 
+  const startLiveBrief = async () => {
+    unlockVoiceAudio();
+    setIsLoading(true);
+    try {
+      const { script } = await generateLiveSpokenBrief();
+      await speakText(script, 'companion');
+    } catch (err) {
+      console.error('Companion brief failed:', err);
+      setIsLoading(false);
+      setIsPlaying(false);
+    }
+  };
+
   const togglePlay = () => {
-    if (!audioRef.current) return;
-    if (isPlaying) {
-      audioRef.current.pause();
+    if (isPlaying || isLoading) {
+      stopSpeaking();
     } else {
-      audioRef.current.play().catch((err) => {
-        console.error("Playback failed:", err);
-      });
+      startLiveBrief();
     }
   };
 
   const restartAudio = () => {
-    if (!audioRef.current) return;
-    audioRef.current.currentTime = 0;
-    audioRef.current.play().catch(console.error);
-  };
-
-  const formatSec = (s: number) => {
-    const mins = Math.floor(s / 60);
-    const secs = s % 60;
-    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    stopSpeaking();
+    startLiveBrief();
   };
 
   return (
@@ -119,7 +101,7 @@ export function MobileSatelliteStage() {
             className="my-3 text-[9px] font-mono font-bold tracking-widest text-neutral-300 group-hover:text-amber-300 uppercase whitespace-nowrap"
             style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
           >
-            {isPlaying ? `● PLAYING ${formatSec(currentTime)}` : 'AUDIO · 60S BRIEF'}
+            {isLoading ? '● SYNTHESIZING...' : isPlaying ? '● AI VOICE LIVE' : 'AI VOICE · BRIEF'}
           </div>
 
           {/* Mini Waveform & Chevron */}
@@ -193,11 +175,11 @@ export function MobileSatelliteStage() {
                   </span>
                 </div>
 
-                <p className="text-[10px] font-serif italic text-neutral-300 leading-snug">
-                  "Beam MoE reaches 501B sparse weights; AMD server chips show 12x decade speedup."
+                <p className="text-[10px] font-serif italic text-neutral-300 leading-snug line-clamp-3">
+                  "{headlineQuote}"
                 </p>
 
-                {/* Animated Audio Waveform (Reacts live to audio playing) */}
+                {/* Animated Audio Waveform (Reacts live to AI voice playback) */}
                 <div className="flex items-center justify-center gap-1.5 h-8 pt-1">
                   {waveHeights.map((h, i) => (
                     <span
@@ -212,62 +194,52 @@ export function MobileSatelliteStage() {
                   ))}
                 </div>
 
-                {/* Audio Progress Bar */}
-                <div className="space-y-1">
-                  <div className="w-full bg-neutral-800 h-1 rounded-full overflow-hidden">
-                    <div 
-                      className="bg-amber-400 h-full transition-all duration-300"
-                      style={{ width: `${Math.min(100, (currentTime / (duration || 44)) * 100)}%` }}
-                    />
-                  </div>
-                  <div className="flex justify-between text-[8px] text-neutral-400">
-                    <span>{formatSec(currentTime)}</span>
-                    <span>{formatSec(duration)}</span>
-                  </div>
-                </div>
-
-                {/* Real Audio Play / Pause / Replay Buttons */}
+                {/* Real AI Voice Play / Pause / Replay Buttons */}
                 <div className="flex items-center gap-2">
                   <button
                     onClick={togglePlay}
-                    className={`flex-1 py-2 rounded-lg flex items-center justify-center gap-2 font-bold text-[9.5px] transition-all border ${
+                    className={`flex-1 py-2 rounded-lg flex items-center justify-center gap-2 font-bold text-[9.5px] transition-all border cursor-pointer ${
                       isPlaying
                         ? 'bg-red-950/60 hover:bg-red-900/60 border-red-700/60 text-red-200'
                         : 'bg-amber-500 hover:bg-amber-400 border-amber-300 text-neutral-950 shadow-md'
                     }`}
                   >
-                    {isPlaying ? (
+                    {isLoading ? (
+                      <span>Synthesizing Voice...</span>
+                    ) : isPlaying ? (
                       <>
                         <VolumeX size={12} className="text-red-300" />
-                        <span>Pause Broadcast</span>
+                        <span>Stop AI Voice</span>
                       </>
                     ) : (
                       <>
                         <Volume2 size={12} className="text-neutral-950" />
-                        <span>Listen to 60s Broadcast</span>
+                        <span>Listen to AI Brief</span>
                       </>
                     )}
                   </button>
 
                   <button
                     onClick={restartAudio}
-                    className="p-2 bg-[#201d17] hover:bg-[#2c2820] border border-[#3b352b] rounded-lg text-neutral-300 hover:text-white transition-colors"
-                    title="Restart from beginning"
+                    className="p-2 bg-[#201d17] hover:bg-[#2c2820] border border-[#3b352b] rounded-lg text-neutral-300 hover:text-white transition-colors cursor-pointer"
+                    title="Regenerate & replay brief"
                   >
                     <RotateCcw size={12} />
                   </button>
                 </div>
               </div>
 
-              {/* Bottom Lockscreen Notification Preview */}
+              {/* Bottom Lockscreen Notification Preview with Real Daily Circuit Logo */}
               <div className="bg-[#12110e]/80 border border-white/5 rounded-lg p-2 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded bg-amber-600/20 border border-amber-600/40 flex items-center justify-center text-[10px] font-serif font-bold text-amber-500">
-                    DC
-                  </div>
+                  <img
+                    src="/favicon.svg"
+                    alt="The Daily Circuit"
+                    className="w-6 h-6 rounded object-cover ring-1 ring-white/15 shrink-0"
+                  />
                   <div className="text-[8.5px] text-neutral-400 leading-tight">
-                    <div className="font-bold text-neutral-200">Daily Circuit Intelligence</div>
-                    <div>Next press in 05h 18m</div>
+                    <div className="font-bold text-neutral-200">The Daily Circuit</div>
+                    <div>Live 06:00 IST Edition</div>
                   </div>
                 </div>
 

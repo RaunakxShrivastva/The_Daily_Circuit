@@ -3,14 +3,14 @@ import { getGroqApiKey } from "./groq";
 const GROQ_TTS_URL = "https://api.groq.com/openai/v1/audio/speech";
 const GROQ_STT_URL = "https://api.groq.com/openai/v1/audio/transcriptions";
 
-let activeAudio: HTMLAudioElement | null = null;
+let sharedAudio: HTMLAudioElement | null = null;
 let activeObjectUrl: string | null = null;
 let isCurrentlySpeaking = false;
 
 export type VoiceStateDetail = {
   speaking: boolean;
   loading: boolean;
-  source?: "notch" | "chat";
+  source?: "notch" | "chat" | "companion";
 };
 
 function emitVoiceState(detail: VoiceStateDetail) {
@@ -20,19 +20,44 @@ function emitVoiceState(detail: VoiceStateDetail) {
   }
 }
 
+function getSharedAudio(): HTMLAudioElement {
+  if (!sharedAudio) {
+    sharedAudio = new Audio();
+    sharedAudio.preload = "auto";
+  }
+  return sharedAudio;
+}
+
+/**
+ * Call synchronously inside any user click/submit handler so async AI fetch +
+ * audio.play() is never blocked by browser autoplay policies.
+ */
+export function unlockVoiceAudio() {
+  if (typeof window === "undefined") return;
+  try {
+    const audio = getSharedAudio();
+    // Silent 1-frame WAV data URI to unlock HTMLAudioElement in Safari/Chrome
+    audio.src =
+      "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+    audio.play().catch(() => {});
+  } catch {
+    // ignore
+  }
+}
+
 export function getIsSpeaking(): boolean {
   return isCurrentlySpeaking;
 }
 
 export function stopSpeaking() {
-  if (activeAudio) {
+  if (sharedAudio) {
     try {
-      activeAudio.pause();
-      activeAudio.src = "";
+      sharedAudio.pause();
+      sharedAudio.removeAttribute("src");
+      sharedAudio.load();
     } catch {
       // ignore
     }
-    activeAudio = null;
   }
   if (activeObjectUrl) {
     URL.revokeObjectURL(activeObjectUrl);
@@ -52,9 +77,20 @@ function sanitizeForSpeech(text: string): string {
     .trim();
 }
 
+function getPreferredNeuralVoice(): SpeechSynthesisVoice | undefined {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return undefined;
+  const voices = window.speechSynthesis.getVoices();
+  return (
+    voices.find((v) => /natural|neural|online/i.test(v.name) && v.lang.startsWith("en")) ||
+    voices.find((v) => /aria|andrew|guy|jenny|ava|brian|emma|google us english/i.test(v.name)) ||
+    voices.find((v) => /samantha|daniel|karen/i.test(v.name)) ||
+    voices.find((v) => v.lang.startsWith("en"))
+  );
+}
+
 function speakWithBrowserFallback(
   cleanText: string,
-  source: "notch" | "chat"
+  source: "notch" | "chat" | "companion"
 ): Promise<void> {
   return new Promise((resolve) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
@@ -65,29 +101,41 @@ function speakWithBrowserFallback(
 
     const synth = window.speechSynthesis;
     synth.cancel();
-    const utter = new SpeechSynthesisUtterance(cleanText);
-    const voices = synth.getVoices();
-    const preferred =
-      voices.find((v) => /natural|neural|aria|andrew|guy|jenny/i.test(v.name) && v.lang.startsWith("en")) ||
-      voices.find((v) => /google us english|samantha|daniel/i.test(v.name)) ||
-      voices.find((v) => v.lang.startsWith("en"));
 
-    if (preferred) utter.voice = preferred;
-    utter.rate = 1.02;
-    utter.pitch = 1.0;
+    const startSpeak = () => {
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      const preferred = getPreferredNeuralVoice();
+      if (preferred) utter.voice = preferred;
+      utter.rate = 1.0;
+      utter.pitch = 1.0;
 
-    utter.onstart = () => emitVoiceState({ speaking: true, loading: false, source });
-    utter.onend = () => {
-      emitVoiceState({ speaking: false, loading: false, source });
-      resolve();
+      utter.onstart = () => emitVoiceState({ speaking: true, loading: false, source });
+      utter.onend = () => {
+        emitVoiceState({ speaking: false, loading: false, source });
+        resolve();
+      };
+      utter.onerror = () => {
+        emitVoiceState({ speaking: false, loading: false, source });
+        resolve();
+      };
+
+      emitVoiceState({ speaking: true, loading: false, source });
+      synth.speak(utter);
     };
-    utter.onerror = () => {
-      emitVoiceState({ speaking: false, loading: false, source });
-      resolve();
-    };
 
-    emitVoiceState({ speaking: true, loading: false, source });
-    synth.speak(utter);
+    if (synth.getVoices().length === 0) {
+      let fired = false;
+      const onVoices = () => {
+        if (fired) return;
+        fired = true;
+        synth.removeEventListener("voiceschanged", onVoices);
+        startSpeak();
+      };
+      synth.addEventListener("voiceschanged", onVoices);
+      setTimeout(onVoices, 250);
+    } else {
+      startSpeak();
+    }
   });
 }
 
@@ -97,7 +145,7 @@ function speakWithBrowserFallback(
  */
 export async function speakText(
   text: string,
-  source: "notch" | "chat" = "chat"
+  source: "notch" | "chat" | "companion" = "chat"
 ): Promise<void> {
   const cleanText = sanitizeForSpeech(text);
   if (!cleanText) return;
@@ -108,7 +156,6 @@ export async function speakText(
   const apiKey = getGroqApiKey();
 
   try {
-    // Orpheus works best on crisp chunks (truncate cleanly at sentence boundary if very long)
     const spokenInput = cleanText.length > 650 ? cleanText.slice(0, 640) : cleanText;
     const res = await fetch(GROQ_TTS_URL, {
       method: "POST",
@@ -135,8 +182,8 @@ export async function speakText(
 
     const url = URL.createObjectURL(blob);
     activeObjectUrl = url;
-    const audio = new Audio(url);
-    activeAudio = audio;
+    const audio = getSharedAudio();
+    audio.src = url;
 
     await new Promise<void>((resolve, reject) => {
       audio.onplay = () => emitVoiceState({ speaking: true, loading: false, source });
