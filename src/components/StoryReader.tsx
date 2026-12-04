@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import type { Story } from '../data/types';
 import { EvidenceDesk, Timeline, AskThisStory, Narration } from './Desk';
 import { findStoryVideo } from '../lib/youtube';
+import { fetchOriginalArticle, getCachedArticle, type OriginalArticleData } from '../lib/articleClient';
 
 const TABS = [
   { id: 'article',  label: 'Article' },
@@ -16,8 +17,41 @@ type TabId = (typeof TABS)[number]['id'];
 
 export function StoryReader({ story, onClose }: { story: Story; onClose: () => void }) {
   const [tab, setTab] = useState<TabId>('article');
+  const [original, setOriginal] = useState<OriginalArticleData | null>(() => getCachedArticle(story.url) ?? null);
+  const [loadingOriginal, setLoadingOriginal] = useState<boolean>(() =>
+    Boolean(story.url && /^https?:\/\//i.test(story.url) && !getCachedArticle(story.url))
+  );
+  const [imgError, setImgError] = useState(false);
 
-  const videoSrc = findStoryVideo(story.url ?? '', story.body);
+  useEffect(() => {
+    setImgError(false);
+    const cached = getCachedArticle(story.url);
+    if (cached) {
+      setOriginal(cached);
+      setLoadingOriginal(false);
+      return;
+    }
+    if (!story.url || !/^https?:\/\//i.test(story.url)) {
+      setOriginal(null);
+      setLoadingOriginal(false);
+      return;
+    }
+    let cancelled = false;
+    setLoadingOriginal(true);
+    fetchOriginalArticle(story.url).then((data) => {
+      if (cancelled) return;
+      setOriginal(data);
+      setLoadingOriginal(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [story.url]);
+
+  const activePhoto = !imgError ? (original?.ogImage || story.photo) : undefined;
+  const activeBody =
+    original?.paragraphs && original.paragraphs.length > 0 ? original.paragraphs : story.body;
+  const videoSrc = findStoryVideo(story.url ?? '', activeBody);
   const visibleTabs = TABS.filter(t => t.id !== 'video' || !!videoSrc);
 
   const onCloseRef = useRef(onClose);
@@ -57,7 +91,8 @@ export function StoryReader({ story, onClose }: { story: Story; onClose: () => v
 
   return (
     <div
-      className="reader-overlay"
+      className="reader-overlay overscroll-contain"
+      data-lenis-prevent
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}
       role="dialog"
       aria-modal="true"
@@ -65,7 +100,7 @@ export function StoryReader({ story, onClose }: { story: Story; onClose: () => v
     >
       <article className="reader" onKeyDown={e => { if (e.key === 'Escape') onClose(); }}>
         {/* Body (Top bar is unified inside the MacBook Liquid Glass Notch above) */}
-        <div className="reader__body" style={{ paddingTop: '72px' }}>
+        <div className="reader__body overscroll-contain" data-lenis-prevent style={{ paddingTop: '72px' }}>
           <div className="reader__sheet">
             {tab === 'article' && (
               <>
@@ -84,20 +119,27 @@ export function StoryReader({ story, onClose }: { story: Story; onClose: () => v
                   )}
                 </div>
 
-                {story.photo && (
+                {activePhoto && (
                   <img
                     className="reader__photo"
-                    src={story.photo}
-                    alt={story.photoCaption}
+                    src={activePhoto}
+                    alt={story.photoCaption || story.headline}
                     loading="eager"
+                    onError={() => setImgError(true)}
                   />
                 )}
-                {story.photoCaption && (
+                {activePhoto && story.photoCaption && (
                   <p className="caption" style={{ marginTop: 8, marginBottom: 24 }}>{story.photoCaption}</p>
                 )}
 
+                {loadingOriginal && (
+                  <p className="caption" style={{ marginBottom: 16, opacity: 0.7 }}>
+                    Loading full article from original source…
+                  </p>
+                )}
+
                 <div className="reader__cols">
-                  {story.body.map((paragraph, i) => (
+                  {activeBody.map((paragraph, i) => (
                     <p key={i} className="body">
                       {i === 2 && story.pullQuote ? (
                         <>

@@ -333,7 +333,7 @@ export function liveDataToStories(data: LiveEditionData): Story[] {
       byline: `${item.author} via Hacker News`,
       dateline: timeAgo(item.timestamp),
       readTime: '4 min',
-      photo: photoFor(i),
+      photo: '',
       photoCaption: `${item.kicker} — The Daily Circuit`,
       body: [
         `This story appeared on Hacker News and attracted significant attention from the tech community, earning ${item.score} upvotes and sparking ${item.comments} comments.`,
@@ -360,7 +360,7 @@ export function liveDataToStories(data: LiveEditionData): Story[] {
       byline: item.author,
       dateline: 'Dev.to',
       readTime: `${item.readTime} min`,
-      photo: photoFor(i + 8, item.photo),
+      photo: item.photo || '',
       photoCaption: `${item.headline} — via Dev.to`,
       body: [
         item.standfirst || 'This article covers important developments in the field of artificial intelligence and software engineering.',
@@ -387,7 +387,7 @@ export function liveDataToStories(data: LiveEditionData): Story[] {
       byline: `u/${item.author} via r/${item.subreddit}`,
       dateline: timeAgo(item.timestamp),
       readTime: '3 min',
-      photo: photoFor(i + 12),
+      photo: '',
       photoCaption: `r/${item.subreddit} — Community`,
       body: [
         `This discussion emerged from the r/${item.subreddit} community on Reddit, collecting ${item.score} upvotes.`,

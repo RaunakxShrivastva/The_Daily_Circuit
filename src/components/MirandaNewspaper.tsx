@@ -56,6 +56,7 @@ import { MobileSatelliteStage } from './motion/MobileSatelliteStage';
 import { SiliconExplorerStage } from './motion/SiliconExplorerStage';
 import { TelegraphTicker } from './motion/TelegraphTicker';
 import { WaxSealManuscriptUnroll, type WaxSealHandle } from './motion/WaxSealManuscriptUnroll';
+import { fetchOriginalArticle, getCachedArticle } from '../lib/articleClient';
 
 
 const PAGE_SECTIONS = [
@@ -527,6 +528,50 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
   const wireStories = allStories.slice(1, 9);
   const deepStories = allStories.slice(9, 14);
 
+  const [leadOgImage, setLeadOgImage] = useState<string | undefined>(() =>
+    getCachedArticle(leadStory?.url)?.ogImage
+  );
+
+  useEffect(() => {
+    const url = leadStory?.url;
+    if (!url || !/^https?:\/\//i.test(url)) {
+      setLeadOgImage(undefined);
+      return;
+    }
+    const cached = getCachedArticle(url);
+    if (cached) {
+      setLeadOgImage(cached.ogImage);
+      return;
+    }
+    let cancelled = false;
+    fetchOriginalArticle(url).then((data) => {
+      if (!cancelled && data?.ogImage) {
+        setLeadOgImage(data.ogImage);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [leadStory?.url]);
+
+  const handleWireHover = (story: Story) => {
+    const cached = getCachedArticle(story.url);
+    if (cached?.ogImage) {
+      setHoveredStory({ ...story, photo: cached.ogImage });
+      return;
+    }
+    setHoveredStory(story);
+    if (story.url && /^https?:\/\//i.test(story.url)) {
+      fetchOriginalArticle(story.url).then((data) => {
+        if (data?.ogImage) {
+          setHoveredStory((curr) =>
+            curr && curr.id === story.id ? { ...curr, photo: data.ogImage! } : curr
+          );
+        }
+      });
+    }
+  };
+
   const githubRepos: GithubRepo[] = (liveData?.github && liveData.github.length > 0)
     ? liveData.github
     : (pipelineEdition?.pages?.page4_repos?.topRepos?.map((r: any, idx: number) => ({
@@ -605,7 +650,16 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
           className="miranda-hover-card"
           style={{ left: 0, top: 0, willChange: 'transform' }}
         >
-          <img src={hoveredStory.photo} alt="" className="miranda-hover-card__img" />
+          {hoveredStory.photo && (
+            <img
+              src={hoveredStory.photo}
+              alt=""
+              className="miranda-hover-card__img"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+            />
+          )}
           <div className="miranda-hover-card__meta">
             <span className="miranda-hover-card__kicker">{hoveredStory.kicker}</span>
             <div className="miranda-hover-card__read">{hoveredStory.readTime} read</div>
@@ -785,7 +839,7 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
 
               <div className="miranda-lead__photo-container">
                 <img 
-                  src={leadStory?.photo || '/photos/lead.jpg'} 
+                  src={leadOgImage || leadStory?.photo || '/photos/lead.jpg'} 
                   alt={leadStory?.headline || 'Lead story'} 
                   loading="lazy"
                   decoding="async"
@@ -858,7 +912,7 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
                   <div 
                     key={story.id} 
                     className="miranda-wire__item"
-                    onMouseEnter={() => setHoveredStory(story)}
+                    onMouseEnter={() => handleWireHover(story)}
                     onMouseLeave={() => setHoveredStory(null)}
                     onClick={() => setReadingStory(story)}
                   >
