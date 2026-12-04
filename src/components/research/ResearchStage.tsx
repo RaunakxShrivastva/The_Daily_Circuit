@@ -16,6 +16,7 @@ import {
 } from '../../data/researchPapers';
 import { TopographyBackground } from './TopographyBackground';
 import { ScrollDissolveReveal } from './ScrollDissolveReveal';
+import { PaperAnatomyView } from './PaperAnatomyView';
 
 interface ResearchStageProps {
   onBackToHome?: () => void;
@@ -134,6 +135,7 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
     category: string;
     arxivUrl: string;
   } | null>(null);
+  const [readerMode, setReaderMode] = useState<'pdf' | 'anatomy'>('pdf');
   const pdfSectionRef = useRef<HTMLElement>(null);
 
   const handleSelectPaper = (item: {
@@ -143,6 +145,7 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
     arxivUrl: string;
   }) => {
     setSelectedPaper(item);
+    setReaderMode('pdf');
     window.setTimeout(() => {
       pdfSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 80);
@@ -539,6 +542,30 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <div className="inline-flex rounded-md border border-[#CEC5B3] bg-[#E7E1D4] p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setReaderMode('pdf')}
+                  className={`px-3 py-1.5 rounded-[4px] font-mono text-[10.5px] uppercase tracking-wider transition cursor-pointer ${
+                    readerMode === 'pdf'
+                      ? 'bg-[#141210] text-[#F6F1E6]'
+                      : 'text-[#5C5447] hover:text-[#141210]'
+                  }`}
+                >
+                  Original PDF
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReaderMode('anatomy')}
+                  className={`px-3 py-1.5 rounded-[4px] font-mono text-[10.5px] uppercase tracking-wider transition cursor-pointer ${
+                    readerMode === 'anatomy'
+                      ? 'bg-[#E42B1A] text-white'
+                      : 'text-[#5C5447] hover:text-[#141210]'
+                  }`}
+                >
+                  Visual Anatomy
+                </button>
+              </div>
               <button
                 type="button"
                 onClick={() =>
@@ -562,15 +589,19 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
             </div>
           </div>
 
-          <div className="rounded-lg overflow-hidden border border-[#CEC5B3] bg-white shadow-sm">
-            <iframe
-              key={selectedPaper.paper.pdfUrl}
-              src={`${selectedPaper.paper.pdfUrl}#view=FitH`}
-              title={selectedPaper.paper.title}
-              data-lenis-prevent
-              className="w-full h-[84vh] min-h-[680px] border-0 bg-white"
-            />
-          </div>
+          {readerMode === 'pdf' ? (
+            <div className="rounded-lg overflow-hidden border border-[#CEC5B3] bg-white shadow-sm">
+              <iframe
+                key={selectedPaper.paper.pdfUrl}
+                src={`${selectedPaper.paper.pdfUrl}#view=FitH`}
+                title={selectedPaper.paper.title}
+                data-lenis-prevent
+                className="w-full h-[84vh] min-h-[680px] border-0 bg-white"
+              />
+            </div>
+          ) : (
+            <PaperAnatomyView paper={selectedPaper.paper} />
+          )}
         </div>
       </section>
     )}
