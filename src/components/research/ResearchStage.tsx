@@ -135,6 +135,66 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
     arxivUrl: string;
   } | null>(null);
 
+  const paperCacheRef = useRef<
+    Map<
+      string,
+      {
+        abstract?: string;
+        authors?: string;
+        sections: { heading: string; paragraphs: string[] }[];
+        pdfUrl?: string;
+        htmlUrl?: string;
+      }
+    >
+  >(new Map());
+  const [fullPaper, setFullPaper] = useState<{
+    abstract?: string;
+    authors?: string;
+    sections: { heading: string; paragraphs: string[] }[];
+    pdfUrl?: string;
+    htmlUrl?: string;
+  } | null>(null);
+  const [loadingPaper, setLoadingPaper] = useState(false);
+
+  useEffect(() => {
+    if (!selectedPaper) {
+      setFullPaper(null);
+      setLoadingPaper(false);
+      return;
+    }
+    const arxivId = selectedPaper.paper.arxivId.replace(/^arXiv:/i, '');
+    const cached = paperCacheRef.current.get(arxivId);
+    if (cached) {
+      setFullPaper(cached);
+      setLoadingPaper(false);
+      return;
+    }
+    let cancelled = false;
+    setLoadingPaper(true);
+    setFullPaper(null);
+    fetch(`/api/paper?id=${encodeURIComponent(arxivId)}`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (cancelled) return;
+        const normalized = {
+          abstract: data?.abstract,
+          authors: data?.authors,
+          sections: Array.isArray(data?.sections) ? data.sections : [],
+          pdfUrl: data?.pdfUrl,
+          htmlUrl: data?.htmlUrl,
+        };
+        paperCacheRef.current.set(arxivId, normalized);
+        setFullPaper(normalized);
+        setLoadingPaper(false);
+      })
+      .catch(() => {
+        if (!cancelled) setLoadingPaper(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedPaper]);
+
   // Pre-render the 12 paper cover textures once
   const paperCovers = useMemo(() => {
     return RESEARCH_PAPERS.map((paper, idx) => {
@@ -469,7 +529,7 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
                 <span className="text-emerald-400 font-semibold">
                   {hoveredPaper.paper.metricBadge}
                 </span>
-                <span className="text-[#8E8E93]">Click card to inspect ↗</span>
+                <span className="text-[#8E8E93]">Click to read full paper ↗</span>
               </div>
             </div>
           </>
@@ -514,17 +574,19 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
         className="pointer-events-none absolute inset-0 z-20 bg-[radial-gradient(circle_at_50%_45%,transparent_60%,rgba(5,5,5,0.6))]"
       />
 
-      {/* Full Paper Anatomy Inspector Modal */}
+      {/* Full Real Research Paper Reader Modal */}
       {selectedPaper && (
         <div
           data-modal
+          data-lenis-prevent
           onClick={() => setSelectedPaper(null)}
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overscroll-contain"
         >
           <div
             data-modal
+            data-lenis-prevent
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-[24px] bg-[#101014] border border-white/15 p-6 sm:p-8 text-[#F4EFE6] shadow-2xl"
+            className="w-full max-w-3xl max-h-[88vh] overflow-y-auto overscroll-contain rounded-[24px] bg-[#101014] border border-white/15 p-6 sm:p-8 text-[#F4EFE6] shadow-2xl"
           >
             <div className="flex items-start justify-between gap-4 mb-4">
               <div className="flex flex-wrap items-center gap-2">
@@ -554,78 +616,54 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
             <h2 className="font-serif text-2xl sm:text-3xl font-bold leading-tight text-[#F4EFE6] mb-2">
               {selectedPaper.paper.title}
             </h2>
-            <p className="font-mono text-[11px] text-[#8E8E93] mb-5">
-              {selectedPaper.paper.authors} · {selectedPaper.paper.date}
+            <p className="font-mono text-[11px] text-[#8E8E93] mb-6">
+              {fullPaper?.authors || selectedPaper.paper.authors} · {selectedPaper.paper.date}
             </p>
 
-            <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 mb-5">
-              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8E8E93] mb-1.5">
-                Abstract TL;DR
+            {/* Real Abstract */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-white/[0.04] border border-white/10 mb-6">
+              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-amber-300 mb-2">
+                Abstract
               </div>
-              <p className="text-[13.5px] leading-relaxed text-neutral-200">
-                {selectedPaper.paper.abstractTLDR}
+              <p className="text-[14px] leading-relaxed text-neutral-200">
+                {fullPaper?.abstract || selectedPaper.paper.abstractTLDR}
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 mb-5 flex items-start gap-3">
-              <Cpu size={18} className="text-amber-400 shrink-0 mt-0.5" />
-              <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-amber-300">
-                  Physical Machine Analogy
-                </div>
-                <div className="font-serif text-[16px] font-semibold text-[#F4EFE6] mt-0.5">
-                  {selectedPaper.paper.physicalMachineName}
-                </div>
-                <div className="font-mono text-[10.5px] text-[#8E8E93]">
-                  {selectedPaper.paper.physicalMachineSubtitle}
-                </div>
+            {/* Full Paper Sections fetched live from arXiv */}
+            {loadingPaper && (
+              <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/8 mb-6 font-mono text-[11px] text-neutral-400">
+                Loading full research paper from arXiv…
               </div>
-            </div>
+            )}
 
-            <div className="grid grid-cols-2 gap-2.5 mb-5">
-              {selectedPaper.paper.specRows.map((row) => (
-                <div
-                  key={row.label}
-                  className="p-3 rounded-xl bg-white/[0.03] border border-white/8"
-                >
-                  <div className="font-mono text-[9.5px] uppercase tracking-wider text-[#8E8E93]">
-                    {row.label}
-                  </div>
-                  <div className="font-mono text-[12px] font-semibold text-[#F4EFE6] mt-0.5">
-                    {row.value}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {selectedPaper.paper.breakdownLayers.length > 0 && (
-              <div className="mb-6 space-y-2.5">
-                <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#8E8E93]">
-                  <Layers size={12} />
-                  <span>Architecture Breakdown</span>
-                </div>
-                {selectedPaper.paper.breakdownLayers.map((layer) => (
-                  <div
-                    key={layer.title}
-                    className="p-3.5 rounded-xl bg-white/[0.03] border border-white/8"
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="font-mono text-[11.5px] font-semibold text-[#F4EFE6]">
-                        {layer.title}
-                      </span>
-                      <span className="font-mono text-[9.5px] text-emerald-400">
-                        {layer.deltaNote}
-                      </span>
-                    </div>
-                    <p className="text-[12px] text-neutral-300 leading-relaxed">
-                      {layer.description}
-                    </p>
-                  </div>
+            {!loadingPaper && fullPaper && fullPaper.sections.length > 0 && (
+              <div className="space-y-6 mb-8">
+                {fullPaper.sections.map((sec, idx) => (
+                  <section key={idx} className="space-y-2.5">
+                    <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#F4EFE6] border-b border-white/10 pb-1.5">
+                      {sec.heading}
+                    </h3>
+                    {sec.paragraphs.map((p, pIdx) => (
+                      <p
+                        key={pIdx}
+                        className="text-[13.5px] sm:text-[14px] leading-relaxed text-neutral-300"
+                      >
+                        {p}
+                      </p>
+                    ))}
+                  </section>
                 ))}
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-white/10">
+            {!loadingPaper && fullPaper && fullPaper.sections.length === 0 && (
+              <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/8 mb-6 text-[12.5px] text-neutral-400">
+                Full HTML version is not hosted on arXiv for this paper — you can open the full PDF directly below.
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-4 border-t border-white/10">
               <button
                 type="button"
                 onClick={() => setSelectedPaper(null)}
@@ -634,12 +672,21 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
                 Close
               </button>
               <a
+                href={fullPaper?.pdfUrl || selectedPaper.paper.pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-white/15 border border-white/15 font-mono text-[11px] uppercase tracking-wider text-[#F4EFE6] transition"
+              >
+                <span>Open PDF</span>
+                <ExternalLink size={12} />
+              </a>
+              <a
                 href={selectedPaper.arxivUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E42B1A] hover:bg-[#E42B1A]/90 font-mono text-[11px] uppercase tracking-wider text-white transition"
               >
-                <span>Read on arXiv</span>
+                <span>arXiv Abstract</span>
                 <ExternalLink size={12} />
               </a>
             </div>
