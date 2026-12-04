@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { generateLiveSpokenBrief } from "../../lib/editionContext";
 import { speakText, stopSpeaking, unlockVoiceAudio, type VoiceStateDetail } from "../../lib/voice";
+import { Watcher } from "./Watcher";
 
 interface LiquidGlassNavbarProps {
   viewMode: "3d" | "miranda" | "reels" | "research";
@@ -15,7 +16,6 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
   const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const [briefSubtitle, setBriefSubtitle] = useState("Live Daily Edition · Spoken by Inky");
   const [searchQuery, setSearchQuery] = useState("");
-  const [currentTime, setCurrentTime] = useState("");
   const [readerState, setReaderState] = useState<{
     open: boolean;
     tabs: { id: string; label: string }[];
@@ -61,20 +61,7 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
     };
   }, []);
 
-  // 2. Live Time Formatting (e.g. "6:14" or "13:10")
-  useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      const hours = now.getHours();
-      const minutes = now.getMinutes().toString().padStart(2, "0");
-      setCurrentTime(`${hours}:${minutes}`);
-    };
-    updateTime();
-    const timer = setInterval(updateTime, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  // 3. Optical Refraction Normal Map for Liquid Glass
+  // 2. Optical Refraction Normal Map for Liquid Glass
   useEffect(() => {
     const mapCanvas = document.createElement("canvas");
     mapCanvas.width = 256;
@@ -428,13 +415,19 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
           </svg>
 
           {/* ======================================================== */}
-          {/* STATE A: COLLAPSED NOTCH (Clock / Status Display)        */}
+          {/* STATE A: COLLAPSED NOTCH (Cursor Eye Tracker)             */}
           {/* ======================================================== */}
           {activeState === "collapsed" ? (
             <div className="notch-collapsed-content">
-              <span className="notch-clock-text">
-                {currentTime || "6:14"}
-              </span>
+              <Watcher
+                follow={60}
+                bounce={30}
+                size={24}
+                shape="Cube"
+                eyes="Slant"
+                eyeScale={1.2}
+                within="body"
+              />
             </div>
           ) : (
             /* ======================================================== */
