@@ -15,6 +15,7 @@ import {
   type ResearchPaperDeconstruction,
 } from '../../data/researchPapers';
 import { TopographyBackground } from './TopographyBackground';
+import { ScrollDissolveReveal } from './ScrollDissolveReveal';
 
 interface ResearchStageProps {
   onBackToHome?: () => void;
@@ -350,12 +351,43 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
   };
 
   return (
-    <section
-      ref={rootRef}
-      className="relative w-full h-screen touch-none select-none overflow-hidden [perspective:1500px] bg-black"
-      style={{ cursor: 'grab' }}
-      aria-label="Research Paper Circular 3D Gallery"
-    >
+    <div className="w-full relative bg-black">
+      {/* 1. Starting Scroll Dissolve Reveal Intro (VengeanceUI WebGL Sobel + FBM Shader) */}
+      <ScrollDissolveReveal
+        imageFront="/images/philosophers_laptop.webp"
+        imageBack="/photos/ai.jpg"
+      >
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/80" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-10 z-20 flex flex-col items-center gap-3 px-4 text-center">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-black/65 border border-white/15 font-mono text-[10px] uppercase tracking-[0.2em] text-amber-300">
+            <Sparkles size={11} className="text-[#E42B1A]" />
+            <span>Visual Paper Anatomy · Research Archive</span>
+          </div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#F4EFE6]/80">
+            Scroll down to dissolve into the 3D Paper Gallery ↓
+          </p>
+          <button
+            type="button"
+            onClick={() =>
+              document
+                .getElementById('research-gallery-ring')
+                ?.scrollIntoView({ behavior: 'smooth' })
+            }
+            className="pointer-events-auto px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 font-mono text-[10px] uppercase tracking-wider text-white transition cursor-pointer"
+          >
+            Skip to 3D Gallery ↓
+          </button>
+        </div>
+      </ScrollDissolveReveal>
+
+      {/* 2. Interactive 3D Circular Research Paper Gallery + TopographyBackground */}
+      <section
+        id="research-gallery-ring"
+        ref={rootRef}
+        className="relative w-full h-screen touch-none select-none overflow-hidden [perspective:1500px] bg-black"
+        style={{ cursor: 'grab' }}
+        aria-label="Research Paper Circular 3D Gallery"
+      >
       {/* Interactive Topographic Contour Background */}
       <TopographyBackground
         levels={16}
@@ -618,5 +650,6 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
         </div>
       )}
     </section>
+    </div>
   );
 }

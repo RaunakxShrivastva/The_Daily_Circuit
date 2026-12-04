@@ -38,6 +38,8 @@ test.describe("The Daily Circuit — E2E Smoke Suite", () => {
     await page.goto("/?mode=research", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(800);
 
+    await expect(page.getByText("Visual Paper Anatomy")).toBeVisible();
+    await page.locator("#research-gallery-ring").scrollIntoViewIfNeeded();
     await expect(page.getByText("Research Paper Gallery")).toBeVisible();
     const ringItems = page.locator("[data-ring-item]");
     expect(await ringItems.count()).toBeGreaterThan(20);
