@@ -354,8 +354,8 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
     <div className="w-full relative bg-black">
       {/* 1. Starting Scroll Dissolve Reveal Intro (VengeanceUI WebGL Sobel + FBM Shader) */}
       <ScrollDissolveReveal
-        imageFront="/images/philosophers_laptop.webp"
-        imageBack="/photos/ai.jpg"
+        imageFront="/images/research_greek_atelier.webp"
+        imageBack="/images/research_quantum_core.webp"
       >
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/80" />
         <div className="pointer-events-none absolute inset-x-0 bottom-10 z-20 flex flex-col items-center gap-3 px-4 text-center">
