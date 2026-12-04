@@ -94,7 +94,7 @@ Provide a direct, factual, and concise answer (2-3 sentences max) based strictly
       setLog(l => [...l, {
         question: trimmed,
         body: answerText,
-        citations: ["Groq LPU Acceleration", ...story.sources.slice(0, 1).map(s => s.title)]
+        citations: ["Editorial Analysis", ...story.sources.slice(0, 1).map(s => s.title)]
       }]);
       setQ("");
       setLoading(false);
@@ -116,12 +116,12 @@ Provide a direct, factual, and concise answer (2-3 sentences max) based strictly
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div className="kicker">Ask this story · AI Assistant</div>
         <span style={{ fontFamily: "var(--mono)", fontSize: 9.5, color: "#10b981", letterSpacing: "0.08em" }}>
-          ⚡ Groq LPU Active
+          ⚡ Story Intelligence
         </span>
       </div>
 
       <div className="ask__note">
-        Powered by Groq ultra-fast AI engine · Ask any analytical or contextual question about this story for instant answers.
+        Ask any analytical or contextual question about this story for instant answers.
       </div>
 
       {log.length > 0 && (

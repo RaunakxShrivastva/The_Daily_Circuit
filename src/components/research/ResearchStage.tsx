@@ -363,9 +363,6 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
             <Sparkles size={11} className="text-[#E42B1A]" />
             <span>Visual Paper Anatomy · Research Archive</span>
           </div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#F4EFE6]/80">
-            Scroll down to dissolve into the 3D Paper Gallery ↓
-          </p>
           <button
             type="button"
             onClick={() =>
@@ -375,7 +372,7 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
             }
             className="pointer-events-auto px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 font-mono text-[10px] uppercase tracking-wider text-white transition cursor-pointer"
           >
-            Skip to 3D Gallery ↓
+            3D Paper Gallery ↓
           </button>
         </div>
       </ScrollDissolveReveal>

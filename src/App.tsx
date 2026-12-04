@@ -65,9 +65,9 @@ export default function App() {
     if (prefersReducedMotion) return;
 
     const lenis = new Lenis({
-      lerp: 0.09,
+      lerp: 0.14,
       smoothWheel: true,
-      wheelMultiplier: 0.95,
+      wheelMultiplier: 1.05,
       touchMultiplier: 1.4,
     });
     lenisRef.current = lenis;
@@ -180,7 +180,7 @@ export default function App() {
     const updateSpotlight = () => {
       rafId = 0;
       if (spotlightRef.current) {
-        spotlightRef.current.style.background = `radial-gradient(750px circle at ${latestX}px ${latestY}px, rgba(255, 230, 180, 0.08), transparent 75%)`;
+        spotlightRef.current.style.transform = `translate3d(${latestX - 750}px, ${latestY - 750}px, 0)`;
       }
     };
 
@@ -238,10 +238,17 @@ export default function App() {
         }}
       />
 
-      {/* Interactive Ambient Desk Lamp (Direct DOM rAF update — zero React re-renders) */}
+      {/* Interactive Ambient Desk Lamp (GPU transform rAF update — zero repaints) */}
       <div
         ref={spotlightRef}
-        className="pointer-events-none fixed inset-0 z-0 transition-opacity duration-300"
+        className="pointer-events-none fixed top-0 left-0 z-0 will-change-transform"
+        style={{
+          width: 1500,
+          height: 1500,
+          transform: "translate3d(-1500px, -1500px, 0)",
+          background:
+            "radial-gradient(circle, rgba(255, 230, 180, 0.08) 0%, transparent 70%)",
+        }}
       />
 
       {/* Dynamic Mac Notch / Apple Liquid Glass Floating Capsule Navbar */}

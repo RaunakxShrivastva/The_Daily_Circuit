@@ -161,6 +161,13 @@ export function EditorialCurtainFooter({ viewMode = 'miranda' }: { viewMode?: '3
     resize();
     window.addEventListener("resize", resize);
 
+    let rafId = 0;
+    const ensureLoop = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(step);
+      }
+    };
+
     const onPointerMove = (e: PointerEvent) => {
       const rect = zone.getBoundingClientRect();
       const relX = Math.max(24, Math.min(rect.width - 24, e.clientX - rect.left));
@@ -170,6 +177,7 @@ export function EditorialCurtainFooter({ viewMode = 'miranda' }: { viewMode?: '3
       str.targetX = relX;
       str.targetY = str.midY + deltaY;
       if (hint) hint.style.opacity = "0";
+      ensureLoop();
     };
 
     const releaseString = () => {
@@ -182,14 +190,15 @@ export function EditorialCurtainFooter({ viewMode = 'miranda' }: { viewMode?: '3
         str.lastPluckTime = now;
         playStringPluck(Math.min(1, deflection / 28));
       }
+      ensureLoop();
     };
 
     zone.addEventListener("pointermove", onPointerMove);
     zone.addEventListener("pointerleave", releaseString);
     zone.addEventListener("pointerup", releaseString);
 
-    let rafId: number;
     const step = () => {
+      rafId = 0;
       if (str.pulling) {
         str.cx += (str.targetX - str.cx) * 0.25;
         str.cy += (str.targetY - str.cy) * 0.28;
@@ -210,16 +219,23 @@ export function EditorialCurtainFooter({ viewMode = 'miranda' }: { viewMode?: '3
       const tension = Math.min(1, Math.abs(str.cy - str.midY) / 24);
       glowPath.setAttribute("opacity", (tension * 0.92).toFixed(3));
 
-      rafId = requestAnimationFrame(step);
+      const settled =
+        !str.pulling &&
+        Math.abs(str.cy - str.midY) < 0.05 &&
+        Math.abs(str.vy) < 0.05 &&
+        Math.abs(str.cx - str.w * 0.5) < 0.5;
+      if (!settled) {
+        rafId = requestAnimationFrame(step);
+      }
     };
-    rafId = requestAnimationFrame(step);
+    ensureLoop();
 
     return () => {
       window.removeEventListener("resize", resize);
       zone.removeEventListener("pointermove", onPointerMove);
       zone.removeEventListener("pointerleave", releaseString);
       zone.removeEventListener("pointerup", releaseString);
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, [soundOn]);
 
@@ -268,8 +284,12 @@ export function EditorialCurtainFooter({ viewMode = 'miranda' }: { viewMode?: '3
     stage.addEventListener("pointermove", onPointerMove);
     stage.addEventListener("pointerleave", onPointerLeave);
 
-    let rafId: number;
+    let rafId = 0;
+    let isVisible = false;
+
     const step = () => {
+      rafId = 0;
+      if (!isVisible) return;
       spot.phase += 0.008;
       if (!spot.hovering) {
         spot.tx = 0.5 + Math.sin(spot.phase) * 0.34;
@@ -318,15 +338,32 @@ export function EditorialCurtainFooter({ viewMode = 'miranda' }: { viewMode?: '3
         }
       }
 
-      rafId = requestAnimationFrame(step);
+      if (isVisible) {
+        rafId = requestAnimationFrame(step);
+      }
     };
-    rafId = requestAnimationFrame(step);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? false;
+        isVisible = visible;
+        if (visible && !rafId) {
+          rafId = requestAnimationFrame(step);
+        } else if (!visible && rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { rootMargin: "150px" }
+    );
+    observer.observe(stage);
 
     return () => {
+      observer.disconnect();
       window.removeEventListener("resize", resize);
       stage.removeEventListener("pointermove", onPointerMove);
       stage.removeEventListener("pointerleave", onPointerLeave);
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -678,36 +715,13 @@ export function EditorialCurtainFooter({ viewMode = 'miranda' }: { viewMode?: '3
             <span className="italic text-white/65">Go build something real.</span>
           </h2>
           <p className="mt-4 max-w-lg mx-auto text-xs sm:text-sm text-[#8E8E93] leading-relaxed">
-            You have reached the terminus of today&apos;s 8-page dispatch. Scroll down to draw back the curtain and experience the editorial colophon, press telemetry, and community links.
+            You have reached the terminus of today&apos;s 8-page dispatch.
           </p>
-
-          <div className="mt-8 flex flex-col items-center gap-4">
-            <button
-              type="button"
-              onClick={() => {
-                playClick(620);
-                document.getElementById("editorialFooter")?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-[#F5F5F7] text-black font-mono text-xs font-semibold uppercase tracking-[0.16em] hover:bg-[#FF453A] hover:text-white transition-all shadow-[0_12px_36px_rgba(255,69,58,0.22)] cursor-pointer active:scale-95"
-            >
-              <span>Jump to Footer</span>
-              <span>↓</span>
-            </button>
-
-            <div className="flex flex-col items-center gap-1.5">
-              <span className="font-mono text-[9.5px] uppercase tracking-[0.24em] text-[#8E8E93]">
-                Scroll to experience the Curtain Reveal ↓
-              </span>
-              <div className="w-px h-8 bg-white/15 relative overflow-hidden">
-                <div className="w-full h-3 bg-gradient-to-b from-transparent via-[#FF453A] to-white scroll-drop-bar" />
-              </div>
-            </div>
-          </div>
         </div>
 
         <div className="max-w-7xl w-full mx-auto flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-white/30">
           <span>PAGE 08 / 08 COMPLETE</span>
-          <span>CURTAIN REVEAL ACTIVE · SCROLL DOWN FOR COLOPHON</span>
+          <span>THE DAILY CIRCUIT · COLOPHON</span>
         </div>
       </section>
 

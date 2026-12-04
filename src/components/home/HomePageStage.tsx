@@ -188,17 +188,6 @@ export function HomePageStage({ onScrollToNewspaper, alreadyAssembled = false }:
           </button>
         </div>
       </div>
-
-      {/* Bottom Hint Banner before Broadsheet */}
-      <div id="home-hint" className={`assemble-target ${assembledClass} relative z-10 max-w-5xl mx-auto w-full text-center pb-4`}>
-        <button
-          onClick={onScrollToNewspaper}
-          className="text-[10px] uppercase tracking-widest text-white/80 hover:text-amber-300 transition-colors inline-flex items-center gap-2 font-bold cursor-pointer"
-        >
-          <span>Scroll down to enter printed broadsheet</span>
-          <ArrowDown size={12} className="animate-bounce text-amber-400" />
-        </button>
-      </div>
     </section>
   );
 }

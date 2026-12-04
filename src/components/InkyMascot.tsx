@@ -1207,8 +1207,8 @@ export const InkyMascot: React.FC<InkyMascotProps> = ({
       return triggerCelebration();
     }
 
-    // Fast Groq LPU AI response + Botpress bridge
-    say("Thinking with Groq LPU...", 1500);
+    // AI response + Botpress bridge
+    say("Thinking...", 1500);
     playChirp(520, 780, 0.08);
 
     askGroq(

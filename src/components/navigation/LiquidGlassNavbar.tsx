@@ -123,9 +123,19 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
     [EAR, RADIUS]
   );
 
-  // 5. Spring Physics 60 FPS Animation Loop
+  // 5. Spring Physics 60 FPS Animation Loop (zero DOM writes when settled & idle)
   useEffect(() => {
     let animId: number;
+    let lastW = -1;
+    let lastH = -1;
+    let lastPct = -1;
+    let cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+
+    const updateMaxScroll = () => {
+      cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    };
+    window.addEventListener("resize", updateMaxScroll, { passive: true });
+    const settleTimer = window.setInterval(updateMaxScroll, 2000);
 
     const tick = () => {
       const stiffness = 0.16;
@@ -136,43 +146,57 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
       currentRef.current.w += velRef.current.w;
       currentRef.current.h += velRef.current.h;
 
+      const curW = Math.round(currentRef.current.w * 10) / 10;
+      const curH = Math.round(currentRef.current.h * 10) / 10;
+      const sizeChanged = Math.abs(curW - lastW) > 0.05 || Math.abs(curH - lastH) > 0.05;
+
       const shell = shellRef.current;
       const clipPathEl = clipPathRef.current;
       const rimPathEl = rimPathRef.current;
       const progressPathEl = progressPathRef.current;
 
-      const totalW = currentRef.current.w + EAR * 2;
-      if (shell) {
-        shell.style.width = `${totalW.toFixed(1)}px`;
-        shell.style.height = `${currentRef.current.h.toFixed(1)}px`;
-      }
-
-      if (clipPathEl) {
-        clipPathEl.setAttribute("d", buildNotchPath(currentRef.current.w, currentRef.current.h, true));
-      }
-      if (rimPathEl) {
-        rimPathEl.setAttribute("d", buildNotchPath(currentRef.current.w, currentRef.current.h, false));
+      if (sizeChanged) {
+        lastW = curW;
+        lastH = curH;
+        const totalW = curW + EAR * 2;
+        if (shell) {
+          shell.style.width = `${totalW.toFixed(1)}px`;
+          shell.style.height = `${curH.toFixed(1)}px`;
+        }
+        if (clipPathEl) {
+          clipPathEl.setAttribute("d", buildNotchPath(curW, curH, true));
+        }
+        if (rimPathEl) {
+          rimPathEl.setAttribute("d", buildNotchPath(curW, curH, false));
+        }
       }
 
       // Reading Progress Line along Bottom Horizontal Lip
       if (progressPathEl) {
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const pct = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-        const x1 = EAR + RADIUS;
-        const x2 = EAR + currentRef.current.w - RADIUS;
-        const len = Math.max(0, x2 - x1);
-        progressPathEl.setAttribute("d", `M ${x1} ${currentRef.current.h - 1} L ${x2} ${currentRef.current.h - 1}`);
-        progressPathEl.style.strokeDasharray = `${len}`;
-        progressPathEl.style.strokeDashoffset = `${len * (1 - pct)}`;
-        // Only show progress bar when expanded and scrolled
-        progressPathEl.style.opacity = currentRef.current.w > 300 && pct > 0.01 ? "1" : "0";
+        const pct = Math.min(1, Math.max(0, window.scrollY / cachedMaxScroll));
+        if (sizeChanged || Math.abs(pct - lastPct) > 0.001) {
+          lastPct = pct;
+          const x1 = EAR + RADIUS;
+          const x2 = EAR + curW - RADIUS;
+          const len = Math.max(0, x2 - x1);
+          if (sizeChanged) {
+            progressPathEl.setAttribute("d", `M ${x1} ${curH - 1} L ${x2} ${curH - 1}`);
+            progressPathEl.style.strokeDasharray = `${len}`;
+          }
+          progressPathEl.style.strokeDashoffset = `${len * (1 - pct)}`;
+          progressPathEl.style.opacity = curW > 300 && pct > 0.01 ? "1" : "0";
+        }
       }
 
       animId = requestAnimationFrame(tick);
     };
 
     animId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener("resize", updateMaxScroll);
+      window.clearInterval(settleTimer);
+    };
   }, [buildNotchPath, EAR, RADIUS]);
 
   // Sync StoryReader inside the unified MacBook Notch
