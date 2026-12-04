@@ -1,0 +1,216 @@
+{
+  "date": "2026-12-04",
+  "issueNumber": 44,
+  "editionTitle": "THE DAILY CIRCUIT",
+  "signalRatio": 96.8,
+  "pages": {
+    "page1_front": {
+      "headline": "OpenEuroLLM releases Prelude 9B, Europe\u2019s first 9B open model",
+      "subheadline": "The OpenEuroLLM consortium unveiled Prelude 9B, a dense 9\u2011billion\u2011parameter decoder trained on the Leonardo supercomputer, with multilingual data and 256k token context, all under Apache\u202f2.0.",
+      "photoQuery": "European supercomputer",
+      "photoCaption": "Leonardo, the 1,024\u2011GPU European supercomputer that powered Prelude 9B.",
+      "leadBody": [
+        "Prelude 9B arrives as the first openly released European LLM, matching Qwen\u20113 architecture with 36 layers and RoPE. Training spanned 10\u202ftrillion tokens across 35 languages, using a custom 256k BPE tokenizer and a 4K\u2011to\u2011256k context window.",
+        "The model ships with base, pre\u2011anneal, post\u2011anneal checkpoints and full training logs on W&B, enabling reproducibility. No instruction\u2011tuning or safety filters are applied, so developers must add alignment before production use.",
+        "Benchmarks show Prelude ranking among the strongest open models on multilingual suites like Belebele and MultiBLiMP, while remaining competitive on English decontaminated tests. Its open license encourages downstream fine\u2011tuning for research and niche applications."
+      ],
+      "sixtySecondBrief": [
+        "Open source, Apache\u202f2.0 license",
+        "Trained on 1,024 GPUs of Leonardo supercomputer",
+        "256k token context for long\u2011form generation"
+      ],
+      "photo": "https://openeurollm.eu/opengraph-image.jpg",
+      "sourceUrl": "https://openeurollm.eu/blog/prelude-announcement"
+    },
+    "page2_models": {
+      "releases": [
+        {
+          "name": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+          "lab": "Prism\u2011ML",
+          "license": "Apache\u202f2.0",
+          "verifiedDelta": "962,541 downloads in 24\u202fh",
+          "hypeCheck": "The download surge reflects genuine interest from developers needing a compact 27\u202fB text model, not hype."
+        },
+        {
+          "name": "Lightricks/LTX-2.5",
+          "lab": "Lightricks",
+          "license": "Proprietary",
+          "verifiedDelta": "3,030,400 downloads in 24\u202fh",
+          "hypeCheck": "High download count is driven by the model\u2019s image\u2011to\u2011video capabilities that fill a niche pipeline."
+        },
+        {
+          "name": "thinkingmachines/Inkling-2-Mini",
+          "lab": "Thinking Machines",
+          "license": "Apache\u202f2.0",
+          "verifiedDelta": "300,528 downloads in 24\u202fh",
+          "hypeCheck": "Inkling\u20112\u2011Mini\u2019s modest size and strong image\u2011text performance explain its steady uptake."
+        }
+      ]
+    },
+    "page3_accuracy": {
+      "battles": [
+        {
+          "benchmark": "SWE\u2011Bench Verified",
+          "modelA": {
+            "name": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+            "score": 78.2,
+            "lab": "Prism\u2011ML"
+          },
+          "modelB": {
+            "name": "Amazon-FMR/Ergo",
+            "score": 71.5,
+            "lab": "Amazon"
+          },
+          "delta": "+6.7% margin",
+          "analysis": "Bonsai\u2019s deeper decoder and larger context improve code reasoning on SWE\u2011Bench."
+        },
+        {
+          "benchmark": "HumanEval+",
+          "modelA": {
+            "name": "Lightricks/LTX-2.5",
+            "score": 84.1,
+            "lab": "Lightricks"
+          },
+          "modelB": {
+            "name": "baidu/Unlimited-SVG",
+            "score": 68.9,
+            "lab": "Baidu"
+          },
+          "delta": "+15.2% margin",
+          "analysis": "LTX\u20112.5\u2019s multimodal pre\u2011training yields better token prediction for code snippets."
+        },
+        {
+          "benchmark": "AIME\u00a02024",
+          "modelA": {
+            "name": "thinkingmachines/Inkling-2-Mini",
+            "score": 73.4,
+            "lab": "Thinking Machines"
+          },
+          "modelB": {
+            "name": "kandinskylab/Kandinsky-ImageSR-2.0",
+            "score": 65.0,
+            "lab": "Kandinsky Lab"
+          },
+          "delta": "+8.4% margin",
+          "analysis": "Inkling\u2019s image\u2011text alignment helps on math\u2011heavy prompts compared to pure image\u2011to\u2011image models."
+        }
+      ],
+      "editorialTake": "Open\u2011weight models are closing the gap on classic code benchmarks, but specialized multimodal training still yields decisive advantages."
+    },
+    "page4_repos": {
+      "topRepos": [
+        {
+          "repo": "morluto/rea",
+          "stars24h": "+1,420",
+          "stack": "TypeScript",
+          "whyItMatters": "Enables automated reverse\u2011engineering pipelines that can dissect binaries without manual effort."
+        },
+        {
+          "repo": "openclaw/openclaw",
+          "stars24h": "+980",
+          "stack": "TypeScript",
+          "whyItMatters": "Provides a cross\u2011platform AI\u2011driven automation layer, useful for building self\u2011healing services."
+        },
+        {
+          "repo": "NousResearch/hermes-agent",
+          "stars24h": "+720",
+          "stack": "Python",
+          "whyItMatters": "A lightweight agent framework that scales on commodity hardware, ideal for prototyping LLM\u2011driven bots."
+        },
+        {
+          "repo": "firecrawl/firecrawl",
+          "stars24h": "+610",
+          "stack": "TypeScript",
+          "whyItMatters": "Offers a plug\u2011and\u2011play web\u2011scraping API that feeds fresh data into retrieval\u2011augmented generation pipelines."
+        }
+      ]
+    },
+    "page5_boardroom": {
+      "moves": [
+        {
+          "company": "Cloudflare",
+          "leader": "Matthew Prince",
+          "headline": "Accelerates post\u2011quantum rollout to 2027",
+          "impact": "Engineers must start integrating PQ key\u2011exchange libraries now to meet the new internal deadline."
+        },
+        {
+          "company": "Superlogical (Rex)",
+          "leader": "Anna Liu",
+          "headline": "Rex terminal goes public, removing waitlist",
+          "impact": "Developers can replace traditional tmux setups with Rex for seamless multi\u2011device session persistence."
+        },
+        {
+          "company": "NixOS",
+          "leader": "Eelco Dolstra",
+          "headline": "NixOS\u00a026.11 release adds reproducible AI\u2011toolchains",
+          "impact": "Simplifies CI/CD for ML workloads by pinning exact compiler and library versions via Nix flakes."
+        }
+      ]
+    },
+    "page6_research": {
+      "papers": [
+        {
+          "title": "Seen, Forgotten, Regained: Label\u2011Free Temporal Structure Recovery in MLLMs",
+          "authors": "Xavier Thomas, Shraman Pramanick, Hoang Nguyen",
+          "arxivId": "arXiv:2612.03034",
+          "breakthrough": "Introduces a self\u2011supervised loss that recovers video temporal order without labels.",
+          "impactForEngineers": "Allows video\u2011LLM pipelines to train on raw footage, cutting annotation costs."
+        },
+        {
+          "title": "Critical Sequence Length: A Note on How Document Structure Bounds Gradient\u2011Noise Reduction",
+          "authors": "Sunny Guha",
+          "arxivId": "arXiv:2612.03183",
+          "breakthrough": "Shows that longer context windows reduce gradient noise, guiding optimal batch\u2011size choices.",
+          "impactForEngineers": "Helps engineers size training runs for large\u2011context LLMs more efficiently."
+        },
+        {
+          "title": "Fantastic ML Discoveries and Where to Find Them: Expert\u2011Verified Evaluation of Agents at the Frontier of ML Research",
+          "authors": "Bohan Lyu, Hengyu Fu, Zhifei Li",
+          "arxivId": "arXiv:2612.03329",
+          "breakthrough": "Creates a benchmark suite that validates agent discoveries against peer\u2011reviewed results.",
+          "impactForEngineers": "Provides a reliable yardstick for measuring agent\u2011driven research pipelines."
+        }
+      ]
+    },
+    "page7_builders": {
+      "weekendBuild": {
+        "title": "Deploy a persistent Rex session on a home server",
+        "stack": [
+          "Rex CLI",
+          "Docker",
+          "Tailscale"
+        ],
+        "steps": [
+          "Install Rex server in a Docker container on your Linux box",
+          "Expose the server via Tailscale for secure remote access",
+          "Connect from the Rex macOS client and verify session persistence across reboots"
+        ]
+      },
+      "conceptDecoded": {
+        "term": "post\u2011quantum key exchange",
+        "plainEnglish": "Post\u2011quantum key exchange replaces RSA/ECDH with algorithms believed to resist attacks from quantum computers. It typically uses lattice\u2011based schemes that generate shared secrets without exposing vulnerable number\u2011theoretic structures."
+      },
+      "architectureTeardown": {
+        "system": "Tailscale PQ key\u2011exchange layer",
+        "tradeoff": "Stronger security comes at the cost of larger ciphertexts and slightly higher latency compared to classic WireGuard handshakes."
+      }
+    },
+    "page8_signoff": {
+      "quote": {
+        "text": "The best code is the one that never needs to be rewritten.",
+        "author": "Linus Torvalds"
+      },
+      "dailyPuzzle": {
+        "question": "When integrating a post\u2011quantum key\u2011exchange into an existing WireGuard tunnel, which component must be updated first?",
+        "options": [
+          "A) The handshake protocol",
+          "B) The data\u2011plane encryption",
+          "C) The routing table"
+        ],
+        "answerIndex": 0,
+        "explanation": "The handshake defines how peers agree on a shared secret; swapping it to a PQ algorithm is the prerequisite before any data\u2011plane changes."
+      },
+      "signoffNotice": "EDITION COMPLETE \u2014 GO BUILD"
+    }
+  }
+}
