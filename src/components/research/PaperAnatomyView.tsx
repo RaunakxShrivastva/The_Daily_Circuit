@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { ResearchPaperDeconstruction } from '../../data/researchPapers';
+import { PaperMindMap } from './PaperMindMap';
 import '../../lib/anatomy/iso.css';
 import {
   coil,
@@ -687,6 +688,9 @@ export function PaperAnatomyView({ paper }: { paper: ResearchPaperDeconstruction
       <div className="iso" data-theme="light">
         {renderIsometricRig()}
       </div>
+
+      {/* Interactive Radial Paper Mind-Map & Guided Walkthrough */}
+      <PaperMindMap paper={paper} />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="rounded-lg border border-[#CEC5B3] bg-[#F7F3EA] p-5">
