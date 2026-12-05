@@ -418,48 +418,34 @@ export function PaperAnatomyView({ paper }: { paper: ResearchPaperDeconstruction
                   {ctrl.label} Explorer
                 </h3>
 
-                {/* Live SVG Arc Gauge */}
-                <div className="flex items-center justify-center my-2">
-                  <svg viewBox="0 0 220 125" className="w-[220px] h-[125px]">
+                {/* Live SVG Arc Gauge + Clean Readout Below (Zero Overlap) */}
+                <div className="flex flex-col items-center justify-center my-3">
+                  <svg viewBox="0 0 220 112" className="w-[210px] h-[106px]">
                     <path
-                      d="M 25 105 A 85 85 0 0 1 195 105"
+                      d="M 25 100 A 85 85 0 0 1 195 100"
                       fill="none"
                       stroke="#DDD5C5"
-                      strokeWidth="14"
+                      strokeWidth="12"
                       strokeLinecap="round"
                     />
                     <path
-                      d="M 25 105 A 85 85 0 0 1 195 105"
+                      d="M 25 100 A 85 85 0 0 1 195 100"
                       fill="none"
                       stroke="#E42B1A"
-                      strokeWidth="14"
+                      strokeWidth="12"
                       strokeLinecap="round"
                       strokeDasharray="267"
                       strokeDashoffset={(267 * (1 - normRatio)).toFixed(1)}
                     />
-                    <text
-                      x="110"
-                      y="78"
-                      textAnchor="middle"
-                      fontFamily="Georgia, serif"
-                      fontSize="26"
-                      fontWeight="700"
-                      fill="#141210"
-                    >
-                      {sliderVal} {ctrl.unit}
-                    </text>
-                    <text
-                      x="110"
-                      y="100"
-                      textAnchor="middle"
-                      fontFamily="monospace"
-                      fontSize="10"
-                      fill="#15803D"
-                      fontWeight="700"
-                    >
-                      {ctrl.outputLabel}: {simMultiplier.toFixed(2)} {ctrl.outputUnit}
-                    </text>
                   </svg>
+                  <div className="-mt-6 text-center px-2">
+                    <div className="font-serif text-2xl sm:text-[26px] font-bold text-[#141210] leading-tight">
+                      {sliderVal.toLocaleString()} {ctrl.unit}
+                    </div>
+                    <div className="font-mono text-[10.5px] font-bold text-[#15803D] mt-1">
+                      {ctrl.outputLabel}: {simMultiplier.toFixed(2)} {ctrl.outputUnit}
+                    </div>
+                  </div>
                 </div>
 
                 <div className="mt-2">
