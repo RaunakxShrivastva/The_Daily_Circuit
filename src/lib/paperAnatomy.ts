@@ -1,163 +1,162 @@
 import { getGroqApiKey } from './groq';
 import type { ResearchPaperDeconstruction } from '../data/researchPapers';
 
-export interface AnatomyMetric {
-  label: string;
-  value: string;
-  context: string;
+const htmlMemoryCache = new Map<string, string>();
+const HTML_STORAGE_PREFIX = 'dc_paper_visual_html_v1_';
+
+export function clearCachedPaperVisual(arxivId: string) {
+  const cleanId = arxivId.replace(/^arXiv:/i, '').trim();
+  htmlMemoryCache.delete(cleanId);
+  try {
+    localStorage.removeItem(HTML_STORAGE_PREFIX + cleanId);
+  } catch {
+    // Ignore
+  }
 }
 
-export interface AnatomyFlowStep {
-  step: string;
-  title: string;
-  role: string;
-  kind?: 'input' | 'compute' | 'memory' | 'router' | 'output';
-  detail: string;
-}
-
-export interface AnatomyBenchmark {
-  metric: string;
-  baselineLabel: string;
-  baselineValue: number;
-  paperLabel: string;
-  paperValue: number;
-  unit: string;
-  higherIsBetter: boolean;
-}
-
-export interface AnatomyRadarAxis {
-  axis: string;
-  score: number;
-  note: string;
-}
-
-export interface AnatomyInteractiveControl {
-  label: string;
-  unit: string;
-  min: number;
-  max: number;
-  step: number;
-  defaultVal: number;
-  formulaNote: string;
-  outputLabel: string;
-  outputUnit: string;
-  scaleFactor: number;
-  inverse?: boolean;
-}
-
-export interface AnatomyConcept {
-  term: string;
-  explanation: string;
-}
-
-export interface PaperAnatomyData {
-  arxivId: string;
-  overview: {
-    problem: string;
-    mechanism: string;
-    impact: string;
-  };
-  keyMetrics: AnatomyMetric[];
-  architectureFlow: AnatomyFlowStep[];
-  benchmarks: AnatomyBenchmark[];
-  radarProfile: AnatomyRadarAxis[];
-  interactiveControl?: AnatomyInteractiveControl;
-  concepts: AnatomyConcept[];
-}
-
-const memoryCache = new Map<string, PaperAnatomyData>();
-const STORAGE_PREFIX = 'dc_paper_anatomy_v3_';
-
-function readCachedAnatomy(arxivId: string): PaperAnatomyData | null {
-  const mem = memoryCache.get(arxivId);
+function readCachedHtml(arxivId: string): string | null {
+  const mem = htmlMemoryCache.get(arxivId);
   if (mem) return mem;
   try {
-    const raw = localStorage.getItem(STORAGE_PREFIX + arxivId);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as PaperAnatomyData;
-    if (parsed && parsed.overview && Array.isArray(parsed.architectureFlow)) {
-      memoryCache.set(arxivId, parsed);
-      return parsed;
+    const raw = localStorage.getItem(HTML_STORAGE_PREFIX + arxivId);
+    if (raw && raw.includes('</html>')) {
+      htmlMemoryCache.set(arxivId, raw);
+      return raw;
     }
   } catch {
-    // Ignore storage errors
+    // Ignore
   }
   return null;
 }
 
-function writeCachedAnatomy(arxivId: string, data: PaperAnatomyData) {
-  memoryCache.set(arxivId, data);
+function writeCachedHtml(arxivId: string, html: string) {
+  htmlMemoryCache.set(arxivId, html);
   try {
-    localStorage.setItem(STORAGE_PREFIX + arxivId, JSON.stringify(data));
+    localStorage.setItem(HTML_STORAGE_PREFIX + arxivId, html);
   } catch {
     // Ignore quota errors
   }
 }
 
-function buildFallbackAnatomy(
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildFallbackVisualHtml(
   paper: ResearchPaperDeconstruction,
   abstractText: string,
   sectionHeadings: string[]
-): PaperAnatomyData {
-  const cleanId = paper.arxivId.replace(/^arXiv:/i, '').trim();
-  const headings = sectionHeadings.filter((h) => !/^(abstract|introduction|references|appendix)/i.test(h));
-  const stageTitles =
-    headings.length >= 3
-      ? headings.slice(0, 4)
-      : ['Input Representation', `${paper.category} Core`, 'Optimization & Scaling', 'Evaluation Output'];
+): string {
+  const stages = (
+    sectionHeadings.filter((h) => !/^(abstract|references|appendix)/i.test(h)).slice(0, 5).length >= 3
+      ? sectionHeadings.filter((h) => !/^(abstract|references|appendix)/i.test(h)).slice(0, 5)
+      : ['Input Encoding', `${paper.category} Mechanism`, 'Optimization & Scaling', 'Empirical Evaluation']
+  ).map((s) => s.replace(/^\d+(\.\d+)*\s*/, '').slice(0, 32));
 
-  const kinds: AnatomyFlowStep['kind'][] = ['input', 'compute', 'memory', 'output'];
-
-  return {
-    arxivId: cleanId,
-    overview: {
-      problem: paper.coreIdea,
-      mechanism: abstractText,
-      impact: `${paper.metricBadge} (${paper.authors}, ${paper.date}).`,
-    },
-    keyMetrics: [
-      { label: 'Identifier', value: paper.arxivId, context: paper.date },
-      { label: 'Domain', value: paper.category, context: paper.authors },
-      { label: 'Key Result', value: paper.metricBadge.split('·')[0].trim(), context: 'Reported highlight' },
-    ],
-    architectureFlow: stageTitles.map((title, idx) => ({
-      step: String(idx + 1).padStart(2, '0'),
-      title: title.replace(/^\d+(\.\d+)*\s*/, '').slice(0, 28),
-      role: idx === 0 ? 'Input stage' : idx === stageTitles.length - 1 ? 'Output stage' : 'Core processing',
-      kind: kinds[idx % kinds.length],
-      detail:
-        idx === 0
-          ? `Prepares input representations and constraints for ${paper.title}.`
-          : idx === stageTitles.length - 1
-            ? `Produces evaluated outputs achieving ${paper.metricBadge}.`
-            : `Implements the ${title} stage described in ${paper.arxivId}.`,
-    })),
-    benchmarks: [],
-    radarProfile: [
-      { axis: 'Throughput', score: 82, note: paper.metricBadge },
-      { axis: 'Memory Efficiency', score: 78, note: paper.coreIdea },
-      { axis: 'Scale & Context', score: 85, note: `Evaluated in ${paper.category}` },
-      { axis: 'Accuracy / Quality', score: 86, note: 'Benchmarked against prior baselines' },
-      { axis: 'Practicality', score: 80, note: `Published ${paper.date} by ${paper.authors}` },
-    ],
-    interactiveControl: {
-      label: 'Relative Compute Scale',
-      unit: 'x',
-      min: 1,
-      max: 16,
-      step: 1,
-      defaultVal: 4,
-      formulaNote: `Explores scaling behavior for ${paper.title} (${paper.metricBadge}).`,
-      outputLabel: 'Estimated Capacity',
-      outputUnit: 'x',
-      scaleFactor: 1,
-      inverse: false,
-    },
-    concepts: [{ term: paper.category, explanation: paper.coreIdea }],
-  };
+  const stagesJson = JSON.stringify(stages);
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #F6F1E6; color: #141210; font-family: Georgia, serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 18px; }
+  .card { background: #FAF7F0; border: 1px solid #CEC5B3; border-radius: 8px; padding: 18px; }
+  .kicker { font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; color: #6B6254; margin-bottom: 6px; }
+  h2 { margin: 0 0 8px; font-size: 20px; }
+  p { margin: 0; font-size: 14px; line-height: 1.55; color: #2C2822; }
+  canvas { width: 100%; height: 220px; display: block; border-radius: 6px; background: #FFFFFF; border: 1px solid #D4CCB9; }
+  .controls { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+  input[type=range] { flex: 1; accent-color: #E42B1A; }
+  .pill { padding: 4px 10px; border-radius: 4px; background: #141210; color: #F6F1E6; font-size: 11px; }
+</style>
+</head>
+<body>
+  <div class="grid">
+    <div class="card">
+      <div class="kicker mono">${escapeHtml(paper.arxivId)} · ${escapeHtml(paper.category)}</div>
+      <h2>${escapeHtml(paper.title)}</h2>
+      <p>${escapeHtml(paper.coreIdea)}</p>
+    </div>
+    <div class="card">
+      <div class="kicker mono">Abstract Summary</div>
+      <p>${escapeHtml(abstractText.slice(0, 420))}${abstractText.length > 420 ? '…' : ''}</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="kicker mono">Interactive Architecture &amp; Signal Flow</div>
+    <canvas id="flowCanvas" width="900" height="220"></canvas>
+    <div class="controls">
+      <span class="mono" style="font-size:11px;">Signal Speed:</span>
+      <input id="speed" type="range" min="1" max="5" value="2" />
+      <span id="stageLabel" class="pill mono">Stage 1</span>
+    </div>
+  </div>
+  <script>
+    const stages = ${stagesJson};
+    const canvas = document.getElementById('flowCanvas');
+    const ctx = canvas.getContext('2d');
+    const speedEl = document.getElementById('speed');
+    const labelEl = document.getElementById('stageLabel');
+    let t = 0, active = 0;
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const step = canvas.width / stages.length;
+      active = Math.min(stages.length - 1, Math.max(0, Math.floor(x / step)));
+      labelEl.textContent = stages[active];
+    });
+    labelEl.textContent = stages[0];
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const w = canvas.width, h = canvas.height;
+      ctx.strokeStyle = 'rgba(180,168,148,0.22)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+      const pad = 40, boxW = 150, boxH = 72;
+      const gap = (w - pad * 2 - stages.length * boxW) / Math.max(1, stages.length - 1);
+      stages.forEach((s, i) => {
+        const bx = pad + i * (boxW + gap), by = (h - boxH) / 2;
+        if (i < stages.length - 1) {
+          const nx = pad + (i + 1) * (boxW + gap);
+          ctx.strokeStyle = '#9C9282'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(bx + boxW, h / 2); ctx.lineTo(nx, h / 2); ctx.stroke();
+          const px = bx + boxW + ((t + i * 0.3) % 1) * (nx - (bx + boxW));
+          ctx.fillStyle = '#E42B1A'; ctx.beginPath(); ctx.arc(px, h / 2, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = i === active ? '#141210' : '#FAF7F0';
+        ctx.strokeStyle = i === active ? '#E42B1A' : '#141210';
+        ctx.lineWidth = i === active ? 2.5 : 1.4;
+        ctx.beginPath(); ctx.roundRect(bx, by, boxW, boxH, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = i === active ? '#F6F1E6' : '#141210';
+        ctx.font = 'bold 12px Georgia';
+        ctx.fillText(s.slice(0, 18), bx + 12, by + 40);
+        ctx.fillStyle = i === active ? '#F59E0B' : '#E42B1A';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText('STAGE 0' + (i + 1), bx + 12, by + 20);
+      });
+      t += 0.008 * Number(speedEl.value);
+      requestAnimationFrame(draw);
+    }
+    draw();
+  </script>
+</body>
+</html>`;
 }
 
-async function callGroqAnatomy(systemPrompt: string, paperContext: string, attempt = 0): Promise<any> {
+async function generateHtmlWithGroq(
+  systemPrompt: string,
+  paperContext: string,
+  attempt = 0
+): Promise<string> {
   const apiKey = getGroqApiKey();
   const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
@@ -171,50 +170,45 @@ async function callGroqAnatomy(systemPrompt: string, paperContext: string, attem
         { role: 'system', content: systemPrompt },
         { role: 'user', content: paperContext },
       ],
-      temperature: 0.2,
-      max_tokens: 1450,
+      temperature: 0.35,
+      max_tokens: 3400,
     }),
   });
 
   if (response.status === 429 && attempt < 1) {
     await new Promise((r) => setTimeout(r, 1800));
-    return callGroqAnatomy(systemPrompt, paperContext, attempt + 1);
+    return generateHtmlWithGroq(systemPrompt, paperContext, attempt + 1);
   }
 
   if (!response.ok) {
-    throw new Error(`Anatomy extraction failed (${response.status})`);
+    throw new Error(`Visual generator failed (${response.status})`);
   }
 
   const json = await response.json();
-  const rawContent: string = json?.choices?.[0]?.message?.content || '';
-  if (!rawContent) {
-    throw new Error('Empty anatomy response');
-  }
-
-  const stripped = rawContent
-    .replace(/^```(?:json)?\s*/i, '')
+  const raw: string = json?.choices?.[0]?.message?.content || '';
+  const cleaned = raw
+    .replace(/^```(?:html)?\s*/i, '')
     .replace(/\s*```$/i, '')
     .trim();
-  const firstBrace = stripped.indexOf('{');
-  const lastBrace = stripped.lastIndexOf('}');
-  const jsonSlice =
-    firstBrace !== -1 && lastBrace > firstBrace
-      ? stripped.slice(firstBrace, lastBrace + 1)
-      : stripped;
 
-  return JSON.parse(jsonSlice);
+  const docStart = cleaned.search(/<!doctype html|<html/i);
+  const html = docStart >= 0 ? cleaned.slice(docStart) : cleaned;
+  if (!html.includes('</html>') || !html.includes('<body')) {
+    throw new Error('Incomplete HTML visual');
+  }
+  return html;
 }
 
-export async function fetchPaperAnatomy(
+export async function fetchBespokePaperVisualHtml(
   paper: ResearchPaperDeconstruction
-): Promise<PaperAnatomyData> {
+): Promise<string> {
   const cleanId = paper.arxivId.replace(/^arXiv:/i, '').trim();
-  const cached = readCachedAnatomy(cleanId);
+  const cached = readCachedHtml(cleanId);
   if (cached) return cached;
 
   let abstractText = paper.abstractTLDR;
   let sectionHeadings: string[] = [];
-  let paperContext = `Title: ${paper.title}\nAuthors: ${paper.authors} (${paper.date})\nAbstract: ${paper.abstractTLDR}`;
+  let paperContext = `Title: ${paper.title}\nAuthors: ${paper.authors} (${paper.date})\nCategory: ${paper.category}\nAbstract: ${paper.abstractTLDR}`;
 
   try {
     const res = await fetch(`/api/paper?id=${encodeURIComponent(cleanId)}`, {
@@ -235,68 +229,30 @@ export async function fetchPaperAnatomy(
       const sectionSnippets = chosen
         .map((s) => `## ${s.heading}\n${s.paragraphs.slice(0, 1).join('\n')}`)
         .join('\n\n');
-      paperContext = `Title: ${full?.title || paper.title}\nAbstract: ${abstractText}\n\n${sectionSnippets}`.slice(
+      paperContext = `Title: ${full?.title || paper.title}\nCategory: ${paper.category}\nAbstract: ${abstractText}\n\n${sectionSnippets}`.slice(
         0,
         2900
       );
     }
   } catch {
-    // Fall back to paper metadata + abstractTLDR
+    // Fall back to metadata
   }
 
-  const systemPrompt = `Convert this arXiv paper into compact raw JSON (no markdown fences) for an interactive visual anatomy:
-{
-  "overview": { "problem": "1-2 sentences", "mechanism": "1-2 sentences", "impact": "1-2 sentences" },
-  "keyMetrics": [{ "label": "Name", "value": "Stat", "context": "Short context" }],
-  "architectureFlow": [{ "step": "01", "title": "Node", "role": "2-4 words", "kind": "input|compute|memory|router|output", "detail": "1 sentence" }],
-  "benchmarks": [{ "metric": "Name", "baselineLabel": "Base", "baselineValue": 100, "paperLabel": "Ours", "paperValue": 180, "unit": "u", "higherIsBetter": true }],
-  "radarProfile": [{ "axis": "Dim", "score": 85, "note": "Short note" }],
-  "interactiveControl": { "label": "Param", "unit": "u", "min": 1, "max": 128, "step": 1, "defaultVal": 32, "formulaNote": "1 sentence", "outputLabel": "Effect", "outputUnit": "x", "scaleFactor": 1.2, "inverse": false },
-  "concepts": [{ "term": "Term", "explanation": "1 sentence" }]
-}
-Use ONLY facts/numbers from the paper. Give 3 keyMetrics, 4-5 architectureFlow steps, 0-3 benchmarks, 5 radarProfile axes, 1 interactiveControl, 2 concepts.`;
+  const systemPrompt = `You are a VisualScholar interactive explainer generator. Build ONE self-contained HTML5 document (<!DOCTYPE html>...</html>) that visually & interactively explains THIS specific research paper so a reader understands it without reading the dense PDF.
+DESIGN & TECH RULES:
+1. Archival editorial palette: background #F6F1E6, cards #FAF7F0, borders #CEC5B3, ink #141210, accent #E42B1A, secondary #2563EB. Georgia serif headings + monospace labels.
+2. Include AT LEAST TWO interactive visual elements tailored specifically to THIS paper's mechanism:
+   - An interactive HTML5 <canvas> or animated SVG simulation/diagram of the paper's actual core mechanism (with clickable stages or live sliders/buttons that animate particles, attention weights, experts, memory blocks, or reasoning steps).
+   - A Chart.js chart (<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>) plotting ONLY real reported numbers/scales from the paper text (or a live interactive scaling curve derived from the paper's stated parameters).
+3. Include a crisp 3-card summary strip (Bottleneck, Core Mechanism, Key Result).
+4. Keep JS bug-free, wrap Chart.js init safely in DOMContentLoaded, no external images, responsive CSS Grid.
+Return ONLY the raw HTML document starting with <!DOCTYPE html> and ending with </html>.`;
 
   try {
-    const parsed = await callGroqAnatomy(systemPrompt, paperContext);
-    const result: PaperAnatomyData = {
-      arxivId: cleanId,
-      overview: {
-        problem: parsed?.overview?.problem || paper.coreIdea,
-        mechanism: parsed?.overview?.mechanism || abstractText,
-        impact: parsed?.overview?.impact || paper.metricBadge,
-      },
-      keyMetrics: Array.isArray(parsed?.keyMetrics) ? parsed.keyMetrics.slice(0, 4) : [],
-      architectureFlow: Array.isArray(parsed?.architectureFlow)
-        ? parsed.architectureFlow.slice(0, 6)
-        : [],
-      benchmarks: Array.isArray(parsed?.benchmarks)
-        ? parsed.benchmarks
-            .filter(
-              (b: any) =>
-                typeof b?.baselineValue === 'number' &&
-                typeof b?.paperValue === 'number' &&
-                Number.isFinite(b.baselineValue) &&
-                Number.isFinite(b.paperValue)
-            )
-            .slice(0, 4)
-        : [],
-      radarProfile: Array.isArray(parsed?.radarProfile)
-        ? parsed.radarProfile
-            .filter((r: any) => typeof r?.axis === 'string' && typeof r?.score === 'number')
-            .slice(0, 6)
-        : [],
-      interactiveControl:
-        parsed?.interactiveControl && typeof parsed.interactiveControl.min === 'number'
-          ? parsed.interactiveControl
-          : undefined,
-      concepts: Array.isArray(parsed?.concepts) ? parsed.concepts.slice(0, 4) : [],
-    };
-
-    writeCachedAnatomy(cleanId, result);
-    return result;
+    const html = await generateHtmlWithGroq(systemPrompt, paperContext);
+    writeCachedHtml(cleanId, html);
+    return html;
   } catch {
-    // Graceful paper-grounded fallback if rate-limited or JSON truncated — never fail UI
-    const fallback = buildFallbackAnatomy(paper, abstractText, sectionHeadings);
-    return fallback;
+    return buildFallbackVisualHtml(paper, abstractText, sectionHeadings);
   }
 }
