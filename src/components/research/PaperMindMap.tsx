@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Play, Pause, RotateCcw, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
 import type { ResearchPaperDeconstruction } from '../../data/researchPapers';
 
 interface MindNode {
@@ -16,14 +16,49 @@ interface MindNode {
 
 const BRANCH_META: Record<
   MindNode['branch'],
-  { color: string; bg: string; border: string; label: string }
+  { color: string; bg: string; border: string; soft: string; label: string }
 > = {
-  hub: { color: '#141210', bg: '#141210', border: '#E42B1A', label: 'Core Thesis' },
-  problem: { color: '#D97706', bg: '#FFFBEB', border: '#D97706', label: 'Bottleneck' },
-  mechanism: { color: '#E42B1A', bg: '#FEF2F2', border: '#E42B1A', label: 'Mechanism' },
-  architecture: { color: '#2563EB', bg: '#EFF6FF', border: '#2563EB', label: 'Architecture' },
-  impact: { color: '#15803D', bg: '#F0FDF4', border: '#15803D', label: 'Impact' },
+  hub: {
+    color: '#E42B1A',
+    bg: '#141210',
+    border: '#E42B1A',
+    soft: 'rgba(228,43,26,0.14)',
+    label: 'Core Thesis',
+  },
+  problem: {
+    color: '#D97706',
+    bg: '#FFFDF7',
+    border: '#E5A93B',
+    soft: 'rgba(217,119,6,0.12)',
+    label: 'Bottleneck',
+  },
+  mechanism: {
+    color: '#E42B1A',
+    bg: '#FFF9F8',
+    border: '#EA6B5E',
+    soft: 'rgba(228,43,26,0.12)',
+    label: 'Mechanism',
+  },
+  architecture: {
+    color: '#2563EB',
+    bg: '#F8FAFF',
+    border: '#6091F4',
+    soft: 'rgba(37,99,235,0.12)',
+    label: 'Architecture',
+  },
+  impact: {
+    color: '#15803D',
+    bg: '#F7FDF9',
+    border: '#49A96D',
+    soft: 'rgba(21,128,61,0.12)',
+    label: 'Impact',
+  },
 };
+
+function trimText(str: string | undefined, max: number): string {
+  if (!str) return '';
+  return str.length > max ? str.slice(0, max - 1).trimEnd() + '…' : str;
+}
 
 function buildPaperMindMap(paper: ResearchPaperDeconstruction): MindNode[] {
   const byId: Record<string, Partial<Record<string, { label: string; detail: string; stat?: string }>>> = {
@@ -78,8 +113,10 @@ function buildPaperMindMap(paper: ResearchPaperDeconstruction): MindNode[] {
   };
 
   const spec = byId[paper.id] || {};
-  const shortTitle = paper.title.split(':')[0].slice(0, 26);
+  const shortTitle = trimText(paper.title.split(':')[0], 24);
+  const shortMetric = trimText(paper.metricBadge, 22);
 
+  // Zero-overlap spacious radial layout (1040 x 580)
   return [
     {
       id: 'hub',
@@ -88,11 +125,10 @@ function buildPaperMindMap(paper: ResearchPaperDeconstruction): MindNode[] {
       kicker: paper.arxivId,
       label: shortTitle,
       detail: paper.abstractTLDR,
-      stat: paper.metricBadge,
-      x: 450,
-      y: 260,
+      stat: shortMetric,
+      x: 520,
+      y: 290,
     },
-    // Branch 1: Problem (Top Left)
     {
       id: 'problem',
       parentId: 'hub',
@@ -100,8 +136,8 @@ function buildPaperMindMap(paper: ResearchPaperDeconstruction): MindNode[] {
       kicker: '01 · BOTTLENECK',
       label: 'Prior Limitation',
       detail: paper.coreIdea,
-      x: 205,
-      y: 120,
+      x: 285,
+      y: 165,
     },
     {
       id: 'p1',
@@ -111,10 +147,9 @@ function buildPaperMindMap(paper: ResearchPaperDeconstruction): MindNode[] {
       label: spec.p1?.label || 'Scaling Constraint',
       detail: spec.p1?.detail || paper.coreIdea,
       stat: spec.p1?.stat,
-      x: 75,
-      y: 72,
+      x: 102,
+      y: 86,
     },
-    // Branch 2: Mechanism (Top Right)
     {
       id: 'mechanism',
       parentId: 'hub',
@@ -122,8 +157,8 @@ function buildPaperMindMap(paper: ResearchPaperDeconstruction): MindNode[] {
       kicker: '02 · MECHANISM',
       label: 'Core Innovation',
       detail: paper.abstractTLDR,
-      x: 695,
-      y: 120,
+      x: 755,
+      y: 165,
     },
     {
       id: 'm1',
@@ -133,8 +168,8 @@ function buildPaperMindMap(paper: ResearchPaperDeconstruction): MindNode[] {
       label: spec.m1?.label || 'Primary Method',
       detail: spec.m1?.detail || paper.coreIdea,
       stat: spec.m1?.stat,
-      x: 825,
-      y: 66,
+      x: 938,
+      y: 80,
     },
     {
       id: 'm2',
@@ -144,10 +179,9 @@ function buildPaperMindMap(paper: ResearchPaperDeconstruction): MindNode[] {
       label: spec.m2?.label || 'Secondary Mechanism',
       detail: spec.m2?.detail || paper.abstractTLDR,
       stat: spec.m2?.stat,
-      x: 825,
-      y: 162,
+      x: 938,
+      y: 204,
     },
-    // Branch 3: Architecture (Bottom Left)
     {
       id: 'architecture',
       parentId: 'hub',
@@ -155,8 +189,8 @@ function buildPaperMindMap(paper: ResearchPaperDeconstruction): MindNode[] {
       kicker: '03 · ARCHITECTURE',
       label: 'System Design',
       detail: `${paper.category} architecture engineered by ${paper.authors}.`,
-      x: 205,
-      y: 400,
+      x: 285,
+      y: 415,
     },
     {
       id: 'a1',
@@ -166,8 +200,8 @@ function buildPaperMindMap(paper: ResearchPaperDeconstruction): MindNode[] {
       label: spec.a1?.label || 'Core Module',
       detail: spec.a1?.detail || paper.coreIdea,
       stat: spec.a1?.stat,
-      x: 75,
-      y: 356,
+      x: 102,
+      y: 366,
     },
     {
       id: 'a2',
@@ -177,10 +211,9 @@ function buildPaperMindMap(paper: ResearchPaperDeconstruction): MindNode[] {
       label: spec.a2?.label || 'Precision / Scale',
       detail: spec.a2?.detail || paper.abstractTLDR,
       stat: spec.a2?.stat,
-      x: 75,
-      y: 452,
+      x: 102,
+      y: 490,
     },
-    // Branch 4: Impact (Bottom Right)
     {
       id: 'impact',
       parentId: 'hub',
@@ -188,20 +221,20 @@ function buildPaperMindMap(paper: ResearchPaperDeconstruction): MindNode[] {
       kicker: '04 · IMPACT',
       label: 'Measured Results',
       detail: `${paper.metricBadge} — verified in ${paper.arxivId} (${paper.date}).`,
-      stat: paper.metricBadge,
-      x: 695,
-      y: 400,
+      stat: shortMetric,
+      x: 755,
+      y: 415,
     },
     {
       id: 'i1',
       parentId: 'impact',
       branch: 'impact',
       kicker: 'BENCHMARK',
-      label: spec.i1?.label || paper.metricBadge.split('·')[0].trim(),
+      label: spec.i1?.label || trimText(paper.metricBadge.split('·')[0].trim(), 20),
       detail: spec.i1?.detail || paper.abstractTLDR,
       stat: spec.i1?.stat || paper.date,
-      x: 825,
-      y: 432,
+      x: 938,
+      y: 482,
     },
   ];
 }
@@ -209,6 +242,7 @@ function buildPaperMindMap(paper: ResearchPaperDeconstruction): MindNode[] {
 export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) {
   const nodes = useMemo(() => buildPaperMindMap(paper), [paper]);
   const [selectedId, setSelectedId] = useState<string>('hub');
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [branchFilter, setBranchFilter] = useState<'all' | MindNode['branch']>('all');
   const [tourPlaying, setTourPlaying] = useState(false);
   const [zoom, setZoom] = useState<1 | 1.2>(1);
@@ -217,6 +251,7 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
 
   useEffect(() => {
     setSelectedId('hub');
+    setHoveredId(null);
     setTourPlaying(false);
     setBranchFilter('all');
   }, [paper.id]);
@@ -233,9 +268,10 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
   }, [tourPlaying]);
 
   const nodeMap = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
-  const selectedNode = nodeMap.get(selectedId) || nodes[0];
+  const activeId = hoveredId || selectedId;
+  const selectedNode = nodeMap.get(activeId) || nodes[0];
+  const stepIdx = Math.max(0, tourOrder.indexOf(selectedNode.id));
 
-  // Ancestor chain for highlighting path from hub -> selectedNode
   const activeChain = useMemo(() => {
     const chain = new Set<string>();
     let curr: MindNode | undefined = selectedNode;
@@ -246,8 +282,14 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
     return chain;
   }, [selectedNode, nodeMap]);
 
+  const stepBy = (delta: number) => {
+    setTourPlaying(false);
+    const next = (stepIdx + delta + tourOrder.length) % tourOrder.length;
+    setSelectedId(tourOrder[next]);
+  };
+
   return (
-    <div className="rounded-lg border border-[#CEC5B3] bg-[#F7F3EA] p-4 sm:p-6">
+    <div className="rounded-xl border border-[#CEC5B3] bg-[#F7F3EA] p-4 sm:p-6 shadow-sm">
       {/* Header + Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-[#D4CCB9]">
         <div>
@@ -261,7 +303,6 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Guided Walkthrough Toggle */}
           <button
             type="button"
             onClick={() => setTourPlaying((v) => !v)}
@@ -275,7 +316,6 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
             <span>{tourPlaying ? 'Pause Tour' : 'Guided Tour'}</span>
           </button>
 
-          {/* Branch Filters */}
           {(['all', 'problem', 'mechanism', 'architecture', 'impact'] as const).map((b) => (
             <button
               key={b}
@@ -305,6 +345,7 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
             type="button"
             onClick={() => {
               setSelectedId('hub');
+              setHoveredId(null);
               setBranchFilter('all');
               setTourPlaying(false);
               setZoom(1);
@@ -317,27 +358,31 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
         </div>
       </div>
 
-      {/* Main Split: Interactive SVG Mind-Map + Live Node Inspector */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
-        <div className="xl:col-span-8 rounded-lg border border-[#D4CCB9] bg-[#FAF7F0] overflow-auto">
+      {/* Main Split: Zero-Overlap SVG Mind-Map + Editorial Inspector */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+        <div className="xl:col-span-8 rounded-xl border border-[#D4CCB9] bg-[#FAF7F0] overflow-auto">
           <svg
-            viewBox="0 0 900 520"
-            className="w-full h-auto min-w-[660px] transition-transform duration-300 origin-center select-none"
+            viewBox="0 0 1040 580"
+            className="w-full h-auto min-w-[700px] transition-transform duration-300 origin-center select-none"
             style={{ transform: `scale(${zoom})` }}
           >
             <defs>
-              <pattern id="mmGrid" width="26" height="26" patternUnits="userSpaceOnUse">
-                <path
-                  d="M 26 0 L 0 0 0 26"
-                  fill="none"
-                  stroke="rgba(180, 168, 148, 0.22)"
-                  strokeWidth="0.7"
-                />
+              <pattern id="mmDots" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="12" cy="12" r="0.9" fill="rgba(160, 148, 128, 0.32)" />
               </pattern>
+              <radialGradient id="hubHalo" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="rgba(228,43,26,0.16)" />
+                <stop offset="100%" stopColor="rgba(228,43,26,0)" />
+              </radialGradient>
+              <filter id="cardDrop" x="-12%" y="-12%" width="124%" height="130%">
+                <feDropShadow dx="0" dy="4" stdDeviation="5" floodColor="#141210" floodOpacity="0.1" />
+              </filter>
             </defs>
-            <rect width="900" height="520" fill="url(#mmGrid)" />
 
-            {/* Curved Bezier Connections + Animated Traveling Pulses */}
+            <rect width="1040" height="580" fill="url(#mmDots)" />
+            <circle cx="520" cy="290" r="175" fill="url(#hubHalo)" />
+
+            {/* Smooth Cubic Bezier Connections + Terminal Dots + Signal Pulses */}
             {nodes.map((node) => {
               if (!node.parentId) return null;
               const parent = nodeMap.get(node.parentId);
@@ -350,33 +395,33 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
               const d = `M ${parent.x} ${parent.y} C ${midX} ${parent.y}, ${midX} ${node.y}, ${node.x} ${node.y}`;
 
               return (
-                <g key={`edge-${node.id}`} style={{ opacity: isBranchVisible ? 1 : 0.18 }}>
+                <g key={`edge-${node.id}`} style={{ opacity: isBranchVisible ? 1 : 0.16 }}>
                   <path
                     d={d}
                     fill="none"
-                    stroke={isLit ? meta.color : '#BFB6A6'}
-                    strokeWidth={isLit ? 2.6 : 1.4}
-                    strokeDasharray={isLit ? undefined : '4 3'}
+                    stroke={isLit ? meta.color : '#C9C0B0'}
+                    strokeWidth={isLit ? 2.6 : 1.5}
+                    strokeDasharray={isLit ? undefined : '5 4'}
                   />
                   {isLit && (
-                    <circle r="4" fill={meta.color}>
-                      <animateMotion dur="1.6s" repeatCount="indefinite" path={d} />
+                    <circle r="4.2" fill={meta.color}>
+                      <animateMotion dur="1.5s" repeatCount="indefinite" path={d} />
                     </circle>
                   )}
                 </g>
               );
             })}
 
-            {/* Interactive Nodes */}
+            {/* Polished Capsule & Card Nodes (Zero Overlap) */}
             {nodes.map((node) => {
               const isHub = node.branch === 'hub';
-              const isSelected = node.id === selectedId;
+              const isSelected = node.id === selectedNode.id;
               const isChain = activeChain.has(node.id);
               const isBranchVisible = branchFilter === 'all' || isHub || node.branch === branchFilter;
               const meta = BRANCH_META[node.branch];
 
-              const w = isHub ? 190 : 146;
-              const h = isHub ? 78 : 58;
+              const w = isHub ? 210 : 164;
+              const h = isHub ? 86 : 64;
               const x = node.x - w / 2;
               const y = node.y - h / 2;
 
@@ -384,7 +429,10 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
                 <g
                   key={node.id}
                   className="cursor-pointer"
-                  style={{ opacity: isBranchVisible ? (isChain || branchFilter !== 'all' ? 1 : 0.72) : 0.2 }}
+                  filter="url(#cardDrop)"
+                  style={{ opacity: isBranchVisible ? (isChain || branchFilter !== 'all' ? 1 : 0.78) : 0.18 }}
+                  onMouseEnter={() => setHoveredId(node.id)}
+                  onMouseLeave={() => setHoveredId(null)}
                   onClick={() => {
                     setTourPlaying(false);
                     setSelectedId(node.id);
@@ -392,12 +440,12 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
                 >
                   {isSelected && (
                     <rect
-                      x={x - 4}
-                      y={y - 4}
-                      width={w + 8}
-                      height={h + 8}
-                      rx={isHub ? 14 : 10}
-                      fill="none"
+                      x={x - 5}
+                      y={y - 5}
+                      width={w + 10}
+                      height={h + 10}
+                      rx={isHub ? 17 : 13}
+                      fill={meta.soft}
                       stroke={meta.color}
                       strokeWidth="1.5"
                       strokeDasharray="4 3"
@@ -408,14 +456,25 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
                     y={y}
                     width={w}
                     height={h}
-                    rx={isHub ? 10 : 7}
+                    rx={isHub ? 12 : 9}
                     fill={isHub || isSelected ? '#141210' : meta.bg}
                     stroke={isSelected ? meta.color : meta.border}
-                    strokeWidth={isSelected ? 2.2 : 1.3}
+                    strokeWidth={isSelected ? 2.2 : 1.4}
                   />
+                  {/* Left color accent strip on non-hub cards */}
+                  {!isHub && (
+                    <rect
+                      x={x + 1}
+                      y={y + 8}
+                      width="3.5"
+                      height={h - 16}
+                      rx="2"
+                      fill={meta.color}
+                    />
+                  )}
                   <text
                     x={node.x}
-                    y={y + (isHub ? 23 : 19)}
+                    y={y + (isHub ? 24 : 20)}
                     textAnchor="middle"
                     fontSize="8.5"
                     fontFamily="monospace"
@@ -426,25 +485,25 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
                   </text>
                   <text
                     x={node.x}
-                    y={y + (isHub ? 44 : 37)}
+                    y={y + (isHub ? 47 : 39)}
                     textAnchor="middle"
-                    fontSize={isHub ? '13' : '11'}
+                    fontSize={isHub ? '13.5' : '11.5'}
                     fontFamily="Georgia, serif"
                     fontWeight="700"
                     fill={isHub || isSelected ? '#F6F1E6' : '#141210'}
                   >
-                    {node.label.length > 20 ? node.label.slice(0, 19) + '…' : node.label}
+                    {trimText(node.label, isHub ? 24 : 21)}
                   </text>
                   {node.stat && (
                     <text
                       x={node.x}
-                      y={y + (isHub ? 62 : 50)}
+                      y={y + (isHub ? 67 : 54)}
                       textAnchor="middle"
                       fontSize="8.5"
                       fontFamily="monospace"
                       fill={isHub || isSelected ? '#D6CFC2' : '#5C5447'}
                     >
-                      {node.stat}
+                      {trimText(node.stat, 22)}
                     </text>
                   )}
                 </g>
@@ -454,7 +513,10 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
         </div>
 
         {/* Live Node Inspector Card */}
-        <div className="xl:col-span-4 rounded-lg border border-[#D4CCB9] bg-white p-5 flex flex-col justify-between">
+        <div
+          className="xl:col-span-4 rounded-xl border border-[#D4CCB9] bg-white p-5 flex flex-col justify-between shadow-xs"
+          style={{ borderTop: `4px solid ${BRANCH_META[selectedNode.branch].color}` }}
+        >
           <div>
             <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E5DFD3]">
               <span
@@ -463,6 +525,15 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
               >
                 {selectedNode.kicker}
               </span>
+              <span className="font-mono text-[10px] text-[#6B6254]">
+                Node {stepIdx + 1} / {tourOrder.length}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 mb-2.5">
+              <h4 className="font-serif text-xl font-bold text-[#141210]">
+                {selectedNode.label}
+              </h4>
               {selectedNode.stat && (
                 <span className="font-mono text-[10px] px-2 py-0.5 rounded-xs bg-[#EFEAE0] text-[#141210] font-semibold">
                   {selectedNode.stat}
@@ -470,18 +541,31 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
               )}
             </div>
 
-            <h4 className="font-serif text-xl font-bold text-[#141210] mb-2.5">
-              {selectedNode.label}
-            </h4>
             <p className="font-serif text-[14px] leading-relaxed text-[#2C2822]">
               {selectedNode.detail}
             </p>
           </div>
 
-          <div className="mt-6 pt-4 border-t border-[#E5DFD3] space-y-2">
-            <div className="font-mono text-[9.5px] uppercase tracking-wider text-[#6B6254]">
-              Walkthrough Sequence
+          <div className="mt-6 pt-4 border-t border-[#E5DFD3] space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => stepBy(-1)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[#FAF7F0] hover:bg-[#EFEAE0] border border-[#D4CCB9] font-mono text-[10px] uppercase tracking-wider text-[#141210] transition cursor-pointer"
+              >
+                <ChevronLeft size={12} />
+                <span>Prev</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => stepBy(1)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-[#141210] hover:bg-[#2C2822] font-mono text-[10px] uppercase tracking-wider text-[#F6F1E6] transition cursor-pointer"
+              >
+                <span>Next Node</span>
+                <ChevronRight size={12} />
+              </button>
             </div>
+
             <div className="flex flex-wrap gap-1.5">
               {['hub', 'problem', 'mechanism', 'architecture', 'impact'].map((id) => {
                 const n = nodeMap.get(id);
@@ -495,7 +579,7 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
                       setSelectedId(id);
                     }}
                     className={`px-2 py-1 rounded-[4px] font-mono text-[9.5px] uppercase border transition cursor-pointer ${
-                      selectedId === id || activeChain.has(id)
+                      selectedNode.id === id || activeChain.has(id)
                         ? 'bg-[#141210] text-[#F6F1E6] border-[#141210]'
                         : 'bg-[#FAF7F0] text-[#5C5447] border-[#D4CCB9]'
                     }`}
