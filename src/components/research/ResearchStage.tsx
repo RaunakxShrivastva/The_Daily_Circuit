@@ -521,7 +521,7 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
       <section
         id="research-pdf-reader"
         ref={pdfSectionRef}
-        className="w-full min-h-screen bg-[#EFEAE0] text-[#151310] border-t border-[#D4CCB9] px-4 sm:px-8 py-12"
+        className="relative z-30 w-full min-h-screen bg-[#EFEAE0] text-[#151310] border-t border-[#D4CCB9] px-4 sm:px-8 py-16"
       >
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-wrap items-start justify-between gap-4 pb-4 mb-5 border-b border-[#D4CCB9]">
