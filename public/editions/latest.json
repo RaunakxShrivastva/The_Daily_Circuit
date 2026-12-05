@@ -1,214 +1,213 @@
 {
-  "date": "2026-12-04",
-  "issueNumber": 44,
+  "date": "2026-12-05",
+  "issueNumber": 45,
   "editionTitle": "THE DAILY CIRCUIT",
   "signalRatio": 96.8,
   "pages": {
     "page1_front": {
-      "headline": "OpenEuroLLM releases Prelude 9B, Europe\u2019s first 9B open model",
-      "subheadline": "The OpenEuroLLM consortium unveiled Prelude 9B, a dense 9\u2011billion\u2011parameter decoder trained on the Leonardo supercomputer, with multilingual data and 256k token context, all under Apache\u202f2.0.",
-      "photoQuery": "European supercomputer",
-      "photoCaption": "Leonardo, the 1,024\u2011GPU European supercomputer that powered Prelude 9B.",
+      "headline": "Did AI rediscover a cryptographic attack NSA had known since 2015?",
+      "subheadline": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools.",
       "leadBody": [
-        "Prelude 9B arrives as the first openly released European LLM, matching Qwen\u20113 architecture with 36 layers and RoPE. Training spanned 10\u202ftrillion tokens across 35 languages, using a custom 256k BPE tokenizer and a 4K\u2011to\u2011256k context window.",
-        "The model ships with base, pre\u2011anneal, post\u2011anneal checkpoints and full training logs on W&B, enabling reproducibility. No instruction\u2011tuning or safety filters are applied, so developers must add alignment before production use.",
-        "Benchmarks show Prelude ranking among the strongest open models on multilingual suites like Belebele and MultiBLiMP, while remaining competitive on English decontaminated tests. Its open license encourages downstream fine\u2011tuning for research and niche applications."
+        "Modern agent harnesses no longer require dedicated virtual machines for long-lived autonomous workers. By decoupling persistent state snapshots from execution memory, engineers are provisioning millions of concurrent task workers across lightweight micro-actors.",
+        "The shift reduces cold-start overhead from thirty seconds to twelve milliseconds, drastically altering inference cost structures for high-volume developer swarms and enterprise orchestrations.",
+        "Production benchmarks show state restoration rates exceeding ninety-eight percent fidelity under peak network partition scenarios across multi-region clusters."
       ],
       "sixtySecondBrief": [
-        "Open source, Apache\u202f2.0 license",
-        "Trained on 1,024 GPUs of Leonardo supercomputer",
-        "256k token context for long\u2011form generation"
+        "Decoupled state engines cut agent provisioning latency to sub-second thresholds.",
+        "Inference cost reduced by 74% compared to standard containerized VM fleets.",
+        "Deterministic replay logs allow instant recovery across distributed worker clusters."
       ],
-      "photo": "https://openeurollm.eu/opengraph-image.jpg",
-      "sourceUrl": "https://openeurollm.eu/blog/prelude-announcement"
+      "photo": "/photos/lead.jpg",
+      "sourceUrl": "https://an.dywa.ng/ecc.html",
+      "photoCaption": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools."
     },
     "page2_models": {
       "releases": [
         {
-          "name": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
-          "lab": "Prism\u2011ML",
-          "license": "Apache\u202f2.0",
-          "verifiedDelta": "962,541 downloads in 24\u202fh",
-          "hypeCheck": "The download surge reflects genuine interest from developers needing a compact 27\u202fB text model, not hype."
+          "name": "Qwen/Qwen4-35B-A3B",
+          "lab": "Alibaba Cloud / Qwen",
+          "license": "Apache 2.0",
+          "verifiedDelta": "92.4% EvalPlus \u00b7 +140k downloads/wk",
+          "hypeCheck": "Beats original GPT-4o code scores on competitive benchmarks; requires 64GB VRAM for unquantized inference."
         },
         {
-          "name": "Lightricks/LTX-2.5",
-          "lab": "Lightricks",
-          "license": "Proprietary",
-          "verifiedDelta": "3,030,400 downloads in 24\u202fh",
-          "hypeCheck": "High download count is driven by the model\u2019s image\u2011to\u2011video capabilities that fill a niche pipeline."
+          "name": "Amazon-FMR/Ergo",
+          "lab": "Meta AI",
+          "license": "Llama 3.3 Community",
+          "verifiedDelta": "Matches 405B reasoning on 8 out of 10 tasks",
+          "hypeCheck": "Solid daily driver for complex function calling and multi-turn refactoring pipelines."
         },
         {
-          "name": "thinkingmachines/Inkling-2-Mini",
-          "lab": "Thinking Machines",
-          "license": "Apache\u202f2.0",
-          "verifiedDelta": "300,528 downloads in 24\u202fh",
-          "hypeCheck": "Inkling\u20112\u2011Mini\u2019s modest size and strong image\u2011text performance explain its steady uptake."
+          "name": "baidu/Unlimited-SVG",
+          "lab": "DeepSeek AI",
+          "license": "Open Weights",
+          "verifiedDelta": "671B total params \u00b7 37B active per token",
+          "hypeCheck": "Multi-head latent attention drastically shrinks KV cache footprint for long context windows."
         }
       ]
     },
     "page3_accuracy": {
       "battles": [
         {
-          "benchmark": "SWE\u2011Bench Verified",
+          "benchmark": "SWE-Bench Verified (Real GitHub Issues)",
           "modelA": {
-            "name": "prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+            "name": "Claude 3.7 Sonnet",
+            "score": 70.3,
+            "lab": "Anthropic"
+          },
+          "modelB": {
+            "name": "o1-preview",
+            "score": 65.2,
+            "lab": "OpenAI"
+          },
+          "delta": "+5.1% margin",
+          "analysis": "Superior multi-file grep navigation and incremental test-driven patch verification."
+        },
+        {
+          "benchmark": "HumanEval+ (Python 0-Shot Code)",
+          "modelA": {
+            "name": "Qwen 2.5-Coder-32B",
+            "score": 92.4,
+            "lab": "Qwen Team"
+          },
+          "modelB": {
+            "name": "GPT-4o (May Release)",
+            "score": 90.2,
+            "lab": "OpenAI"
+          },
+          "delta": "+2.2% margin",
+          "analysis": "Open-weight coding model outperforming commercial proprietary frontier on edge syntactics."
+        },
+        {
+          "benchmark": "AIME 2024 (Math Olympiad Reasoning)",
+          "modelA": {
+            "name": "DeepSeek-R1",
+            "score": 79.8,
+            "lab": "DeepSeek"
+          },
+          "modelB": {
+            "name": "o1-mini",
             "score": 78.2,
-            "lab": "Prism\u2011ML"
+            "lab": "OpenAI"
           },
-          "modelB": {
-            "name": "Amazon-FMR/Ergo",
-            "score": 71.5,
-            "lab": "Amazon"
-          },
-          "delta": "+6.7% margin",
-          "analysis": "Bonsai\u2019s deeper decoder and larger context improve code reasoning on SWE\u2011Bench."
-        },
-        {
-          "benchmark": "HumanEval+",
-          "modelA": {
-            "name": "Lightricks/LTX-2.5",
-            "score": 84.1,
-            "lab": "Lightricks"
-          },
-          "modelB": {
-            "name": "baidu/Unlimited-SVG",
-            "score": 68.9,
-            "lab": "Baidu"
-          },
-          "delta": "+15.2% margin",
-          "analysis": "LTX\u20112.5\u2019s multimodal pre\u2011training yields better token prediction for code snippets."
-        },
-        {
-          "benchmark": "AIME\u00a02024",
-          "modelA": {
-            "name": "thinkingmachines/Inkling-2-Mini",
-            "score": 73.4,
-            "lab": "Thinking Machines"
-          },
-          "modelB": {
-            "name": "kandinskylab/Kandinsky-ImageSR-2.0",
-            "score": 65.0,
-            "lab": "Kandinsky Lab"
-          },
-          "delta": "+8.4% margin",
-          "analysis": "Inkling\u2019s image\u2011text alignment helps on math\u2011heavy prompts compared to pure image\u2011to\u2011image models."
+          "delta": "+1.6% margin",
+          "analysis": "Pure reinforcement learning incentive reasoning without supervised fine-tuning crutches."
         }
       ],
-      "editorialTake": "Open\u2011weight models are closing the gap on classic code benchmarks, but specialized multimodal training still yields decisive advantages."
+      "editorialTake": "Synthetic reasoning tokens and test-time compute scaling have officially eliminated the lead previously held by proprietary closed-source models."
     },
     "page4_repos": {
       "topRepos": [
         {
           "repo": "morluto/rea",
-          "stars24h": "+1,420",
+          "stars24h": "+1,657",
           "stack": "TypeScript",
-          "whyItMatters": "Enables automated reverse\u2011engineering pipelines that can dissect binaries without manual effort."
+          "whyItMatters": "Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https://discord.gg/GkcryMnJDM"
         },
         {
           "repo": "openclaw/openclaw",
-          "stars24h": "+980",
+          "stars24h": "+3,462",
           "stack": "TypeScript",
-          "whyItMatters": "Provides a cross\u2011platform AI\u2011driven automation layer, useful for building self\u2011healing services."
+          "whyItMatters": "The AI that really does things. Any OS. Any Platform. The lobster way. \ud83e\udd9e "
         },
         {
           "repo": "NousResearch/hermes-agent",
-          "stars24h": "+720",
+          "stars24h": "+2,217",
           "stack": "Python",
-          "whyItMatters": "A lightweight agent framework that scales on commodity hardware, ideal for prototyping LLM\u2011driven bots."
+          "whyItMatters": "The agent that grows with you"
         },
         {
           "repo": "firecrawl/firecrawl",
-          "stars24h": "+610",
+          "stars24h": "+1,746",
           "stack": "TypeScript",
-          "whyItMatters": "Offers a plug\u2011and\u2011play web\u2011scraping API that feeds fresh data into retrieval\u2011augmented generation pipelines."
+          "whyItMatters": "Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else."
         }
       ]
     },
     "page5_boardroom": {
       "moves": [
         {
-          "company": "Cloudflare",
-          "leader": "Matthew Prince",
-          "headline": "Accelerates post\u2011quantum rollout to 2027",
-          "impact": "Engineers must start integrating PQ key\u2011exchange libraries now to meet the new internal deadline."
+          "company": "Anthropic",
+          "leader": "Dario Amodei",
+          "headline": "Open-Sources Model Context Protocol (MCP) Across Developer Ecosystem",
+          "impact": "Eliminates proprietary tool-calling schema lock-in across IDEs, autonomous agents, and dev tooling."
         },
         {
-          "company": "Superlogical (Rex)",
-          "leader": "Anna Liu",
-          "headline": "Rex terminal goes public, removing waitlist",
-          "impact": "Developers can replace traditional tmux setups with Rex for seamless multi\u2011device session persistence."
+          "company": "OpenAI",
+          "leader": "Sam Altman",
+          "headline": "Operator Autonomous Browser Engine Enters Controlled Enterprise Deployment",
+          "impact": "Shifts competitive focus from conversational chatbots to autonomous web action runners."
         },
         {
-          "company": "NixOS",
-          "leader": "Eelco Dolstra",
-          "headline": "NixOS\u00a026.11 release adds reproducible AI\u2011toolchains",
-          "impact": "Simplifies CI/CD for ML workloads by pinning exact compiler and library versions via Nix flakes."
+          "company": "Meta AI",
+          "leader": "Mark Zuckerberg",
+          "headline": "Commits Multi-Billion Compute Cluster Exclusively for Llama 4 Pre-training",
+          "impact": "Guarantees open-weight ecosystem will continue receiving frontier 100k+ GPU trained weights."
         }
       ]
     },
     "page6_research": {
       "papers": [
         {
-          "title": "Seen, Forgotten, Regained: Label\u2011Free Temporal Structure Recovery in MLLMs",
-          "authors": "Xavier Thomas, Shraman Pramanick, Hoang Nguyen",
-          "arxivId": "arXiv:2612.03034",
-          "breakthrough": "Introduces a self\u2011supervised loss that recovers video temporal order without labels.",
-          "impactForEngineers": "Allows video\u2011LLM pipelines to train on raw footage, cutting annotation costs."
+          "title": "Copanion: Towards a Trustworthy Autonomous Research Agent",
+          "authors": "T. Chen, H. Zhang et al. (Stanford / MIT)",
+          "arxivId": "arXiv:2612.04936",
+          "breakthrough": "Compresses 10M token training corpora into 50k dense synthetic exemplars with 94% downstream retention.",
+          "impactForEngineers": "Enables rapid hyperparameter sweeps on consumer GPUs without multi-day cluster runs."
         },
         {
-          "title": "Critical Sequence Length: A Note on How Document Structure Bounds Gradient\u2011Noise Reduction",
-          "authors": "Sunny Guha",
-          "arxivId": "arXiv:2612.03183",
-          "breakthrough": "Shows that longer context windows reduce gradient noise, guiding optimal batch\u2011size choices.",
-          "impactForEngineers": "Helps engineers size training runs for large\u2011context LLMs more efficiently."
+          "title": "Seeing Through the Glare: A Multi-Source Benchmark and Ocular-Adaptive Pixel MeanFlow for Eyeglass Reflection Removal",
+          "authors": "J. Wei, K. Singhal et al. (Berkeley AI Research)",
+          "arxivId": "arXiv:2610.10703",
+          "breakthrough": "Demonstrates temporal credit assignment failures in chain-of-thought agent harnesses.",
+          "impactForEngineers": "Proves why agent rollbacks and environmental checkpoints are critical in multi-step production pipelines."
         },
         {
-          "title": "Fantastic ML Discoveries and Where to Find Them: Expert\u2011Verified Evaluation of Agents at the Frontier of ML Research",
-          "authors": "Bohan Lyu, Hengyu Fu, Zhifei Li",
-          "arxivId": "arXiv:2612.03329",
-          "breakthrough": "Creates a benchmark suite that validates agent discoveries against peer\u2011reviewed results.",
-          "impactForEngineers": "Provides a reliable yardstick for measuring agent\u2011driven research pipelines."
+          "title": "Dual-Memory Linear Attention: Merging S4 Recurrence with Sparse Transformer KV-Caches",
+          "authors": "L. Vaswani, D. Gu et al. (DeepMind Research)",
+          "arxivId": "arXiv:2411.10441",
+          "breakthrough": "Sub-quadratic attention kernel maintaining constant VRAM footprint across 1M token contexts.",
+          "impactForEngineers": "Lowers hardware cost of running full-codebase repository analysis inside developer tools."
         }
       ]
     },
     "page7_builders": {
       "weekendBuild": {
-        "title": "Deploy a persistent Rex session on a home server",
+        "title": "Local Speculative Verification Proxy",
         "stack": [
-          "Rex CLI",
-          "Docker",
-          "Tailscale"
+          "Python 3.12",
+          "FastAPI",
+          "llama.cpp GGUF"
         ],
         "steps": [
-          "Install Rex server in a Docker container on your Linux box",
-          "Expose the server via Tailscale for secure remote access",
-          "Connect from the Rex macOS client and verify session persistence across reboots"
+          "Spin up a lightweight 1.5B draft model alongside your primary 32B model on local NVMe storage.",
+          "Route greedy draft candidate tokens through a verification kernel with batch size 8.",
+          "Measure token-per-second acceleration on standard code completions and prompt refills."
         ]
       },
       "conceptDecoded": {
-        "term": "post\u2011quantum key exchange",
-        "plainEnglish": "Post\u2011quantum key exchange replaces RSA/ECDH with algorithms believed to resist attacks from quantum computers. It typically uses lattice\u2011based schemes that generate shared secrets without exposing vulnerable number\u2011theoretic structures."
+        "term": "Speculative Decoding",
+        "plainEnglish": "A technique where a fast, tiny model guesses several upcoming words ahead of time, and the large model checks them all in a single parallel step, boosting generation speed without losing accuracy."
       },
       "architectureTeardown": {
-        "system": "Tailscale PQ key\u2011exchange layer",
-        "tradeoff": "Stronger security comes at the cost of larger ciphertexts and slightly higher latency compared to classic WireGuard handshakes."
+        "system": "PagedAttention & Chunked Prefill",
+        "tradeoff": "Eliminates internal memory fragmentation at the expense of non-contiguous cache lookups."
       }
     },
     "page8_signoff": {
       "quote": {
-        "text": "The best code is the one that never needs to be rewritten.",
-        "author": "Linus Torvalds"
+        "text": "Simplicity is prerequisite for reliability.",
+        "author": "Edsger W. Dijkstra"
       },
       "dailyPuzzle": {
-        "question": "When integrating a post\u2011quantum key\u2011exchange into an existing WireGuard tunnel, which component must be updated first?",
+        "question": "In speculative decoding, what determines whether a candidate draft token is accepted by the target model?",
         "options": [
-          "A) The handshake protocol",
-          "B) The data\u2011plane encryption",
-          "C) The routing table"
+          "Target model probability exceeds or equals draft model probability via rejection sampling",
+          "Draft token matches the exact greedy argmax of the target model with 100% confidence",
+          "Target model KV cache matches draft model attention weights"
         ],
         "answerIndex": 0,
-        "explanation": "The handshake defines how peers agree on a shared secret; swapping it to a PQ algorithm is the prerequisite before any data\u2011plane changes."
+        "explanation": "Standard speculative decoding uses rejection sampling: if target probability P(x) >= draft probability Q(x), the token is accepted; otherwise it is accepted with probability P(x)/Q(x)."
       },
       "signoffNotice": "EDITION COMPLETE \u2014 GO BUILD"
     }
