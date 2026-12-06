@@ -2,6 +2,7 @@ import type { StudioPaper } from './researchStudioPapers';
 
 export interface SandboxParam {
   label: string;
+  hint: string;
   min: number;
   max: number;
   step: number;
@@ -31,6 +32,8 @@ export interface CodeBlockMapping {
 export interface PaperSandboxConfig {
   equation: string;
   equationNote: string;
+  responseTitle: string;
+  responseSubtitle: string;
   paramA: SandboxParam;
   paramB: SandboxParam;
   compute: (a: number, b: number) => SandboxMetrics;
@@ -46,8 +49,26 @@ export function getPaperSandboxConfig(paper: StudioPaper): PaperSandboxConfig {
       return {
         equation: 'A_i = (r_i − mean({r_1..r_G})) / (std({r_1..r_G}) + ε)   |   L_GRPO = E[min(ρ_i A_i, clip(ρ_i) A_i) − β·D_KL]',
         equationNote: 'Group-relative advantage eliminates the separate Critic model, cutting RL memory ~50%.',
-        paramA: { label: 'GROUP SIZE (G)', min: 2, max: 16, step: 1, defaultValue: 8, unit: 'rollouts' },
-        paramB: { label: 'KL PENALTY (β)', min: 0.01, max: 0.2, step: 0.01, defaultValue: 0.04, unit: '' },
+        responseTitle: 'GRPO ADVANTAGE ACROSS REASONING ROLLOUTS',
+        responseSubtitle: 'Each bar is one sampled <think> attempt (o₁..o₈) scored relative to the group average.',
+        paramA: {
+          label: 'GROUP SIZE (G)',
+          hint: 'Number of parallel reasoning attempts sampled per prompt',
+          min: 2,
+          max: 16,
+          step: 1,
+          defaultValue: 8,
+          unit: 'rollouts',
+        },
+        paramB: {
+          label: 'KL PENALTY (β)',
+          hint: 'Prevents the RL policy from drifting too far from the base model',
+          min: 0.01,
+          max: 0.2,
+          step: 0.01,
+          defaultValue: 0.04,
+          unit: '',
+        },
         compute: (g, beta) => {
           const baseRewards = [1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1];
           const slice = baseRewards.slice(0, Math.round(g));
@@ -102,8 +123,26 @@ export function getPaperSandboxConfig(paper: StudioPaper): PaperSandboxConfig {
       return {
         equation: "g'_i = s_i / Σ_{j∈TopK} s_j   (s_i = σ(u_t · e_i))   |   b_i ← b_i + γ · sign(load_avg − load_i)",
         equationNote: 'Dynamic bias b_i balances expert load without polluting the cross-entropy gradient.',
-        paramA: { label: 'ACTIVE TOP-K EXPERTS', min: 1, max: 16, step: 1, defaultValue: 8, unit: '/ 256' },
-        paramB: { label: 'BIAS UPDATE RATE (γ)', min: 0.001, max: 0.02, step: 0.001, defaultValue: 0.005, unit: '' },
+        responseTitle: 'MOE EXPERT ROUTING AFFINITY (TOP-K ACTIVE VS IDLE)',
+        responseSubtitle: 'Red bars are the Top-K experts selected for this token; gray experts stay idle.',
+        paramA: {
+          label: 'ACTIVE TOP-K EXPERTS',
+          hint: 'How many of the 256 experts activate per token (controls active FLOPs)',
+          min: 1,
+          max: 16,
+          step: 1,
+          defaultValue: 8,
+          unit: '/ 256',
+        },
+        paramB: {
+          label: 'BIAS UPDATE RATE (γ)',
+          hint: 'Speed of load-balancing bias adjustment without auxiliary loss',
+          min: 0.001,
+          max: 0.02,
+          step: 0.001,
+          defaultValue: 0.005,
+          unit: '',
+        },
         compute: (k, gamma) => {
           const activePct = ((k / 256) * 100).toFixed(1);
           const activeB = (256 * 0.009 + k * 4.2).toFixed(1);
@@ -157,10 +196,28 @@ export function getPaperSandboxConfig(paper: StudioPaper): PaperSandboxConfig {
       return {
         equation: 'Attention(Q, K, V) = softmax( (Q · K^T) / √d_k ) · V',
         equationNote: 'Scaling by 1/√d_k prevents large dot-products from saturating softmax into vanishing gradients.',
-        paramA: { label: 'HEAD DIM (d_k)', min: 16, max: 256, step: 16, defaultValue: 64, unit: 'dims' },
-        paramB: { label: 'TEMPERATURE (τ)', min: 0.4, max: 2.0, step: 0.1, defaultValue: 1.0, unit: '×' },
+        responseTitle: 'TOKEN ATTENTION WEIGHTS · SAMPLE: "The neural circuit attends to context"',
+        responseSubtitle: 'Shows how much attention % the query gives each word (token) as you change d_k or τ.',
+        paramA: {
+          label: 'HEAD DIM (d_k)',
+          hint: 'Size of each Q/K vector — larger d_k softens dot-product spikes via 1/√d_k',
+          min: 16,
+          max: 256,
+          step: 16,
+          defaultValue: 64,
+          unit: 'dims',
+        },
+        paramB: {
+          label: 'TEMPERATURE (τ)',
+          hint: 'Lower τ = sharp focus on 1 token; higher τ = spread attention evenly',
+          min: 0.4,
+          max: 2.0,
+          step: 0.1,
+          defaultValue: 1.0,
+          unit: '×',
+        },
         compute: (dk, tau) => {
-          const tokens = ['The', 'neural', 'circuit', 'attends', 'to', 'context'];
+          const tokens = ['"The"', '"neural"', '"circuit"', '"attends"', '"to"', '"context"'];
           const rawLogits = [1.1, 1.5, 2.0, 2.5, 2.9, 3.4];
           const scale = (1 / Math.sqrt(dk)) * (8 / tau);
           const exps = rawLogits.map((z) => Math.exp(z * scale));
@@ -208,8 +265,26 @@ export function getPaperSandboxConfig(paper: StudioPaper): PaperSandboxConfig {
       return {
         equation: 'm_new = max(m_old, max(S_ij))   |   l_new = e^(m_old − m_new) l_old + rowsum(e^(S_ij − m_new))',
         equationNote: 'Online softmax keeps tiles in fast on-chip SRAM so the N×N matrix never touches slow HBM.',
-        paramA: { label: 'SRAM TILE SIZE (B_c)', min: 32, max: 256, step: 32, defaultValue: 128, unit: 'cols' },
-        paramB: { label: 'SEQUENCE LENGTH (N)', min: 1024, max: 16384, step: 1024, defaultValue: 4096, unit: 'tok' },
+        responseTitle: 'HBM VS ON-CHIP SRAM FOOTPRINT & GPU UTILIZATION',
+        responseSubtitle: 'Compares standard O(N²) HBM allocation against tiled O(N) FlashAttention-2.',
+        paramA: {
+          label: 'SRAM TILE SIZE (B_c)',
+          hint: 'Key/Value block size loaded into ultra-fast on-chip GPU SRAM',
+          min: 32,
+          max: 256,
+          step: 32,
+          defaultValue: 128,
+          unit: 'cols',
+        },
+        paramB: {
+          label: 'SEQUENCE LENGTH (N)',
+          hint: 'Total context tokens — standard HBM grows quadratically (N²)',
+          min: 1024,
+          max: 16384,
+          step: 1024,
+          defaultValue: 4096,
+          unit: 'tok',
+        },
         compute: (tile, seq) => {
           const stdHbmMb = (seq * seq * 2) / (1024 * 1024);
           const flashHbmMb = (seq * 64 * 2) / (1024 * 1024);
@@ -267,8 +342,28 @@ export function getPaperSandboxConfig(paper: StudioPaper): PaperSandboxConfig {
         equationNote: isLora
           ? 'Freezing W_0 and training only low-rank A and B cuts trainable parameters by >99% with zero inference latency after merging.'
           : paper.coreInsight,
-        paramA: { label: 'LORA RANK (r)', min: 1, max: 64, step: 1, defaultValue: 8, unit: 'rank' },
-        paramB: { label: 'SCALING (α)', min: 4, max: 64, step: 4, defaultValue: 16, unit: 'alpha' },
+        responseTitle: isLora ? 'PARAMETER & ADAPTER SCALE COMPARISON' : 'MECHANISM PARAMETER RESPONSE',
+        responseSubtitle: isLora
+          ? 'Compares frozen full matrix W₀ (16.8M) against trainable low-rank matrices A & B.'
+          : 'Live parameter sensitivity across the paper’s core mechanism.',
+        paramA: {
+          label: 'LORA RANK (r)',
+          hint: 'Bottleneck rank of A and B — higher rank = more capacity & trainable params',
+          min: 1,
+          max: 64,
+          step: 1,
+          defaultValue: 8,
+          unit: 'rank',
+        },
+        paramB: {
+          label: 'SCALING (α)',
+          hint: 'Controls how strongly the LoRA adapter delta (α/r)·BA affects W₀',
+          min: 4,
+          max: 64,
+          step: 4,
+          defaultValue: 16,
+          unit: 'alpha',
+        },
         compute: (r, alpha) => {
           const d = 4096;
           const fullParams = d * d;

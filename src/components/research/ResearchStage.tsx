@@ -2648,6 +2648,9 @@ Return JSON with:
                             onChange={(e) => setSandboxParamA(Number(e.target.value))}
                             className="cad-slider w-full"
                           />
+                          <p className="text-[10.5px] text-muted leading-snug">
+                            {sandboxConfig.paramA.hint}
+                          </p>
                         </div>
 
                         <div className="p-3 rounded-xl surface-elevated border border-hairline space-y-2">
@@ -2668,13 +2671,21 @@ Return JSON with:
                             onChange={(e) => setSandboxParamB(Number(e.target.value))}
                             className="cad-slider w-full"
                           />
+                          <p className="text-[10.5px] text-muted leading-snug">
+                            {sandboxConfig.paramB.hint}
+                          </p>
                         </div>
                       </div>
 
                       {/* Live Computed Tensor / Distribution Bars */}
                       <div className="p-4 rounded-xl surface-elevated border border-hairline space-y-2.5">
-                        <div className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-muted">
-                          LIVE TENSOR / WEIGHT RESPONSE
+                        <div>
+                          <div className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-ink">
+                            {sandboxConfig.responseTitle}
+                          </div>
+                          <p className="text-[11px] text-muted mt-0.5">
+                            {sandboxConfig.responseSubtitle}
+                          </p>
                         </div>
                         <div className="space-y-2">
                           {sandboxMetrics.bars.map((bar) => (
