@@ -31,18 +31,26 @@ test.describe("The Daily Circuit — E2E Smoke Suite", () => {
     expect(errors).toEqual([]);
   });
 
-  test("Research Paper Circular 3D Gallery renders & opens inspector", async ({ page }) => {
+  test("Research Studio Gallery renders & opens full Paper Workspace", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
 
     await page.goto("/?mode=research", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(800);
 
-    await expect(page.getByText("Visual Paper Anatomy")).toBeVisible();
-    await page.locator("#research-gallery-ring").scrollIntoViewIfNeeded();
+    await expect(page.locator("#homeHero")).toBeVisible();
+    await page.locator("#gallerySection").scrollIntoViewIfNeeded();
     await expect(page.getByText("Research Paper Gallery")).toBeVisible();
-    const ringItems = page.locator("[data-ring-item]");
-    expect(await ringItems.count()).toBeGreaterThan(20);
+
+    const cards = page.locator("#gallerySection article");
+    expect(await cards.count()).toBeGreaterThanOrEqual(5);
+    await cards.first().click();
+
+    await expect(page.locator("#paperWorkspace")).toBeVisible();
+    await expect(page.locator("#applePdfViewer")).toBeVisible();
+    await expect(page.locator("#anatomySection canvas")).toBeVisible();
+    await expect(page.locator("#mindmapSection")).toBeVisible();
+    await expect(page.locator("#flowchartSection")).toBeVisible();
     expect(errors).toEqual([]);
   });
 });
