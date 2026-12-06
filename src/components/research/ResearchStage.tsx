@@ -136,6 +136,9 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
     arxivUrl: string;
   } | null>(null);
   const [readerMode, setReaderMode] = useState<'pdf' | 'anatomy'>('pdf');
+  const [customQuery, setCustomQuery] = useState('');
+  const [loadingCustom, setLoadingCustom] = useState(false);
+  const [customError, setCustomError] = useState<string | null>(null);
   const pdfSectionRef = useRef<HTMLElement>(null);
 
   const handleSelectPaper = (item: {
@@ -149,6 +152,49 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
     window.setTimeout(() => {
       pdfSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 80);
+  };
+
+  const handleAnalyzeCustomPaper = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCustomError(null);
+    const match = customQuery.trim().match(/(\d{4}\.\d{4,5}(?:v\d+)?)/i);
+    if (!match) {
+      setCustomError('Enter valid arXiv ID or URL (e.g. 2401.04088)');
+      return;
+    }
+    const cleanId = match[1].replace(/v\d+$/i, '');
+    setLoadingCustom(true);
+    try {
+      const res = await fetch(`/api/paper?id=${encodeURIComponent(cleanId)}`);
+      const data = await res.json();
+      const abstract = data?.abstract || 'Loaded directly from arXiv.';
+      const customPaper: ResearchPaperDeconstruction = {
+        id: `custom-${cleanId}`,
+        arxivId: `arXiv:${cleanId}`,
+        arxivUrl: `https://arxiv.org/abs/${cleanId}`,
+        pdfUrl: `https://arxiv.org/pdf/${cleanId}`,
+        category: 'Custom arXiv',
+        accent: '#E42B1A',
+        title: data?.title || `arXiv:${cleanId}`,
+        authors: data?.authors || 'arXiv Authors',
+        date: data?.published ? data.published.slice(0, 7) : 'arXiv',
+        coreIdea: abstract.slice(0, 220) + (abstract.length > 220 ? '…' : ''),
+        metricBadge: `arXiv:${cleanId}`,
+        status: 'verified',
+        abstractTLDR: abstract,
+      };
+      setCustomQuery('');
+      handleSelectPaper({
+        paper: customPaper,
+        accent: '#E42B1A',
+        category: 'Custom arXiv',
+        arxivUrl: customPaper.arxivUrl,
+      });
+    } catch {
+      setCustomError('Could not load arXiv paper');
+    } finally {
+      setLoadingCustom(false);
+    }
   };
 
   // Pre-render the 12 paper cover textures once
@@ -421,7 +467,27 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
           </span>
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-2">
+        <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+          <form onSubmit={handleAnalyzeCustomPaper} className="flex items-center gap-1.5">
+            <input
+              type="text"
+              value={customQuery}
+              onChange={(e) => setCustomQuery(e.target.value)}
+              placeholder="Paste arXiv ID / URL (e.g. 2401.04088)"
+              className="w-44 sm:w-56 px-3 py-1.5 rounded-full bg-[#111114]/90 border border-white/15 focus:border-[#E42B1A] outline-none font-mono text-[10.5px] text-[#F4EFE6] placeholder:text-[#8E8E93]"
+            />
+            <button
+              type="submit"
+              disabled={loadingCustom}
+              className="px-3 py-1.5 rounded-full bg-[#E42B1A] hover:bg-[#E42B1A]/90 font-mono text-[10px] uppercase tracking-wider text-white transition cursor-pointer disabled:opacity-60"
+            >
+              {loadingCustom ? 'Loading…' : 'Analyze'}
+            </button>
+          </form>
+          {customError && (
+            <span className="font-mono text-[10px] text-amber-300">{customError}</span>
+          )}
+
           <button
             type="button"
             onClick={() => setAutoRotate((v) => !v)}

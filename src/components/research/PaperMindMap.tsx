@@ -1,6 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Pause,
+  Play,
+  RotateCcw,
+  Sparkles,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import type { ResearchPaperDeconstruction } from '../../data/researchPapers';
+import { speakText, stopSpeaking } from '../../lib/voice';
 
 interface MindNode {
   id: string;
@@ -288,6 +299,35 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
     setSelectedId(tourOrder[next]);
   };
 
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [speaking, setSpeaking] = useState(false);
+
+  const handleExportSvg = () => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const serializer = new XMLSerializer();
+    const source = serializer.serializeToString(svg);
+    const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${paper.arxivId.replace(/[^a-zA-Z0-9.-]/g, '_')}-mindmap.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleSpeakNode = () => {
+    if (speaking) {
+      stopSpeaking();
+      setSpeaking(false);
+      return;
+    }
+    setSpeaking(true);
+    speakText(`${selectedNode.label}. ${selectedNode.detail}`, 'companion').finally(() =>
+      setSpeaking(false)
+    );
+  };
+
   return (
     <div className="rounded-xl border border-[#CEC5B3] bg-[#F7F3EA] p-4 sm:p-6 shadow-sm">
       {/* Header + Controls */}
@@ -343,6 +383,14 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
           </button>
           <button
             type="button"
+            onClick={handleExportSvg}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white hover:bg-[#E7E1D4] border border-[#CEC5B3] font-mono text-[10px] uppercase tracking-wider text-[#141210] transition cursor-pointer"
+          >
+            <Download size={11} />
+            <span>Export SVG</span>
+          </button>
+          <button
+            type="button"
             onClick={() => {
               setSelectedId('hub');
               setHoveredId(null);
@@ -362,6 +410,7 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
         <div className="xl:col-span-8 rounded-xl border border-[#D4CCB9] bg-[#FAF7F0] overflow-auto">
           <svg
+            ref={svgRef}
             viewBox="0 0 1040 580"
             className="w-full h-auto min-w-[700px] transition-transform duration-300 origin-center select-none"
             style={{ transform: `scale(${zoom})` }}
@@ -544,6 +593,19 @@ export function PaperMindMap({ paper }: { paper: ResearchPaperDeconstruction }) 
             <p className="font-serif text-[14px] leading-relaxed text-[#2C2822]">
               {selectedNode.detail}
             </p>
+
+            <button
+              type="button"
+              onClick={handleSpeakNode}
+              className={`mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md font-mono text-[10px] uppercase tracking-wider border transition cursor-pointer ${
+                speaking
+                  ? 'bg-[#E42B1A] text-white border-[#E42B1A]'
+                  : 'bg-[#FAF7F0] hover:bg-[#EFEAE0] text-[#141210] border-[#D4CCB9]'
+              }`}
+            >
+              {speaking ? <VolumeX size={12} /> : <Volume2 size={12} />}
+              <span>{speaking ? 'Stop Voice' : 'Explain in Voice'}</span>
+            </button>
           </div>
 
           <div className="mt-6 pt-4 border-t border-[#E5DFD3] space-y-3">
