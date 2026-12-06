@@ -5,6 +5,7 @@ import {
   type StudioPaper,
 } from '../../data/researchStudioPapers';
 import '../../styles/research-studio.css';
+import { ThemeCompareSlider } from './ThemeCompareSlider';
 
 interface ResearchStageProps {
   onBackToHome?: () => void;
@@ -1097,15 +1098,7 @@ Return JSON with:
         </div>
 
         <div className="absolute top-20 right-5 sm:right-7 z-20">
-          <button
-            type="button"
-            onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-            title="Toggle Archival Light / Obsidian Dark Mode"
-            aria-label="Toggle color theme"
-            className="w-9 h-9 rounded-full surface-panel hover-surface border border-hairline flex items-center justify-center text-ink-2 hover:text-ink transition cursor-pointer"
-          >
-            <span>{theme === 'dark' ? '☀' : '☾'}</span>
-          </button>
+          <ThemeCompareSlider theme={theme} onChange={setTheme} size="hero" />
         </div>
 
         <div className="text-center max-w-4xl mx-auto">
@@ -1359,13 +1352,7 @@ Return JSON with:
                   <span>⚠</span>
                   <span className="hidden sm:inline">Break It</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-                  className="w-7 h-7 rounded-md surface-elevated hover-surface border border-hairline flex items-center justify-center text-ink-2 hover:text-ink cursor-pointer"
-                >
-                  <span>{theme === 'dark' ? '☀' : '☾'}</span>
-                </button>
+                <ThemeCompareSlider theme={theme} onChange={setTheme} size="compact" />
               </div>
             </div>
           </div>
