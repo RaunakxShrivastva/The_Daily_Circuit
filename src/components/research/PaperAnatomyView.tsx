@@ -1,7 +1,12 @@
 import { useMemo, useState } from 'react';
 import type { ResearchPaperDeconstruction } from '../../data/researchPapers';
 import { PaperMindMap } from './PaperMindMap';
-import { BeforeAfterDiff, EquationLab } from './PaperInteractiveExtras';
+import {
+  BenchmarkChartExplorer,
+  BeforeAfterDiff,
+  EquationLab,
+  StudyFlashcards,
+} from './PaperInteractiveExtras';
 import '../../lib/anatomy/iso.css';
 import {
   coil,
@@ -698,6 +703,12 @@ export function PaperAnatomyView({ paper }: { paper: ResearchPaperDeconstruction
         <BeforeAfterDiff paper={paper} />
         <EquationLab paper={paper} />
       </div>
+
+      {/* Empirical Benchmark Explorer */}
+      <BenchmarkChartExplorer paper={paper} />
+
+      {/* Active Recall Flashcards & Cheat-Sheet Export */}
+      <StudyFlashcards paper={paper} />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="rounded-lg border border-[#CEC5B3] bg-[#F7F3EA] p-5">

@@ -197,6 +197,35 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
     }
   };
 
+  const handleUploadLocalPdf = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const blobUrl = URL.createObjectURL(file);
+    const cleanTitle = file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ');
+    const customPaper: ResearchPaperDeconstruction = {
+      id: `local-${Date.now()}`,
+      arxivId: 'LOCAL PDF',
+      arxivUrl: blobUrl,
+      pdfUrl: blobUrl,
+      category: 'Uploaded Paper',
+      accent: '#2563EB',
+      title: cleanTitle || 'Uploaded Research Paper',
+      authors: 'Local Document',
+      date: new Date().toISOString().slice(0, 10),
+      coreIdea: `Uploaded local PDF "${file.name}" for side-by-side PDF reading and interactive visual study.`,
+      metricBadge: `${(file.size / (1024 * 1024)).toFixed(1)} MB PDF`,
+      status: 'verified',
+      abstractTLDR: `Local PDF document (${file.name}) loaded directly in browser memory. Switch between Original PDF and Visual Anatomy anytime.`,
+    };
+    e.target.value = '';
+    handleSelectPaper({
+      paper: customPaper,
+      accent: '#2563EB',
+      category: 'Uploaded Paper',
+      arxivUrl: blobUrl,
+    });
+  };
+
   // Pre-render the 12 paper cover textures once
   const paperCovers = useMemo(() => {
     return RESEARCH_PAPERS.map((paper, idx) => {
@@ -484,6 +513,15 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
               {loadingCustom ? 'Loading…' : 'Analyze'}
             </button>
           </form>
+          <label className="px-3 py-1.5 rounded-full bg-[#111114]/90 hover:bg-white/10 border border-white/15 font-mono text-[10px] uppercase tracking-wider text-[#F4EFE6] transition cursor-pointer">
+            Upload PDF
+            <input
+              type="file"
+              accept="application/pdf"
+              onChange={handleUploadLocalPdf}
+              className="hidden"
+            />
+          </label>
           {customError && (
             <span className="font-mono text-[10px] text-amber-300">{customError}</span>
           )}

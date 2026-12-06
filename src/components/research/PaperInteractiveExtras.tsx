@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { MoveHorizontal } from 'lucide-react';
+import { BarChart3, Download, MoveHorizontal, RotateCw } from 'lucide-react';
 import type { ResearchPaperDeconstruction } from '../../data/researchPapers';
 
 /* ============================================================================
@@ -319,6 +319,241 @@ export function EquationLab({ paper }: { paper: ResearchPaperDeconstruction }) {
             ))}
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+   3. Interactive Table-to-Chart Benchmark Explorer
+   ============================================================================ */
+interface BenchmarkRow {
+  category: string;
+  metric: string;
+  baselineLabel: string;
+  baselineVal: number;
+  paperLabel: string;
+  paperVal: number;
+  unit: string;
+}
+
+function getBenchmarks(paper: ResearchPaperDeconstruction): BenchmarkRow[] {
+  switch (paper.id) {
+    case 'deepseek-r1':
+      return [
+        { category: 'Math', metric: 'AIME 2024 (Pass@1)', baselineLabel: 'GPT-4o', baselineVal: 9.3, paperLabel: 'DeepSeek-R1', paperVal: 79.8, unit: '%' },
+        { category: 'Math', metric: 'MATH-500', baselineLabel: 'GPT-4o', baselineVal: 74.6, paperLabel: 'DeepSeek-R1', paperVal: 97.3, unit: '%' },
+        { category: 'Code', metric: 'Codeforces Percentile', baselineLabel: 'GPT-4o', baselineVal: 23.6, paperLabel: 'DeepSeek-R1', paperVal: 96.3, unit: '%' },
+      ];
+    case 'flashattention-3':
+      return [
+        { category: 'Throughput', metric: 'H100 FP16 Compute', baselineLabel: 'FlashAttn-2', baselineVal: 350, paperLabel: 'FlashAttn-3', paperVal: 740, unit: 'TFLOPs/s' },
+        { category: 'Throughput', metric: 'H100 Utilization', baselineLabel: 'FlashAttn-2', baselineVal: 35, paperLabel: 'FlashAttn-3', paperVal: 75, unit: '%' },
+        { category: 'Throughput', metric: 'H100 FP8 Peak', baselineLabel: 'Baseline FP8', baselineVal: 600, paperLabel: 'FlashAttn-3', paperVal: 1200, unit: 'TFLOPs/s' },
+      ];
+    case 'deepseek-v2':
+    case 'deepseek-v3':
+      return [
+        { category: 'Efficiency', metric: 'KV Cache Footprint', baselineLabel: 'Standard MHA', baselineVal: 100, paperLabel: 'MLA (Compressed)', paperVal: 6.7, unit: '%' },
+        { category: 'Throughput', metric: 'Generation Throughput', baselineLabel: 'DeepSeek 67B', baselineVal: 1.0, paperLabel: 'DeepSeek-V2', paperVal: 5.76, unit: 'x' },
+        { category: 'Efficiency', metric: 'Training Cost', baselineLabel: 'Dense 67B', baselineVal: 100, paperLabel: 'DeepSeekMoE', paperVal: 57.5, unit: '%' },
+      ];
+    case 'tree-of-thoughts':
+      return [
+        { category: 'Reasoning', metric: 'Game of 24 Success', baselineLabel: 'CoT Prompting', baselineVal: 4, paperLabel: 'Tree of Thoughts', paperVal: 74, unit: '%' },
+        { category: 'Reasoning', metric: 'Mini Crosswords Words', baselineLabel: 'CoT Prompting', baselineVal: 16, paperLabel: 'Tree of Thoughts', paperVal: 60, unit: '%' },
+      ];
+    case 'attention-is-all-you-need':
+      return [
+        { category: 'Translation', metric: 'WMT14 En→De BLEU', baselineLabel: 'ConvS2S', baselineVal: 25.2, paperLabel: 'Transformer Big', paperVal: 28.4, unit: 'BLEU' },
+        { category: 'Translation', metric: 'WMT14 En→Fr BLEU', baselineLabel: 'ConvS2S', baselineVal: 40.5, paperLabel: 'Transformer Big', paperVal: 41.8, unit: 'BLEU' },
+      ];
+    case 'bitnet-158':
+      return [
+        { category: 'Efficiency', metric: 'Bits per Weight', baselineLabel: 'FP16 LLM', baselineVal: 16, paperLabel: 'BitNet b1.58', paperVal: 1.58, unit: 'bits' },
+        { category: 'Efficiency', metric: 'Latency (Relative)', baselineLabel: 'FP16 LLaMA', baselineVal: 100, paperLabel: 'BitNet b1.58', paperVal: 36, unit: '%' },
+      ];
+    default:
+      return [
+        { category: 'Scale', metric: 'Context Window', baselineLabel: 'Llama 2', baselineVal: 4, paperLabel: 'Llama 3', paperVal: 128, unit: 'K' },
+        { category: 'Scale', metric: 'Pretraining Tokens', baselineLabel: 'Llama 2', baselineVal: 2.0, paperLabel: 'Llama 3', paperVal: 15.6, unit: 'T' },
+      ];
+  }
+}
+
+export function BenchmarkChartExplorer({ paper }: { paper: ResearchPaperDeconstruction }) {
+  const rows = useMemo(() => getBenchmarks(paper), [paper]);
+  const categories = useMemo(
+    () => ['All', ...Array.from(new Set(rows.map((r) => r.category)))],
+    [rows]
+  );
+  const [filter, setFilter] = useState('All');
+  const visible = filter === 'All' ? rows : rows.filter((r) => r.category === filter);
+
+  return (
+    <div className="rounded-xl border border-[#CEC5B3] bg-[#F7F3EA] p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-[#D4CCB9]">
+        <div>
+          <div className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#15803D]">
+            <BarChart3 size={11} />
+            <span>Empirical Benchmark Explorer</span>
+          </div>
+          <h3 className="font-serif text-lg font-bold text-[#141210]">
+            Reported Paper Metrics vs. Baseline
+          </h3>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setFilter(cat)}
+              className={`px-2.5 py-1 rounded-md font-mono text-[10px] uppercase tracking-wider border transition cursor-pointer ${
+                filter === cat
+                  ? 'bg-[#141210] text-[#F6F1E6] border-[#141210]'
+                  : 'bg-white text-[#5C5447] border-[#CEC5B3]'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {visible.map((row) => {
+          const maxV = Math.max(row.baselineVal, row.paperVal, 0.01);
+          const basePct = Math.max(6, Math.round((row.baselineVal / maxV) * 100));
+          const paperPct = Math.max(6, Math.round((row.paperVal / maxV) * 100));
+          return (
+            <div
+              key={row.metric}
+              className="rounded-lg border border-[#D4CCB9] bg-white p-4 space-y-2.5"
+            >
+              <div className="font-serif text-[14px] font-bold text-[#141210]">{row.metric}</div>
+              <div>
+                <div className="flex justify-between font-mono text-[10px] text-[#5C5447] mb-1">
+                  <span>{row.baselineLabel}</span>
+                  <span>
+                    {row.baselineVal} {row.unit}
+                  </span>
+                </div>
+                <div className="h-2.5 rounded-xs bg-[#EFEAE0] overflow-hidden">
+                  <div className="h-full bg-[#9CA3AF]" style={{ width: `${basePct}%` }} />
+                </div>
+              </div>
+              <div>
+                <div className="flex justify-between font-mono text-[10px] font-bold text-[#141210] mb-1">
+                  <span>{row.paperLabel}</span>
+                  <span className="text-[#E42B1A]">
+                    {row.paperVal} {row.unit}
+                  </span>
+                </div>
+                <div className="h-2.5 rounded-xs bg-[#EFEAE0] overflow-hidden">
+                  <div className="h-full bg-[#E42B1A]" style={{ width: `${paperPct}%` }} />
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+   4. Interactive Study Flashcards & 1-Click Cheat-Sheet Download
+   ============================================================================ */
+export function StudyFlashcards({ paper }: { paper: ResearchPaperDeconstruction }) {
+  const cards = useMemo(
+    () => [
+      {
+        q: `What core bottleneck does ${paper.title.split(':')[0]} solve?`,
+        a: paper.coreIdea,
+      },
+      {
+        q: 'How does the proposed mechanism work?',
+        a: paper.abstractTLDR,
+      },
+      {
+        q: 'What is the headline verified result?',
+        a: `${paper.metricBadge} — published by ${paper.authors} (${paper.date}, ${paper.arxivId}).`,
+      },
+    ],
+    [paper]
+  );
+
+  const [flipped, setFlipped] = useState<Record<number, boolean>>({});
+
+  const handleDownloadCheatSheet = () => {
+    const md = [
+      `# ${paper.title}`,
+      `**arXiv:** ${paper.arxivId} | **Authors:** ${paper.authors} | **Date:** ${paper.date}`,
+      `**Key Metric:** ${paper.metricBadge}`,
+      '',
+      '## 1. Core Bottleneck & Contribution',
+      paper.coreIdea,
+      '',
+      '## 2. Mechanism Summary',
+      paper.abstractTLDR,
+      '',
+      '## 3. Study Flashcards',
+      ...cards.map((c, i) => `**Q${i + 1}:** ${c.q}\n**A:** ${c.a}\n`),
+    ].join('\n');
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${paper.arxivId.replace(/[^a-zA-Z0-9.-]/g, '_')}-study-sheet.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="rounded-xl border border-[#CEC5B3] bg-[#F7F3EA] p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-[#D4CCB9]">
+        <div>
+          <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#7C3AED]">
+            Active Recall &amp; Export
+          </div>
+          <h3 className="font-serif text-lg font-bold text-[#141210]">
+            Interactive Study Flashcards (Click to Flip)
+          </h3>
+        </div>
+        <button
+          type="button"
+          onClick={handleDownloadCheatSheet}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#141210] hover:bg-[#2C2822] font-mono text-[10px] uppercase tracking-wider text-[#F6F1E6] transition cursor-pointer"
+        >
+          <Download size={11} />
+          <span>Download Cheat-Sheet</span>
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {cards.map((c, i) => {
+          const isFlipped = !!flipped[i];
+          return (
+            <button
+              key={i}
+              type="button"
+              onClick={() => setFlipped((prev) => ({ ...prev, [i]: !prev[i] }))}
+              className={`text-left rounded-lg border p-5 min-h-[155px] flex flex-col justify-between transition-all cursor-pointer ${
+                isFlipped
+                  ? 'bg-[#141210] text-[#F6F1E6] border-[#E42B1A]'
+                  : 'bg-white text-[#141210] border-[#D4CCB9] hover:border-[#141210]'
+              }`}
+            >
+              <div className="flex items-center justify-between font-mono text-[9.5px] uppercase tracking-wider opacity-75 mb-2">
+                <span>{isFlipped ? 'ANSWER' : `CARD 0${i + 1}`}</span>
+                <RotateCw size={11} />
+              </div>
+              <p className="font-serif text-[13.5px] leading-relaxed">
+                {isFlipped ? c.a : c.q}
+              </p>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
