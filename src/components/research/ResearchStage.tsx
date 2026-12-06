@@ -6,6 +6,7 @@ import {
 } from '../../data/researchStudioPapers';
 import '../../styles/research-studio.css';
 import { ThemeCompareSlider } from './ThemeCompareSlider';
+import { getPaperSandboxConfig } from '../../data/paperSandbox';
 
 interface ResearchStageProps {
   onBackToHome?: () => void;
@@ -150,6 +151,11 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
   const [readerStructuredMode, setReaderStructuredMode] = useState(false);
   const [pdfPage, setPdfPage] = useState(1);
   const [pdfZoom, setPdfZoom] = useState(100);
+  const [highlightedPdfSection, setHighlightedPdfSection] = useState<string | null>(null);
+
+  // Math Sandbox state
+  const [sandboxParamA, setSandboxParamA] = useState<number>(8);
+  const [sandboxParamB, setSandboxParamB] = useState<number>(1);
 
   // 3D Anatomy & Inspector state
   const [activeStepIdx, setActiveStepIdx] = useState(0);
@@ -260,6 +266,19 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
   const activePaper = useMemo(
     () => papers.find((p) => p.id === activePaperId) || papers[0],
     [papers, activePaperId]
+  );
+
+  const sandboxConfig = useMemo(() => getPaperSandboxConfig(activePaper), [activePaper]);
+
+  useEffect(() => {
+    setSandboxParamA(sandboxConfig.paramA.defaultValue);
+    setSandboxParamB(sandboxConfig.paramB.defaultValue);
+    setHighlightedPdfSection(null);
+  }, [activePaper.id, sandboxConfig]);
+
+  const sandboxMetrics = useMemo(
+    () => sandboxConfig.compute(sandboxParamA, sandboxParamB),
+    [sandboxConfig, sandboxParamA, sandboxParamB]
   );
 
   const filteredPapers = useMemo(() => {
@@ -1317,6 +1336,12 @@ Return JSON with:
                 >
                   Flowchart
                 </a>
+                <a
+                  href="#mathCodeSection"
+                  className="px-2.5 py-1 rounded-md surface-elevated hover-surface border border-hairline text-ink hover:text-vermilion transition"
+                >
+                  Math &amp; Code
+                </a>
               </nav>
 
               <div className="flex items-center gap-1.5 shrink-0">
@@ -1487,28 +1512,81 @@ Return JSON with:
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                         {[
-                          { k: 'Problem', v: activePaper.mindmap.problem },
+                          { k: 'Problem', v: activePaper.mindmap.problem, nodeIdx: 0 },
                           {
                             k: 'Core Breakthrough',
                             v: activePaper.mindmap.breakthrough || activePaper.coreInsight,
+                            nodeIdx: 1,
                           },
-                          { k: 'Key Results', v: activePaper.mindmap.results },
-                          { k: 'Limitations', v: activePaper.mindmap.limitations },
+                          { k: 'Key Results', v: activePaper.mindmap.results, nodeIdx: 2 },
+                          { k: 'Limitations', v: activePaper.mindmap.limitations, nodeIdx: 3 },
                         ]
                           .filter((x) => x.v)
-                          .map((item) => (
-                            <div
-                              key={item.k}
-                              className="p-3.5 rounded-xl surface-panel border border-hairline"
-                            >
-                              <div className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-vermilion mb-1">
-                                {item.k}
-                              </div>
-                              <div className="text-[12.5px] text-ink-2 leading-relaxed">
-                                {item.v}
-                              </div>
-                            </div>
-                          ))}
+                          .map((item) => {
+                            const targetNode =
+                              activePaper.nodes[item.nodeIdx] || activePaper.nodes[0];
+                            const isHl = highlightedPdfSection === item.k;
+                            return (
+                              <button
+                                key={item.k}
+                                type="button"
+                                onClick={() => {
+                                  if (!targetNode) return;
+                                  setHighlightedPdfSection(item.k);
+                                  setSelectedNodeId(targetNode.id);
+                                  anatomyRef.current?.scrollIntoView({
+                                    behavior: 'smooth',
+                                    block: 'start',
+                                  });
+                                  showToast(`Synced to 3D Block: ${targetNode.label}`);
+                                  if (audioGuideOn) {
+                                    speakNarration(`${targetNode.label}. ${targetNode.summary}`);
+                                  }
+                                }}
+                                className={`text-left p-3.5 rounded-xl surface-panel border transition cursor-pointer group ${
+                                  isHl
+                                    ? 'border-vermilion ring-2 ring-[#E42B1A]/25'
+                                    : 'border-hairline hover:border-vermilion'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-2 mb-1">
+                                  <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-vermilion">
+                                    {item.k}
+                                  </span>
+                                  {targetNode && (
+                                    <span className="font-mono text-[9px] text-muted group-hover:text-vermilion transition">
+                                      3D: {targetNode.label} →
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="text-[12.5px] text-ink-2 leading-relaxed">
+                                  {item.v}
+                                </div>
+                              </button>
+                            );
+                          })}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                        <span className="font-mono text-[9.5px] uppercase tracking-wider text-muted mr-1">
+                          Jump to 3D Block:
+                        </span>
+                        {activePaper.nodes.map((n) => (
+                          <button
+                            key={n.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedNodeId(n.id);
+                              anatomyRef.current?.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'start',
+                              });
+                              showToast(`Focused 3D: ${n.label}`);
+                            }}
+                            className="h-6 px-2 rounded-md surface-panel hover-surface border border-hairline font-mono text-[9.5px] font-semibold text-ink hover:border-vermilion hover:text-vermilion transition cursor-pointer"
+                          >
+                            {n.label} ({n.paperRef})
+                          </button>
+                        ))}
                       </div>
                       <div className="pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-3">
                         <span className="font-mono text-[10px] text-muted">
@@ -1771,7 +1849,7 @@ Return JSON with:
                     </div>
                   </div>
 
-                  <div className="pt-3 border-t border-hairline flex items-center justify-between gap-2">
+                  <div className="pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() =>
@@ -1784,6 +1862,29 @@ Return JSON with:
                       className="h-8 px-3 rounded-lg surface-elevated hover-surface border border-hairline font-mono text-[10px] font-semibold text-ink hover:text-vermilion cursor-pointer"
                     >
                       🔊 Explain This
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const idx = activePaper.nodes.findIndex(
+                          (n) => n.id === (selNode?.id || selectedNodeId)
+                        );
+                        const secNames = [
+                          'Problem',
+                          'Core Breakthrough',
+                          'Key Results',
+                          'Limitations',
+                        ];
+                        setHighlightedPdfSection(secNames[Math.max(0, idx) % secNames.length]);
+                        setReaderStructuredMode(true);
+                        document
+                          .getElementById('applePdfViewer')
+                          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        showToast(`Located ${selNode?.label || 'block'} in PDF Notes`);
+                      }}
+                      className="h-8 px-3 rounded-lg surface-elevated hover-surface border border-hairline font-mono text-[10px] font-semibold text-ink hover:text-vermilion cursor-pointer"
+                    >
+                      ↗ Locate in PDF
                     </button>
                     <button
                       type="button"
@@ -2467,6 +2568,243 @@ Return JSON with:
                   </div>
                 )}
               </div>
+              </div>
+            </section>
+
+            {/* 3E. INTERACTIVE MATH SANDBOX & PAPER-TO-CODE LIVE BRIDGE */}
+            <section
+              id="mathCodeSection"
+              className="min-h-[calc(100vh-48px)] flex flex-col justify-center py-6 sm:py-8 border-t border-hairline scroll-mt-12"
+            >
+              <div className="surface-panel border border-hairline rounded-xl overflow-hidden flex flex-col">
+                <div className="px-4 py-3 border-b border-hairline surface-elevated flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="font-mono text-[9.5px] font-bold tracking-[0.16em] uppercase text-vermilion">
+                      INTERACTIVE MODULE 04 · TOUCH THE MATH &amp; PYTORCH BRIDGE
+                    </div>
+                    <h2 className="font-serif text-xl sm:text-2xl font-medium text-ink leading-tight">
+                      Live Equation Sandbox &amp; Code Bridge
+                    </h2>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSandboxParamA(sandboxConfig.paramA.defaultValue);
+                        setSandboxParamB(sandboxConfig.paramB.defaultValue);
+                        showToast('Reset sandbox parameters');
+                      }}
+                      className="h-7 px-2.5 rounded-md surface-panel hover-surface border border-hairline font-mono text-[10px] font-semibold text-ink cursor-pointer"
+                    >
+                      ↺ Reset Params
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(sandboxConfig.codeLines.join('\n'));
+                        showToast(`Copied ${sandboxConfig.codeFile}`);
+                      }}
+                      className="h-7 px-3 rounded-md bg-vermilion hover:opacity-95 text-white font-mono text-[10px] font-semibold cursor-pointer"
+                    >
+                      Copy PyTorch
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[500px]">
+                  {/* Left: Interactive Math & Tensor Sandbox */}
+                  <div className="lg:col-span-6 p-5 sm:p-6 border-b lg:border-b-0 lg:border-r border-hairline flex flex-col justify-between gap-5">
+                    <div className="space-y-4">
+                      <div className="p-4 rounded-xl bg-[#111111] text-[#FBF9F4] border border-hairline space-y-1.5">
+                        <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#E42B1A] font-bold">
+                          CORE FORMULATION
+                        </div>
+                        <div className="font-mono text-[12px] sm:text-[13px] leading-relaxed break-words">
+                          {sandboxConfig.equation}
+                        </div>
+                        <p className="text-[11.5px] text-white/70 leading-relaxed pt-1">
+                          {sandboxConfig.equationNote}
+                        </p>
+                      </div>
+
+                      {/* Two live parameter sliders */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="p-3 rounded-xl surface-elevated border border-hairline space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-muted">
+                              {sandboxConfig.paramA.label}
+                            </span>
+                            <span className="font-mono text-[11px] font-bold text-vermilion">
+                              {sandboxParamA} {sandboxConfig.paramA.unit}
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            min={sandboxConfig.paramA.min}
+                            max={sandboxConfig.paramA.max}
+                            step={sandboxConfig.paramA.step}
+                            value={sandboxParamA}
+                            onChange={(e) => setSandboxParamA(Number(e.target.value))}
+                            className="cad-slider w-full"
+                          />
+                        </div>
+
+                        <div className="p-3 rounded-xl surface-elevated border border-hairline space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-muted">
+                              {sandboxConfig.paramB.label}
+                            </span>
+                            <span className="font-mono text-[11px] font-bold text-vermilion">
+                              {sandboxParamB} {sandboxConfig.paramB.unit}
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            min={sandboxConfig.paramB.min}
+                            max={sandboxConfig.paramB.max}
+                            step={sandboxConfig.paramB.step}
+                            value={sandboxParamB}
+                            onChange={(e) => setSandboxParamB(Number(e.target.value))}
+                            className="cad-slider w-full"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Live Computed Tensor / Distribution Bars */}
+                      <div className="p-4 rounded-xl surface-elevated border border-hairline space-y-2.5">
+                        <div className="font-mono text-[9.5px] font-bold uppercase tracking-wider text-muted">
+                          LIVE TENSOR / WEIGHT RESPONSE
+                        </div>
+                        <div className="space-y-2">
+                          {sandboxMetrics.bars.map((bar) => (
+                            <div key={bar.label} className="flex items-center gap-2.5">
+                              <span className="w-20 font-mono text-[10px] text-ink-2 truncate shrink-0">
+                                {bar.label}
+                              </span>
+                              <div className="flex-1 h-3 rounded-full surface-panel border border-hairline overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full transition-all duration-200 ${
+                                    bar.accent ? 'bg-vermilion' : 'bg-[#64748B]/70'
+                                  }`}
+                                  style={{ width: `${bar.value}%` }}
+                                />
+                              </div>
+                              <span className="w-16 text-right font-mono text-[10px] font-bold text-ink shrink-0">
+                                {bar.display}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 3 Live KPIs */}
+                    <div className="grid grid-cols-3 gap-2.5">
+                      {sandboxMetrics.kpis.map((kpi) => (
+                        <div
+                          key={kpi.label}
+                          className="p-3 rounded-xl surface-elevated border border-hairline"
+                        >
+                          <div className="font-mono text-[8.5px] font-bold uppercase tracking-wider text-muted">
+                            {kpi.label}
+                          </div>
+                          <div className="font-serif text-lg sm:text-xl font-medium text-ink mt-0.5">
+                            {kpi.value}
+                          </div>
+                          <div className="font-mono text-[9px] text-ink-2 mt-0.5 truncate">
+                            {kpi.note}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Right: Paper-to-Code Live Bridge (PyTorch / Triton) */}
+                  <div className="lg:col-span-6 p-5 sm:p-6 surface-elevated flex flex-col justify-between gap-4">
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-ink">
+                          {sandboxConfig.codeFile}
+                        </div>
+                        <span className="font-mono text-[9.5px] px-2 py-0.5 rounded surface-panel border border-hairline text-vermilion font-bold">
+                          {sandboxConfig.codeLanguage}
+                        </span>
+                      </div>
+
+                      {/* Block-to-Code Sync Chips */}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {sandboxConfig.nodeMappings.map((m) => {
+                          const isMappedActive = (selNode?.id || selectedNodeId) === m.nodeId;
+                          return (
+                            <button
+                              key={m.nodeId}
+                              type="button"
+                              onClick={() => {
+                                setSelectedNodeId(m.nodeId);
+                                showToast(`Code Sync: ${m.title}`);
+                              }}
+                              className={`h-6 px-2.5 rounded-md font-mono text-[9.5px] font-semibold border transition cursor-pointer ${
+                                isMappedActive
+                                  ? 'bg-vermilion text-white border-vermilion'
+                                  : 'surface-panel text-ink-2 border-hairline hover:border-vermilion hover:text-ink'
+                              }`}
+                            >
+                              {m.title}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Code Lines with active 3D block highlighting */}
+                      <div className="rounded-xl bg-[#0D0D10] text-[#E8E6E1] border border-hairline overflow-x-auto thin-scroll p-3.5 font-mono text-[11px] leading-relaxed">
+                        {sandboxConfig.codeLines.map((line, idx) => {
+                          const lineNo = idx + 1;
+                          const activeMapping = sandboxConfig.nodeMappings.find(
+                            (m) =>
+                              m.nodeId === (selNode?.id || selectedNodeId) &&
+                              lineNo >= m.startLine &&
+                              lineNo <= m.endLine
+                          );
+                          return (
+                            <div
+                              key={lineNo}
+                              className={`flex items-start gap-3 px-2 py-0.5 rounded transition ${
+                                activeMapping
+                                  ? 'bg-[#E42B1A]/20 border-l-2 border-[#E42B1A] text-white'
+                                  : 'border-l-2 border-transparent text-[#D6D3CD]'
+                              }`}
+                            >
+                              <span className="w-5 text-right text-[10px] text-white/35 select-none shrink-0">
+                                {lineNo}
+                              </span>
+                              <span className="whitespace-pre">{line}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="pt-2.5 border-t border-hairline flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-[9.5px] text-muted">
+                        Active 3D Block:{' '}
+                        <strong className="text-ink">
+                          {selNode ? selNode.label : activePaper.nodes[0]?.label}
+                        </strong>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          anatomyRef.current?.scrollIntoView({ behavior: 'smooth' });
+                          showToast('Synced back to 3D CAD Anatomy');
+                        }}
+                        className="h-8 px-3 rounded-lg bg-vermilion hover:opacity-95 text-white font-mono text-[10px] font-semibold cursor-pointer"
+                      >
+                        ↑ Inspect Block in 3D Stage
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </section>
           </div>

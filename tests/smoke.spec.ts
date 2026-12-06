@@ -51,6 +51,7 @@ test.describe("The Daily Circuit — E2E Smoke Suite", () => {
     await expect(page.locator("#anatomySection canvas")).toBeVisible();
     await expect(page.locator("#mindmapSection")).toBeVisible();
     await expect(page.locator("#flowchartSection")).toBeVisible();
+    await expect(page.locator("#mathCodeSection")).toBeVisible();
     expect(errors).toEqual([]);
   });
 });
