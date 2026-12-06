@@ -1125,7 +1125,7 @@ Return JSON with:
       <section
         id="gallerySection"
         ref={galleryRef}
-        className="w-full max-w-[1440px] mx-auto px-4 sm:px-7 py-10 sm:py-14 space-y-6"
+        className="min-h-screen w-full max-w-[1440px] mx-auto px-4 sm:px-7 py-16 sm:py-20 flex flex-col justify-center space-y-6"
       >
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-hairline">
           <div>
@@ -1357,12 +1357,13 @@ Return JSON with:
             </div>
           </div>
 
-          <div className="max-w-[1520px] mx-auto px-3 sm:px-6 py-6 space-y-8">
+          <div className="max-w-[1520px] mx-auto px-3 sm:px-6">
             {/* 3A. APPLE PREVIEW PDF VIEWER */}
-            <div
-              id="applePdfViewer"
-              className="surface-panel border border-hairline rounded-2xl overflow-hidden card-shadow"
-            >
+            <section className="min-h-[calc(100vh-48px)] flex flex-col justify-center py-6 sm:py-8 border-b border-hairline scroll-mt-12">
+              <div
+                id="applePdfViewer"
+                className="surface-panel border border-hairline rounded-2xl overflow-hidden card-shadow flex flex-col"
+              >
               <div className="apple-chrome px-4 py-2.5 border-b border-hairline flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="hidden sm:flex items-center gap-1.5 shrink-0" aria-hidden="true">
@@ -1448,7 +1449,7 @@ Return JSON with:
                 </div>
               </div>
 
-              <div className="relative w-full h-[500px] sm:h-[560px] surface-canvas overflow-hidden">
+              <div className="relative w-full h-[500px] sm:h-[calc(100vh-205px)] min-h-[500px] surface-canvas overflow-hidden">
                 {!showStructured ? (
                   <div className="w-full h-full flex items-center justify-center p-3 sm:p-5 overflow-auto">
                     <div
@@ -1536,10 +1537,15 @@ Return JSON with:
                   3D Anatomy, Mindmap &amp; Flowchart ↓
                 </a>
               </div>
-            </div>
+              </div>
+            </section>
 
             {/* 3B. 3D ISOMETRIC CAD ANATOMY STAGE */}
-            <section id="anatomySection" ref={anatomyRef} className="space-y-3">
+            <section
+              id="anatomySection"
+              ref={anatomyRef}
+              className="min-h-[calc(100vh-48px)] flex flex-col justify-center py-6 sm:py-8 border-b border-hairline scroll-mt-12 space-y-3"
+            >
               <div className="flex items-end justify-between gap-2">
                 <div>
                   <div className="font-mono text-[9.5px] font-bold tracking-[0.16em] uppercase text-vermilion">
@@ -1611,7 +1617,7 @@ Return JSON with:
                     </div>
                   </div>
 
-                  <div className="relative flex-1 min-h-[420px] sm:min-h-[480px] blueprint-grid overflow-hidden">
+                  <div className="relative flex-1 min-h-[460px] sm:min-h-[calc(100vh-270px)] blueprint-grid overflow-hidden">
                     <canvas
                       ref={cadCanvasRef}
                       className="w-full h-full block cursor-grab active:cursor-grabbing"
@@ -1797,8 +1803,9 @@ Return JSON with:
             {/* 3C. IMMERSIVE INTERACTIVE RADIAL MINDMAP */}
             <section
               id="mindmapSection"
-              className="surface-panel border border-hairline rounded-xl overflow-hidden flex flex-col"
+              className="min-h-[calc(100vh-48px)] flex flex-col justify-center py-6 sm:py-8 border-b border-hairline scroll-mt-12"
             >
+              <div className="surface-panel border border-hairline rounded-xl overflow-hidden flex flex-col">
               <div className="px-4 py-3 border-b border-hairline surface-elevated flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="font-mono text-[9.5px] font-bold tracking-[0.16em] uppercase text-vermilion">
@@ -1900,7 +1907,7 @@ Return JSON with:
                     setMmZoom((z) => Math.max(0.45, Math.min(1.5, z - e.deltaY * 0.001)));
                   }
                 }}
-                className={`graph-stage relative w-full h-[500px] sm:h-[560px] overflow-hidden ${
+                className={`graph-stage relative w-full h-[500px] sm:h-[calc(100vh-215px)] min-h-[500px] overflow-hidden ${
                   mmPanning ? 'panning' : ''
                 }`}
               >
@@ -2135,13 +2142,15 @@ Return JSON with:
                   </div>
                 )}
               </div>
+              </div>
             </section>
 
             {/* 3D. INTERACTIVE ANIMATED EXECUTION FLOWCHART */}
             <section
               id="flowchartSection"
-              className="surface-panel border border-hairline rounded-xl overflow-hidden flex flex-col"
+              className="min-h-[calc(100vh-48px)] flex flex-col justify-center py-6 sm:py-8 scroll-mt-12"
             >
+              <div className="surface-panel border border-hairline rounded-xl overflow-hidden flex flex-col">
               <div className="px-4 py-3 border-b border-hairline surface-elevated flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="font-mono text-[9.5px] font-bold tracking-[0.16em] uppercase text-vermilion">
@@ -2239,7 +2248,7 @@ Return JSON with:
                     window.addEventListener('mousemove', onMove);
                     window.addEventListener('mouseup', onUp);
                   }}
-                  className={`lg:col-span-8 graph-stage relative h-[420px] sm:h-[460px] overflow-hidden border-b lg:border-b-0 lg:border-r border-hairline ${
+                  className={`lg:col-span-8 graph-stage relative h-[440px] sm:h-[calc(100vh-225px)] min-h-[460px] overflow-hidden border-b lg:border-b-0 lg:border-r border-hairline ${
                     fcPanning ? 'panning' : ''
                   }`}
                 >
@@ -2457,6 +2466,7 @@ Return JSON with:
                     </div>
                   </div>
                 )}
+              </div>
               </div>
             </section>
           </div>
