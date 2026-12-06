@@ -1095,7 +1095,7 @@ Return JSON with:
     <div
       ref={studioRef}
       data-theme={theme}
-      className="research-studio min-h-screen w-full flex flex-col"
+      className="research-studio relative z-10 min-h-screen w-full flex flex-col"
     >
       {/* =====================================================================
           1. ULTRA-CLEAN HOME HERO (RESEARCH WORDMARK + THEME + BACK)
@@ -1289,9 +1289,9 @@ Return JSON with:
           ref={workspaceRef}
           className="w-full border-t-2 border-[#E42B1A]/40 surface-canvas"
         >
-          {/* Sticky Mini-Bar */}
-          <div className="sticky top-0 z-40 apple-chrome border-b border-hairline">
-            <div className="max-w-[1520px] mx-auto px-3 sm:px-6 h-12 flex items-center justify-between gap-2">
+          {/* Sticky Mini-Bar positioned cleanly below LiquidGlassNavbar */}
+          <div className="sticky top-[62px] z-30 px-3 sm:px-6 pt-2">
+            <div className="apple-chrome border border-hairline rounded-xl shadow-sm px-3 sm:px-5 h-11 flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <button
                   type="button"
@@ -1382,12 +1382,12 @@ Return JSON with:
             </div>
           </div>
 
-          <div className="max-w-[1520px] mx-auto px-3 sm:px-6">
+          <div className="w-full px-3 sm:px-6">
             {/* 3A. APPLE PREVIEW PDF VIEWER */}
-            <section className="min-h-[calc(100vh-48px)] flex flex-col justify-center py-6 sm:py-8 border-b border-hairline scroll-mt-12">
+            <section className="min-h-[calc(100vh-116px)] flex flex-col py-3 sm:py-4 border-b border-hairline scroll-mt-[116px]">
               <div
                 id="applePdfViewer"
-                className="surface-panel border border-hairline rounded-2xl overflow-hidden card-shadow flex flex-col"
+                className="flex-1 surface-panel border border-hairline rounded-2xl overflow-hidden card-shadow flex flex-col"
               >
               <div className="apple-chrome px-4 py-2.5 border-b border-hairline flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
@@ -1474,7 +1474,7 @@ Return JSON with:
                 </div>
               </div>
 
-              <div className="relative w-full h-[500px] sm:h-[calc(100vh-205px)] min-h-[500px] surface-canvas overflow-hidden">
+              <div className="relative flex-1 w-full min-h-[500px] surface-canvas overflow-hidden">
                 {!showStructured ? (
                   <div className="w-full h-full flex items-center justify-center p-3 sm:p-5 overflow-auto">
                     <div
@@ -1622,7 +1622,7 @@ Return JSON with:
             <section
               id="anatomySection"
               ref={anatomyRef}
-              className="min-h-[calc(100vh-48px)] flex flex-col justify-center py-6 sm:py-8 border-b border-hairline scroll-mt-12 space-y-3"
+              className="min-h-[calc(100vh-116px)] flex flex-col py-3 sm:py-4 border-b border-hairline scroll-mt-[116px] space-y-3"
             >
               <div className="flex items-end justify-between gap-2">
                 <div>
@@ -1642,7 +1642,7 @@ Return JSON with:
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+              <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
                 {/* Left 65%: 3D CAD Canvas */}
                 <div className="lg:col-span-8 surface-panel border border-hairline rounded-xl overflow-hidden flex flex-col">
                   <div className="px-3.5 py-2.5 border-b border-hairline surface-elevated flex flex-wrap items-center justify-between gap-2.5">
@@ -1904,9 +1904,9 @@ Return JSON with:
             {/* 3C. IMMERSIVE INTERACTIVE RADIAL MINDMAP */}
             <section
               id="mindmapSection"
-              className="min-h-[calc(100vh-48px)] flex flex-col justify-center py-6 sm:py-8 border-b border-hairline scroll-mt-12"
+              className="min-h-[calc(100vh-116px)] flex flex-col py-3 sm:py-4 border-b border-hairline scroll-mt-[116px]"
             >
-              <div className="surface-panel border border-hairline rounded-xl overflow-hidden flex flex-col">
+              <div className="flex-1 surface-panel border border-hairline rounded-xl overflow-hidden flex flex-col">
               <div className="px-4 py-3 border-b border-hairline surface-elevated flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="font-mono text-[9.5px] font-bold tracking-[0.16em] uppercase text-vermilion">
@@ -2008,7 +2008,7 @@ Return JSON with:
                     setMmZoom((z) => Math.max(0.45, Math.min(1.5, z - e.deltaY * 0.001)));
                   }
                 }}
-                className={`graph-stage relative w-full h-[500px] sm:h-[calc(100vh-215px)] min-h-[500px] overflow-hidden ${
+                className={`graph-stage relative flex-1 w-full min-h-[500px] overflow-hidden ${
                   mmPanning ? 'panning' : ''
                 }`}
               >
@@ -2249,9 +2249,9 @@ Return JSON with:
             {/* 3D. INTERACTIVE ANIMATED EXECUTION FLOWCHART */}
             <section
               id="flowchartSection"
-              className="min-h-[calc(100vh-48px)] flex flex-col justify-center py-6 sm:py-8 scroll-mt-12"
+              className="min-h-[calc(100vh-116px)] flex flex-col py-3 sm:py-4 border-b border-hairline scroll-mt-[116px]"
             >
-              <div className="surface-panel border border-hairline rounded-xl overflow-hidden flex flex-col">
+              <div className="flex-1 surface-panel border border-hairline rounded-xl overflow-hidden flex flex-col">
               <div className="px-4 py-3 border-b border-hairline surface-elevated flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="font-mono text-[9.5px] font-bold tracking-[0.16em] uppercase text-vermilion">
@@ -2329,7 +2329,7 @@ Return JSON with:
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12">
+              <div className="flex-1 grid grid-cols-1 lg:grid-cols-12">
                 <div
                   ref={fcViewportRef}
                   onMouseDown={(e) => {
@@ -2349,7 +2349,7 @@ Return JSON with:
                     window.addEventListener('mousemove', onMove);
                     window.addEventListener('mouseup', onUp);
                   }}
-                  className={`lg:col-span-8 graph-stage relative h-[440px] sm:h-[calc(100vh-225px)] min-h-[460px] overflow-hidden border-b lg:border-b-0 lg:border-r border-hairline ${
+                  className={`lg:col-span-8 graph-stage relative flex-1 min-h-[460px] overflow-hidden border-b lg:border-b-0 lg:border-r border-hairline ${
                     fcPanning ? 'panning' : ''
                   }`}
                 >
@@ -2574,9 +2574,9 @@ Return JSON with:
             {/* 3E. INTERACTIVE MATH SANDBOX & PAPER-TO-CODE LIVE BRIDGE */}
             <section
               id="mathCodeSection"
-              className="min-h-[calc(100vh-48px)] flex flex-col justify-center py-6 sm:py-8 border-t border-hairline scroll-mt-12"
+              className="min-h-[calc(100vh-116px)] flex flex-col py-3 sm:py-4 scroll-mt-[116px]"
             >
-              <div className="surface-panel border border-hairline rounded-xl overflow-hidden flex flex-col">
+              <div className="flex-1 surface-panel border border-hairline rounded-xl overflow-hidden flex flex-col">
                 <div className="px-4 py-3 border-b border-hairline surface-elevated flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="font-mono text-[9.5px] font-bold tracking-[0.16em] uppercase text-vermilion">
@@ -2612,7 +2612,7 @@ Return JSON with:
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[500px]">
+                <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-[500px]">
                   {/* Left: Interactive Math & Tensor Sandbox */}
                   <div className="lg:col-span-6 p-5 sm:p-6 border-b lg:border-b-0 lg:border-r border-hairline flex flex-col justify-between gap-5">
                     <div className="space-y-4">
