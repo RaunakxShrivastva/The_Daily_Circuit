@@ -48,10 +48,22 @@ test.describe("The Daily Circuit — E2E Smoke Suite", () => {
 
     await expect(page.locator("#paperWorkspace")).toBeVisible();
     await expect(page.locator("#applePdfViewer")).toBeVisible();
+    await page.getByRole("button", { name: "Structured Notes", exact: true }).click();
+    await expect(page.getByText(/STRUCTURED PAPER BRIEF/i)).toBeVisible();
+
     await expect(page.locator("#anatomySection canvas")).toBeVisible();
     await expect(page.locator("#mindmapSection")).toBeVisible();
     await expect(page.locator("#flowchartSection")).toBeVisible();
+    await page.locator("#flowchartSection").getByRole("button", { name: /Next/i }).click();
+
     await expect(page.locator("#mathCodeSection")).toBeVisible();
+    const mathSliders = page.locator("#mathCodeSection input[type='range']");
+    expect(await mathSliders.count()).toBe(2);
+    await mathSliders.first().fill("12");
+    await page.getByRole("button", { name: "Copy PyTorch" }).click();
+
+    await page.locator("#paperWorkspace").getByRole("button", { name: /Break It/i }).click();
+    await expect(page.getByText(/FAULT ACTIVE|FAULT INJECTED/i).first()).toBeVisible();
     expect(errors).toEqual([]);
   });
 });

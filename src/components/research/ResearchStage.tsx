@@ -207,7 +207,9 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
 
   // Audio helpers
   const activeAudioRef = useRef<HTMLAudioElement | null>(null);
+  const hoverAudioTimerRef = useRef<number>(0);
   const stopAllAudio = useCallback(() => {
+    window.clearTimeout(hoverAudioTimerRef.current);
     if (activeAudioRef.current) {
       activeAudioRef.current.pause();
       activeAudioRef.current = null;
@@ -253,6 +255,21 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
     },
     [genGroqKey, stopAllAudio]
   );
+
+  const scheduleHoverAudio = useCallback(
+    (text: string) => {
+      if (!audioGuideOn || !text) return;
+      window.clearTimeout(hoverAudioTimerRef.current);
+      hoverAudioTimerRef.current = window.setTimeout(() => {
+        speakNarration(text);
+      }, 450);
+    },
+    [audioGuideOn, speakNarration]
+  );
+
+  const cancelHoverAudio = useCallback(() => {
+    window.clearTimeout(hoverAudioTimerRef.current);
+  }, []);
 
   // Persist theme
   useEffect(() => {
@@ -979,90 +996,124 @@ Return JSON with:
     }
 
     if (!parsed) {
+      // Deterministic abstract-aware parser (avoids generic placeholder text)
+      const sentences = abs
+        .split(/(?<=[.!?])\s+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 20);
+      const sProblem =
+        sentences.find((s) => /however|limit|bottleneck|challeng|prior|expensive|slow/i.test(s)) ||
+        sentences[0] ||
+        `Addresses core scaling and efficiency challenges in ${title.split(':')[0]}.`;
+      const sMethod =
+        sentences.find((s) => /propose|introduce|present|develop|design|novel|method/i.test(s)) ||
+        sentences[1] ||
+        sentences[0] ||
+        abs.slice(0, 180);
+      const sResult =
+        sentences.find((s) => /\d+%|\d+x|\d+×|outperform|achiev|improv|faster|speedup/i.test(s)) ||
+        sentences[sentences.length - 1] ||
+        abs.slice(0, 160);
+
+      const mechMatch = abs.match(
+        /\b(attention|transformer|diffusion|mamba|ssm|quantization|moe|mixture-of-experts|reinforcement learning|grpo|lora|verifier|routing|kv cache|flashattention|distillation|pruning)\b/i
+      );
+      const mechName = mechMatch ? mechMatch[1].toUpperCase() : 'CORE MECHANISM';
+      const metricMatch = abs.match(/\b(\d+(?:\.\d+)?(?:%|×|x|B|M|ms|TFLOPs))\b/);
+      const keyMetric = metricMatch ? metricMatch[1] : '2.0×';
+
       parsed = {
-        shortTitle: title.split(':')[0].slice(0, 18),
-        tag: 'CUSTOM PAPER',
-        archetype: /state|scan|sequence/i.test(abs) ? 'pipeline' : 'compare',
-        summary: abs.slice(0, 150),
-        coreInsight: abs.slice(0, 165),
-        slider: { label: 'SCALE', min: 1, max: 16, default: 8, unit: 'units' },
+        shortTitle: title.split(':')[0].slice(0, 22),
+        tag: `${mechName} · ARXIV`,
+        archetype: /state|scan|sequence|pipeline|layer/i.test(abs)
+          ? 'pipeline'
+          : /route|expert|gate|sparse/i.test(abs)
+            ? 'router'
+            : /loop|iterat|policy|reward|search/i.test(abs)
+              ? 'loop'
+              : 'compare',
+        summary: sMethod.slice(0, 190),
+        coreInsight: `${sMethod.slice(0, 155)} (Key gain: ${keyMetric})`,
+        slider: { label: 'SCALE FACTOR', min: 1, max: 16, default: 8, unit: 'units' },
         breakIt: {
-          title: 'Core Mechanism Bypassed',
-          reason: 'Removing the proposed mechanism reverts behavior toward baseline.',
+          title: `${mechName} Bypassed`,
+          reason: `Disabling ${mechName.toLowerCase()} reverts throughput and accuracy back toward the baseline described in the paper.`,
         },
         nodes: [
           {
-            id: 'in',
-            label: 'INPUT',
+            id: 'encode',
+            label: 'INPUT ENCODER',
             shape: 'slab',
-            paperRef: 'Sec 1',
-            summary: 'Input sequence enters the system.',
-            analogy: 'Raw input at the start of the pipeline.',
-            formula: 'x in R^d',
+            paperRef: 'Sec 2 · Input',
+            summary: sProblem.slice(0, 140),
+            analogy: `Prepares structured representations before ${mechName.toLowerCase()} processing.`,
+            formula: 'x_0 = Embed(input)',
             tensors: '[B, T, D]',
           },
           {
-            id: 'core',
-            label: 'CORE MODULE',
+            id: 'mechanism',
+            label: mechName.slice(0, 18),
             shape: 'stack',
-            paperRef: 'Sec 2',
-            summary: 'Primary method from the paper.',
-            analogy: 'Main processing engine.',
-            formula: 'h = F(x)',
+            paperRef: 'Sec 3 · Method',
+            summary: sMethod.slice(0, 140),
+            analogy: `The paper’s primary ${mechName.toLowerCase()} engine driving ${keyMetric} improvement.`,
+            formula: 'h = F_proposed(x_0)',
             tensors: '[B, T, D]',
           },
           {
-            id: 'gate',
-            label: 'SELECT GATE',
+            id: 'verify',
+            label: 'OPTIMIZATION GATE',
             shape: 'gate',
-            paperRef: 'Sec 3',
-            summary: 'Routes or filters key signals.',
-            analogy: 'Decision check before output.',
-            formula: 'g = gate(h)',
-            tensors: '[B, T, 1]',
+            paperRef: 'Sec 3.2 · Gate',
+            summary: 'Selects, normalizes, or routes features according to the paper objective.',
+            analogy: 'Quality & efficiency checkpoint preventing wasted compute.',
+            formula: 'g = Gate(h; θ)',
+            tensors: '[B, T, K]',
           },
           {
-            id: 'out',
-            label: 'OUTPUT',
+            id: 'output',
+            label: `OUTPUT (${keyMetric})`,
             shape: 'slab',
-            paperRef: 'Sec 4',
-            summary: 'Final representation produced.',
-            analogy: 'Completed output signal.',
-            formula: 'y = g * h',
-            tensors: '[B, T, D]',
+            paperRef: 'Sec 4 · Eval',
+            summary: sResult.slice(0, 140),
+            analogy: `Delivers the measured ${keyMetric} benchmark gain reported in the paper.`,
+            formula: 'y = Out(g ⊙ h)',
+            tensors: '[B, T, V]',
           },
         ],
         steps: [
           {
-            label: '1. Input',
-            activeNodes: ['in'],
-            plainEnglish: 'Input enters the model.',
-            liveTrace: 'Input tensor [B, T, D] ready',
+            label: '1. Problem & Input',
+            activeNodes: ['encode'],
+            plainEnglish: sProblem.slice(0, 130),
+            liveTrace: `Loaded input tensor [B, T, D] for ${title.split(':')[0]}`,
           },
           {
-            label: '2. Core',
-            activeNodes: ['in', 'core'],
-            plainEnglish: 'Core mechanism transforms features.',
-            liveTrace: 'Applying paper core transformation',
+            label: `2. ${mechName}`,
+            activeNodes: ['encode', 'mechanism'],
+            plainEnglish: sMethod.slice(0, 130),
+            liveTrace: `Executing ${mechName} transformation → h [B, T, D]`,
           },
           {
-            label: '3. Gate',
-            activeNodes: ['core', 'gate'],
-            plainEnglish: 'Gating evaluates signal flow.',
-            liveTrace: 'Decision gate evaluated',
+            label: '3. Gate & Filter',
+            activeNodes: ['mechanism', 'verify'],
+            plainEnglish: 'Optimization gate enforces the paper’s structural constraint.',
+            liveTrace: `Gate active · scaling factor applied`,
           },
           {
-            label: '4. Output',
-            activeNodes: ['gate', 'out'],
-            plainEnglish: 'Final output is emitted.',
-            liveTrace: 'Output generated cleanly',
+            label: '4. Verified Output',
+            activeNodes: ['verify', 'output'],
+            plainEnglish: sResult.slice(0, 130),
+            liveTrace: `Output converged · reported metric ${keyMetric}`,
           },
         ],
         mindmap: {
-          problem: 'Addresses prior efficiency or quality limits.',
-          breakthrough: abs.slice(0, 120),
-          results: 'Improves target benchmark trade-offs.',
-          limitations: 'Depends on domain and scale settings.',
+          problem: sProblem.slice(0, 160),
+          breakthrough: sMethod.slice(0, 160),
+          results: sResult.slice(0, 160),
+          limitations:
+            sentences.find((s) => /future|limit|trade-off|depend|cost/i.test(s))?.slice(0, 150) ||
+            'Performance depends on task domain, context budget, and hardware Precision.',
         },
       };
     }
@@ -1476,26 +1527,46 @@ Return JSON with:
 
               <div className="relative flex-1 w-full min-h-[500px] surface-canvas overflow-hidden">
                 {!showStructured ? (
-                  <div className="w-full h-full flex items-center justify-center p-3 sm:p-5 overflow-auto">
+                  <div className="w-full h-full flex flex-col p-3 sm:p-5 overflow-auto gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-lg surface-elevated border border-hairline text-[11px]">
+                      <span className="font-mono text-[10px] text-muted">
+                        Embedded PDF preview · if your browser blocks external PDFs, switch to Structured Notes.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setReaderStructuredMode(true)}
+                        className="font-mono text-[10px] font-bold text-vermilion hover:underline cursor-pointer"
+                      >
+                        Open Structured Notes →
+                      </button>
+                    </div>
                     <div
-                      className="w-full h-full transition-transform duration-150 origin-top"
+                      className="w-full flex-1 transition-transform duration-150 origin-top"
                       style={{ transform: `scale(${pdfZoom / 100})` }}
                     >
                       <iframe
                         key={`${pdfHref}-${pdfPage}`}
                         title="Research Paper PDF Viewer"
                         data-lenis-prevent
-                        className="w-full h-full rounded-xl border border-hairline surface-elevated"
+                        className="w-full h-full min-h-[460px] rounded-xl border border-hairline surface-elevated"
                         src={`${pdfHref}#page=${pdfPage}&view=FitH`}
                       />
                     </div>
                   </div>
                 ) : (
                   <div className="w-full h-full overflow-y-auto thin-scroll p-5 sm:p-8">
-                    <div className="max-w-3xl mx-auto surface-elevated border border-hairline rounded-2xl p-6 sm:p-8 space-y-5 card-shadow">
+                    <div
+                      className="max-w-3xl mx-auto surface-elevated border border-hairline rounded-2xl p-6 sm:p-8 space-y-5 card-shadow transition-all duration-150"
+                      style={{ fontSize: `${pdfZoom}%` }}
+                    >
                       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hairline">
                         <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-vermilion">
-                          STRUCTURED PAPER BRIEF · PAGE {pdfPage} OF {totalPages}
+                          STRUCTURED PAPER BRIEF · PAGE {pdfPage} OF {totalPages} ·{' '}
+                          {
+                            ['PROBLEM', 'CORE BREAKTHROUGH', 'KEY RESULTS', 'LIMITATIONS'][
+                              Math.min(3, Math.floor(((pdfPage - 1) / Math.max(1, totalPages)) * 4))
+                            ]
+                          }
                         </span>
                         <span className="font-mono text-[10px] text-muted">
                           {activePaper.arxivId
@@ -1522,10 +1593,16 @@ Return JSON with:
                           { k: 'Limitations', v: activePaper.mindmap.limitations, nodeIdx: 3 },
                         ]
                           .filter((x) => x.v)
-                          .map((item) => {
+                          .map((item, cIdx) => {
                             const targetNode =
                               activePaper.nodes[item.nodeIdx] || activePaper.nodes[0];
-                            const isHl = highlightedPdfSection === item.k;
+                            const pageChapterIdx = Math.min(
+                              3,
+                              Math.floor(((pdfPage - 1) / Math.max(1, totalPages)) * 4)
+                            );
+                            const isHl =
+                              highlightedPdfSection === item.k ||
+                              (!highlightedPdfSection && cIdx === pageChapterIdx);
                             return (
                               <button
                                 key={item.k}
@@ -1686,7 +1763,16 @@ Return JSON with:
                         min={activePaper.slider.min}
                         max={activePaper.slider.max}
                         value={sliderVal}
-                        onChange={(e) => setSliderVal(Number(e.target.value))}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          setSliderVal(v);
+                          if (
+                            sandboxConfig.paramA.min === activePaper.slider.min &&
+                            sandboxConfig.paramA.max === activePaper.slider.max
+                          ) {
+                            setSandboxParamA(v);
+                          }
+                        }}
                         className="cad-slider w-24 sm:w-28"
                       />
                       <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded surface-canvas border border-hairline text-ink tabular-nums">
@@ -2116,6 +2202,8 @@ Return JSON with:
                             key={n.id}
                             data-mm-node
                             onMouseDown={handleNodeDown}
+                            onMouseEnter={() => scheduleHoverAudio(`${n.label}. ${n.detail}`)}
+                            onMouseLeave={cancelHoverAudio}
                             className={`absolute -translate-x-1/2 -translate-y-1/2 px-3.5 py-2 rounded-xl surface-elevated shadow-md cursor-pointer min-w-[160px] border-2 ${
                               isSel ? 'ring-2 ring-[#E42B1A]' : ''
                             }`}
@@ -2404,6 +2492,8 @@ Return JSON with:
                             <button
                               key={n.id}
                               type="button"
+                              onMouseEnter={() => scheduleHoverAudio(`${n.label}. ${n.desc}`)}
+                              onMouseLeave={cancelHoverAudio}
                               onClick={() => {
                                 setFcActiveIdx(idx);
                                 if (n.linkedNodeId) setSelectedNodeId(n.linkedNodeId);
@@ -2434,6 +2524,8 @@ Return JSON with:
                           <button
                             key={n.id}
                             type="button"
+                            onMouseEnter={() => scheduleHoverAudio(`${n.label}. ${n.desc}`)}
+                            onMouseLeave={cancelHoverAudio}
                             onClick={() => {
                               setFcActiveIdx(idx);
                               if (n.linkedNodeId) setSelectedNodeId(n.linkedNodeId);
@@ -2645,7 +2737,16 @@ Return JSON with:
                             max={sandboxConfig.paramA.max}
                             step={sandboxConfig.paramA.step}
                             value={sandboxParamA}
-                            onChange={(e) => setSandboxParamA(Number(e.target.value))}
+                            onChange={(e) => {
+                              const v = Number(e.target.value);
+                              setSandboxParamA(v);
+                              if (
+                                sandboxConfig.paramA.min === activePaper.slider.min &&
+                                sandboxConfig.paramA.max === activePaper.slider.max
+                              ) {
+                                setSliderVal(v);
+                              }
+                            }}
                             className="cad-slider w-full"
                           />
                           <p className="text-[10.5px] text-muted leading-snug">

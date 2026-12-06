@@ -126,13 +126,13 @@ export function getPaperSandboxConfig(paper: StudioPaper): PaperSandboxConfig {
         responseTitle: 'MOE EXPERT ROUTING AFFINITY (TOP-K ACTIVE VS IDLE)',
         responseSubtitle: 'Red bars are the Top-K experts selected for this token; gray experts stay idle.',
         paramA: {
-          label: 'ACTIVE TOP-K EXPERTS',
-          hint: 'How many of the 256 experts activate per token (controls active FLOPs)',
+          label: 'TOP-K ROUTED (OF 256)',
+          hint: 'Sparse MoE activates 1–16 experts out of 256 per token (paper default K=8)',
           min: 1,
           max: 16,
           step: 1,
           defaultValue: 8,
-          unit: '/ 256',
+          unit: 'experts',
         },
         paramB: {
           label: 'BIAS UPDATE RATE (γ)',
@@ -333,19 +333,13 @@ export function getPaperSandboxConfig(paper: StudioPaper): PaperSandboxConfig {
       };
 
     case 'lora':
-    default: {
-      const isLora = paper.id === 'lora';
       return {
-        equation: isLora
-          ? 'h = W_0 x + ΔW x = W_0 x + (α / r) · B · (A · x)     [A ∈ R^{r×k}, B ∈ R^{d×r}]'
-          : `${paper.shortTitle}: y = F_frozen(x) + Δ_adapter(x)`,
-        equationNote: isLora
-          ? 'Freezing W_0 and training only low-rank A and B cuts trainable parameters by >99% with zero inference latency after merging.'
-          : paper.coreInsight,
-        responseTitle: isLora ? 'PARAMETER & ADAPTER SCALE COMPARISON' : 'MECHANISM PARAMETER RESPONSE',
-        responseSubtitle: isLora
-          ? 'Compares frozen full matrix W₀ (16.8M) against trainable low-rank matrices A & B.'
-          : 'Live parameter sensitivity across the paper’s core mechanism.',
+        equation: 'h = W_0 x + ΔW x = W_0 x + (α / r) · B · (A · x)     [A ∈ R^{r×k}, B ∈ R^{d×r}]',
+        equationNote:
+          'Freezing W_0 and training only low-rank A and B cuts trainable parameters by >99% with zero inference latency after merging.',
+        responseTitle: 'PARAMETER & ADAPTER SCALE COMPARISON',
+        responseSubtitle:
+          'Compares frozen full matrix W₀ (16.8M) against trainable low-rank matrices A & B.',
         paramA: {
           label: 'LORA RANK (r)',
           hint: 'Bottleneck rank of A and B — higher rank = more capacity & trainable params',
@@ -373,8 +367,18 @@ export function getPaperSandboxConfig(paper: StudioPaper): PaperSandboxConfig {
           const vramGb = (14.2 + r * 0.08).toFixed(1);
           const bars: SandboxBar[] = [
             { label: 'Full W_0', value: 100, display: '16.8M' },
-            { label: `Rank r=${r}`, value: Math.max(6, Math.min(95, (r / 64) * 90)), display: `${(loraParams / 1000).toFixed(1)}K`, accent: true },
-            { label: 'Scale α/r', value: Math.min(96, Math.round((alpha / r) * 18)), display: `${scale}×`, accent: true },
+            {
+              label: `Rank r=${r}`,
+              value: Math.max(6, Math.min(95, (r / 64) * 90)),
+              display: `${(loraParams / 1000).toFixed(1)}K`,
+              accent: true,
+            },
+            {
+              label: 'Scale α/r',
+              value: Math.min(96, Math.round((alpha / r) * 18)),
+              display: `${scale}×`,
+              accent: true,
+            },
             { label: 'Merge Cost', value: 8, display: '0 ms', accent: true },
           ];
           return {
@@ -402,11 +406,107 @@ export function getPaperSandboxConfig(paper: StudioPaper): PaperSandboxConfig {
           '        return base + delta  # mergeable: W_0 + scale * (B @ A)',
         ],
         nodeMappings: [
-          { nodeId: paper.nodes[0]?.id || 'frozen', title: 'Frozen Backbone W_0', startLine: 4, endLine: 4 },
-          { nodeId: paper.nodes[1]?.id || 'lora_a', title: 'Down-Project A', startLine: 5, endLine: 5 },
-          { nodeId: paper.nodes[2]?.id || 'lora_b', title: 'Up-Project B', startLine: 6, endLine: 7 },
-          { nodeId: paper.nodes[3]?.id || 'merge', title: 'Merged Output', startLine: 9, endLine: 11 },
+          { nodeId: 'frozen', title: 'Frozen Backbone W_0', startLine: 4, endLine: 4 },
+          { nodeId: 'lora_a', title: 'Down-Project A', startLine: 5, endLine: 5 },
+          { nodeId: 'lora_b', title: 'Up-Project B', startLine: 6, endLine: 7 },
+          { nodeId: 'merge', title: 'Merged Output', startLine: 9, endLine: 11 },
         ],
+      };
+
+    default: {
+      const formulas = paper.nodes
+        .map((n) => n.formula)
+        .filter(Boolean)
+        .slice(0, 3)
+        .join('   →   ');
+      const safeClass =
+        paper.shortTitle.replace(/[^a-zA-Z0-9]+/g, '') || 'ResearchArchitecture';
+      const safeFile = `${paper.id.replace(/[^a-z0-9]+/gi, '_').toLowerCase()}_module.py`;
+
+      const codeLines: string[] = [
+        `class ${safeClass}(nn.Module):`,
+        `    """${paper.shortTitle} · ${paper.tag}"""`,
+        '    def forward(self, x, scale=1.0):',
+        '        h = x',
+      ];
+      const nodeMappings: CodeBlockMapping[] = [];
+      paper.nodes.forEach((n, idx) => {
+        const start = codeLines.length + 1;
+        const fnName = n.id.replace(/[^a-z0-9_]/gi, '_').toLowerCase() || `stage_${idx + 1}`;
+        codeLines.push(`        # ${n.label} (${n.paperRef}): ${n.formula}`);
+        codeLines.push(`        h = self.${fnName}(h, scale=scale)  # ${n.tensors}`);
+        nodeMappings.push({
+          nodeId: n.id,
+          title: n.label,
+          startLine: start,
+          endLine: start + 1,
+        });
+      });
+      codeLines.push('        return h');
+
+      return {
+        equation: formulas || `${paper.shortTitle}: y = F(x; θ)`,
+        equationNote: paper.coreInsight,
+        responseTitle: `${paper.shortTitle.toUpperCase()} STAGE ACTIVITY & SCALING`,
+        responseSubtitle:
+          'Estimated stage load across each architectural block as you vary scale and damping.',
+        paramA: {
+          label: paper.slider.label || 'SCALE',
+          hint: `Primary scaling parameter (${paper.slider.min}–${paper.slider.max} ${paper.slider.unit})`,
+          min: paper.slider.min,
+          max: paper.slider.max,
+          step: 1,
+          defaultValue: paper.slider.default,
+          unit: paper.slider.unit,
+        },
+        paramB: {
+          label: 'DAMPING / GAIN',
+          hint: 'Modulates residual gain across sequential architectural blocks',
+          min: 0.5,
+          max: 2.0,
+          step: 0.1,
+          defaultValue: 1.0,
+          unit: '×',
+        },
+        compute: (a, b) => {
+          const ratio = (a - paper.slider.min) / Math.max(1, paper.slider.max - paper.slider.min);
+          const bars: SandboxBar[] = paper.nodes.slice(0, 6).map((n, i) => {
+            const pct = Math.max(
+              14,
+              Math.min(96, Math.round((38 + ratio * 42 + i * 7) * (0.7 + b * 0.2)))
+            );
+            return {
+              label: n.label.slice(0, 12),
+              value: pct,
+              display: `${pct}%`,
+              accent: i === paper.nodes.length - 1 || pct > 70,
+            };
+          });
+          return {
+            bars,
+            kpis: [
+              {
+                label: paper.slider.label,
+                value: `${a} ${paper.slider.unit}`.trim(),
+                note: 'Synced with 3D CAD stage',
+              },
+              {
+                label: 'PIPELINE STAGES',
+                value: `${paper.nodes.length} blocks`,
+                note: paper.archetype.toUpperCase(),
+              },
+              {
+                label: 'RESIDUAL GAIN',
+                value: `${b.toFixed(1)}×`,
+                note: 'Active signal multiplier',
+              },
+            ],
+          };
+        },
+        codeLanguage: `PyTorch · ${paper.tag}`,
+        codeFile: safeFile,
+        codeLines,
+        nodeMappings,
       };
     }
   }
