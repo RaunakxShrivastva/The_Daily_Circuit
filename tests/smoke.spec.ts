@@ -56,7 +56,8 @@ test.describe("The Daily Circuit — E2E Smoke Suite", () => {
     await expect(page.locator("#paperWorkspace")).toBeVisible();
     await expect(page.locator("#applePdfViewer")).toBeVisible();
     await page.getByRole("button", { name: "Structured Notes", exact: true }).click();
-    await expect(page.getByText(/STRUCTURED PAPER BRIEF/i)).toBeVisible();
+    await expect(page.getByText(/FULL PAPER NOTES/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: /Download Notes/i })).toBeVisible();
 
     await expect(page.locator("#anatomySection canvas")).toBeVisible();
     await expect(page.locator("#mindmapSection")).toBeVisible();

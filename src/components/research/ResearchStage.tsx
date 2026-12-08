@@ -937,6 +937,65 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
     showToast('Exported Archival PNG Snapshot');
   };
 
+  // Download Full Structured Notes (.md)
+  const handleDownloadNotes = () => {
+    const lines: string[] = [
+      `# ${activePaper.paperTitle}`,
+      '',
+      `- **Authors:** ${activePaper.authors}`,
+      activePaper.arxivId ? `- **arXiv:** https://arxiv.org/abs/${activePaper.arxivId}` : '',
+      `- **Category:** ${activePaper.tag} (${activePaper.archetype.toUpperCase()})`,
+      '',
+      `## 1. Executive Summary & Core Insight`,
+      activePaper.summary || activePaper.coreInsight,
+      '',
+      `> **Core Architectural Insight:** ${activePaper.coreInsight}`,
+      '',
+      `## 2. Four-Pillar Breakdown`,
+      `- **Problem:** ${activePaper.mindmap.problem}`,
+      `- **Core Breakthrough:** ${activePaper.mindmap.breakthrough || activePaper.coreInsight}`,
+      `- **Key Results:** ${activePaper.mindmap.results}`,
+      `- **Limitations:** ${activePaper.mindmap.limitations}`,
+      '',
+      `## 3. Architectural Modules (3D CAD Blocks)`,
+      ...activePaper.nodes.flatMap((n, i) => [
+        `### ${i + 1}. ${n.label} (${n.paperRef})`,
+        `- **Summary:** ${n.summary}`,
+        `- **Intuition / Analogy:** ${n.analogy}`,
+        `- **Formula:** \`${n.formula}\``,
+        `- **Tensor Shape:** \`${n.tensors}\``,
+        '',
+      ]),
+      `## 4. Step-by-Step Execution Walkthrough`,
+      ...activePaper.steps.map(
+        (st, i) =>
+          `${i + 1}. **${st.label}** — ${st.plainEnglish}\n   - *Trace:* \`${st.liveTrace}\``
+      ),
+      '',
+      `## 5. Core Formulation & Reference Implementation (${sandboxConfig.codeFile})`,
+      '```',
+      sandboxConfig.equation,
+      '```',
+      '',
+      '```python',
+      ...sandboxConfig.codeLines,
+      '```',
+      '',
+      `## 6. Failure Mode Analysis (Break It)`,
+      `- **${activePaper.breakIt.title}:** ${activePaper.breakIt.reason}`,
+      '',
+    ].filter((l) => l !== undefined);
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${activePaper.id}-full-notes.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`Downloaded ${activePaper.id}-full-notes.md`);
+  };
+
   // Auto-Generate Modal Handlers
   const handleFetchArxiv = async () => {
     const m = genArxivInput.trim().match(/(\d{4}\.\d{4,5})/);
@@ -1433,9 +1492,9 @@ Return JSON with:
             </div>
           </div>
 
-          <div className="w-full px-3 sm:px-6">
+          <div className="w-full px-3 sm:px-6 pt-2">
             {/* 3A. APPLE PREVIEW PDF VIEWER */}
-            <section className="min-h-[calc(100vh-116px)] flex flex-col py-3 sm:py-4 border-b border-hairline scroll-mt-[116px]">
+            <section className="min-h-[calc(100vh-116px)] flex flex-col pt-3 pb-4 border-b border-hairline scroll-mt-[116px]">
               <div
                 id="applePdfViewer"
                 className="flex-1 surface-panel border border-hairline rounded-2xl overflow-hidden card-shadow flex flex-col"
@@ -1514,6 +1573,14 @@ Return JSON with:
                     {showStructured ? 'PDF Frame' : 'Structured Notes'}
                   </button>
 
+                  <button
+                    type="button"
+                    onClick={handleDownloadNotes}
+                    className="h-7 px-2.5 rounded-lg surface-elevated hover-surface border border-hairline font-mono text-[10px] font-semibold text-ink hover:text-vermilion cursor-pointer"
+                  >
+                    ⬇ Download Notes
+                  </button>
+
                   <a
                     href={pdfHref}
                     target="_blank"
@@ -1525,10 +1592,10 @@ Return JSON with:
                 </div>
               </div>
 
-              <div className="relative flex-1 w-full min-h-[500px] surface-canvas overflow-hidden">
+              <div className="relative w-full h-[calc(100vh-225px)] min-h-[580px] surface-canvas overflow-hidden">
                 {!showStructured ? (
-                  <div className="w-full h-full flex flex-col p-3 sm:p-5 overflow-auto gap-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-lg surface-elevated border border-hairline text-[11px]">
+                  <div className="w-full h-full flex flex-col p-2.5 sm:p-4 overflow-hidden gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-lg surface-elevated border border-hairline text-[11px] shrink-0">
                       <span className="font-mono text-[10px] text-muted">
                         Embedded PDF preview · if your browser blocks external PDFs, switch to Structured Notes.
                       </span>
@@ -1541,38 +1608,47 @@ Return JSON with:
                       </button>
                     </div>
                     <div
-                      className="w-full flex-1 transition-transform duration-150 origin-top"
+                      className="w-full flex-1 min-h-0 transition-transform duration-150 origin-top"
                       style={{ transform: `scale(${pdfZoom / 100})` }}
                     >
                       <iframe
                         key={`${pdfHref}-${pdfPage}`}
                         title="Research Paper PDF Viewer"
                         data-lenis-prevent
-                        className="w-full h-full min-h-[460px] rounded-xl border border-hairline surface-elevated"
+                        className="w-full h-full min-h-[520px] rounded-xl border border-hairline surface-elevated"
                         src={`${pdfHref}#page=${pdfPage}&view=FitH`}
                       />
                     </div>
                   </div>
                 ) : (
-                  <div className="w-full h-full overflow-y-auto thin-scroll p-5 sm:p-8">
+                  <div className="w-full h-full overflow-y-auto thin-scroll p-4 sm:p-8">
                     <div
-                      className="max-w-3xl mx-auto surface-elevated border border-hairline rounded-2xl p-6 sm:p-8 space-y-5 card-shadow transition-all duration-150"
+                      className="max-w-5xl mx-auto surface-elevated border border-hairline rounded-2xl p-6 sm:p-8 space-y-6 card-shadow transition-all duration-150"
                       style={{ fontSize: `${pdfZoom}%` }}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-hairline">
                         <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-vermilion">
-                          STRUCTURED PAPER BRIEF · PAGE {pdfPage} OF {totalPages} ·{' '}
+                          FULL PAPER NOTES · PAGE {pdfPage} OF {totalPages} ·{' '}
                           {
                             ['PROBLEM', 'CORE BREAKTHROUGH', 'KEY RESULTS', 'LIMITATIONS'][
                               Math.min(3, Math.floor(((pdfPage - 1) / Math.max(1, totalPages)) * 4))
                             ]
                           }
                         </span>
-                        <span className="font-mono text-[10px] text-muted">
-                          {activePaper.arxivId
-                            ? `arXiv:${activePaper.arxivId}`
-                            : activePaper.authors}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-[10px] text-muted">
+                            {activePaper.arxivId
+                              ? `arXiv:${activePaper.arxivId}`
+                              : activePaper.authors}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={handleDownloadNotes}
+                            className="h-7 px-2.5 rounded-md bg-vermilion text-white font-mono text-[10px] font-semibold cursor-pointer hover:opacity-95"
+                          >
+                            ⬇ Download .md
+                          </button>
+                        </div>
                       </div>
                       <h3 className="font-serif text-2xl sm:text-3xl font-medium text-ink leading-snug">
                         {activePaper.paperTitle}
@@ -1665,6 +1741,89 @@ Return JSON with:
                           </button>
                         ))}
                       </div>
+
+                      {/* Full Architecture & Module-by-Module Notes */}
+                      <div className="pt-4 border-t border-hairline space-y-3">
+                        <div className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-vermilion">
+                          ARCHITECTURAL MODULES &amp; FORMULAS ({activePaper.nodes.length})
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {activePaper.nodes.map((n, i) => (
+                            <div
+                              key={n.id}
+                              className="p-3.5 rounded-xl surface-panel border border-hairline space-y-1.5"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-mono text-[10.5px] font-bold text-ink">
+                                  {i + 1}. {n.label}
+                                </span>
+                                <span className="font-mono text-[9.5px] text-vermilion">
+                                  {n.paperRef}
+                                </span>
+                              </div>
+                              <p className="text-[12.5px] text-ink-2 leading-relaxed">{n.summary}</p>
+                              <p className="text-[11.5px] text-muted italic leading-snug">
+                                Analogy: {n.analogy}
+                              </p>
+                              <div className="pt-1.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] border-t border-hairline">
+                                <span className="text-ink">{n.formula}</span>
+                                <span className="text-muted">{n.tensors}</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Step-by-Step Execution Walkthrough */}
+                      <div className="pt-4 border-t border-hairline space-y-2.5">
+                        <div className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-vermilion">
+                          STEP-BY-STEP EXECUTION WALKTHROUGH
+                        </div>
+                        <div className="space-y-2">
+                          {activePaper.steps.map((st, idx) => (
+                            <div
+                              key={st.label}
+                              className="p-3 rounded-xl surface-panel border border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                            >
+                              <div>
+                                <div className="font-mono text-[10.5px] font-bold text-ink">
+                                  {idx + 1}. {st.label}
+                                </div>
+                                <div className="text-[12.5px] text-ink-2">{st.plainEnglish}</div>
+                              </div>
+                              <code className="font-mono text-[10px] px-2.5 py-1 rounded surface-elevated border border-hairline text-vermilion shrink-0">
+                                {st.liveTrace}
+                              </code>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Core Equation & Reference Implementation */}
+                      <div className="pt-4 border-t border-hairline space-y-2.5">
+                        <div className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-vermilion">
+                          CORE FORMULATION &amp; REFERENCE CODE ({sandboxConfig.codeFile})
+                        </div>
+                        <div className="p-3 rounded-xl bg-[#0D0D10] text-[#F4EFE6] font-mono text-[11px] leading-relaxed overflow-x-auto">
+                          <div className="text-[#E42B1A] font-bold mb-1.5">
+                            {sandboxConfig.equation}
+                          </div>
+                          <pre className="m-0 whitespace-pre text-[#D6D3CD]">
+                            {sandboxConfig.codeLines.join('\n')}
+                          </pre>
+                        </div>
+                      </div>
+
+                      {/* Failure Mode Analysis */}
+                      <div className="p-3.5 rounded-xl border border-[#E42B1A]/35 bg-[#E42B1A]/5 space-y-1">
+                        <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-vermilion">
+                          ⚠ FAILURE MODE: {activePaper.breakIt.title}
+                        </div>
+                        <p className="text-[12.5px] text-ink-2 leading-relaxed">
+                          {activePaper.breakIt.reason}
+                        </p>
+                      </div>
+
                       <div className="pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-3">
                         <span className="font-mono text-[10px] text-muted">
                           Interact with the 3D CAD Anatomy, Mindmap &amp; Flowchart below ↓
