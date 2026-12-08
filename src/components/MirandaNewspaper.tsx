@@ -36,7 +36,7 @@ import type { Story, Edition } from '../data/types';
 import type { GithubRepo, LiveEditionData } from '../lib/api';
 import { fetchLiveEdition, liveDataToStories } from '../lib/api';
 import { EDITION as STATIC_EDITION } from '../data/edition';
-import { BROADSHEET_EDITION } from '../data/broadsheetPages';
+import { BROADSHEET_EDITION, BEST_MODELS_EFFICIENCY } from '../data/broadsheetPages';
 import { BroadsheetBeatSection } from './broadsheet/BroadsheetBeatSection';
 
 const MacbookScrollDemo = lazy(() =>
@@ -938,6 +938,16 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
                             Source ↗
                           </a>
                         )}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setReadingStory(story);
+                          }}
+                          className="ml-auto font-mono text-[10px] font-bold text-[#141416] hover:text-[#B91C1C] cursor-pointer"
+                        >
+                          Read →
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -948,17 +958,182 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
         </section>
 
         {/* ========================================================
-            PAGES 02–08: TRUE 8-PAGE BROADSHEET (NEWS BEATS + CLASSIFIEDS)
+            PAGES 02–08: TRUE 8-PAGE BROADSHEET (NEWS + LIVE COMPANIONS)
             ======================================================== */}
-        {BROADSHEET_EDITION.pages.slice(1).map((bp, idx) => (
-          <BroadsheetBeatSection
-            key={bp.pageNumber}
-            page={bp}
-            sectionCode={String.fromCharCode(66 + idx)}
-            edgeTag={`PAGE 0${bp.pageNumber} · ${bp.beat.toUpperCase()}`}
-            onReadStory={(st) => setReadingStory(st)}
-          />
-        ))}
+        {BROADSHEET_EDITION.pages.slice(1).map((bp, idx) => {
+          let companion: React.ReactNode = null;
+
+          if (bp.pageNumber === 2) {
+            companion = (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#141416] flex items-center gap-1.5">
+                    <Cpu size={14} className="text-[#B91C1C]" /> TODAY&apos;S BEST MODEL &amp; EFFICIENCY LEDGER
+                  </h4>
+                  <a
+                    href="/?mode=research"
+                    className="font-mono text-[10px] font-bold text-[#B91C1C] hover:underline"
+                  >
+                    Inspect in Research Studio →
+                  </a>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {BEST_MODELS_EFFICIENCY.map((m) => (
+                    <a
+                      key={m.model}
+                      href={m.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-3 border border-black/15 bg-[#FAF7F1] hover:border-black/45 transition block no-underline"
+                    >
+                      <div className="font-serif text-[14px] font-semibold text-[#141416] flex items-center justify-between gap-1">
+                        <span className="truncate">{m.model}</span>
+                        <ArrowUpRight size={13} className="shrink-0 text-black/50" />
+                      </div>
+                      <div className="font-mono text-[10px] font-bold text-[#B91C1C] mt-1">
+                        {m.throughput} · {m.active}
+                      </div>
+                      <div className="text-[11.5px] text-[#44403C] mt-1 leading-snug">
+                        {m.efficiency}
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            );
+          } else if (bp.pageNumber === 4) {
+            companion = (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#141416] flex items-center gap-1.5">
+                    <Code2 size={14} className="text-[#B91C1C]" /> TODAY&apos;S TOP GITHUB REPOSITORIES
+                  </h4>
+                  <span className="font-mono text-[10px] text-black/55">
+                    LIVE &amp; CURATED OPEN SOURCE
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {githubRepos.slice(0, 4).map((repo) => (
+                    <a
+                      key={repo.fullName}
+                      href={repo.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-3 border border-black/15 bg-[#FAF7F1] hover:border-black/45 transition flex flex-col justify-between gap-2 no-underline"
+                    >
+                      <div>
+                        <div className="font-mono text-[11px] font-bold text-[#141416] flex items-center justify-between gap-1">
+                          <span className="truncate">{repo.fullName}</span>
+                          <ArrowUpRight size={12} className="shrink-0 text-black/50" />
+                        </div>
+                        <p className="text-[11.5px] text-[#44403C] mt-1 line-clamp-2 leading-snug">
+                          {repo.description}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3 font-mono text-[10px] text-black/65 pt-1.5 border-t border-black/10">
+                        <span className="inline-flex items-center gap-1">
+                          <Star size={11} className="text-[#B91C1C]" /> {repo.stars.toLocaleString()}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <GitFork size={11} /> {repo.forks.toLocaleString()}
+                        </span>
+                        <span className="ml-auto">{repo.language}</span>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            );
+          } else if (bp.pageNumber === 5) {
+            companion = (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#141416] flex items-center gap-1.5">
+                    <Server size={14} className="text-[#B91C1C]" /> COMPUTE &amp; GPU SPOT WEATHER
+                  </h4>
+                  <span className="font-mono text-[10px] text-black/55">HOURLY CLUSTER RATES</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+                  {GPU_WEATHER.map((gpu) => (
+                    <div
+                      key={gpu.chip}
+                      className="p-2.5 border border-black/15 bg-[#FAF7F1] space-y-1"
+                    >
+                      <div className="font-mono text-[10.5px] font-bold text-[#141416] truncate">
+                        {gpu.chip}
+                      </div>
+                      <div className="font-serif text-[15px] font-semibold text-[#B91C1C]">
+                        {gpu.rate}
+                      </div>
+                      <div className="font-mono text-[9.5px] text-black/60 truncate">
+                        {gpu.provider} · {gpu.mem}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          } else if (bp.pageNumber === 6) {
+            companion = (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#141416] flex items-center gap-1.5">
+                    <Activity size={14} className="text-[#B91C1C]" /> PRODUCTION POST-MORTEM REPLAY
+                  </h4>
+                  <span className="font-mono text-[10px] text-black/55">INTERACTIVE TIMELINE</span>
+                </div>
+                <IncidentReplayStage />
+              </div>
+            );
+          } else if (bp.pageNumber === 7) {
+            companion = (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#141416] flex items-center gap-1.5">
+                    <ShieldCheck size={14} className="text-[#B91C1C]" /> VERIFIED EVIDENCE &amp; SOURCE LEDGER
+                  </h4>
+                  <span className="font-mono text-[10px] text-black/55">PRIMARY CITATIONS</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                  {BROADSHEET_EDITION.pages
+                    .flatMap((p) => p.stories)
+                    .filter((st) => st.sourceUrl && st.evidence.length > 0)
+                    .slice(0, 4)
+                    .map((st) => (
+                      <a
+                        key={st.id}
+                        href={st.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-2.5 border border-black/15 bg-[#FAF7F1] hover:border-black/45 transition block no-underline"
+                      >
+                        <div className="font-mono text-[9.5px] font-bold text-[#B91C1C] uppercase truncate">
+                          {st.source}
+                        </div>
+                        <div className="font-serif text-[13px] font-semibold text-[#141416] mt-0.5 line-clamp-2">
+                          {st.evidence[0].title}
+                        </div>
+                        <div className="font-mono text-[9.5px] text-black/55 mt-1">
+                          {st.evidence[0].kind.toUpperCase()} · {st.evidence[0].date}
+                        </div>
+                      </a>
+                    ))}
+                </div>
+              </div>
+            );
+          }
+
+          return (
+            <BroadsheetBeatSection
+              key={bp.pageNumber}
+              page={bp}
+              sectionCode={String.fromCharCode(66 + idx)}
+              edgeTag={`PAGE 0${bp.pageNumber} · ${bp.beat.toUpperCase()}`}
+              onReadStory={(st) => setReadingStory(st)}
+              companionSection={companion}
+            />
+          );
+        })}
       </div>
       </div>
       </div>

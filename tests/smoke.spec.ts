@@ -15,6 +15,13 @@ test.describe("The Daily Circuit — E2E Smoke Suite", () => {
     await page.evaluate(() => window.scrollTo(0, 950));
     await page.waitForTimeout(400);
     await expect(page.locator(".miranda-sheet")).toBeVisible();
+    await page.locator("#page-02").scrollIntoViewIfNeeded();
+    await expect(page.locator("#page-02")).toBeVisible();
+    await expect(page.getByText("TODAY'S BEST MODEL & EFFICIENCY LEDGER")).toBeVisible();
+    await expect(page.getByText("TODAY'S TOP GITHUB REPOSITORIES")).toBeVisible();
+
+    await page.locator("#page-02").getByRole("button", { name: /Read Full Story/i }).click();
+    await expect(page.getByRole("button", { name: "Evidence Desk" })).toBeVisible();
 
     expect(errors).toEqual([]);
   });

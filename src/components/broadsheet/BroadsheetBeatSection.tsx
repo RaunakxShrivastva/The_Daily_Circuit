@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight, Clock } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Clock } from 'lucide-react';
 import type { BroadsheetPage, ClassifiedBox, NewsStory } from '../../data/broadsheetPages';
 import type { Story } from '../../data/types';
 
@@ -8,15 +8,15 @@ interface BroadsheetBeatSectionProps {
   sectionCode: string;
   edgeTag: string;
   onReadStory: (story: Story) => void;
+  companionSection?: React.ReactNode;
 }
 
 function toReaderStory(ns: NewsStory, page: BroadsheetPage, idx: number): Story {
   const paragraphs = [
     ns.summary,
     ns.subhead
-      ? `${ns.subhead} Reporting from ${ns.source || 'The Daily Circuit Desk'} traces how teams are shipping this shift in production rather than treating it as a slide-deck benchmark.`
-      : `Reporting from ${ns.source || 'The Daily Circuit Desk'} examines the engineering trade-offs, system constraints, and operational evidence behind this dispatch.`,
-    `In the ${page.beat} beat (Page 0${page.pageNumber}), engineers noted that durable gains came from measurable runtime invariants—verifiable outputs, predictable memory footprints, and clean failure modes.`,
+      ? `${ns.subhead} Verified reporting sourced from ${ns.source} examines how engineering teams deploy this architecture under production constraints.`
+      : `Verified reporting sourced from ${ns.source} examines the empirical benchmarks, system trade-offs, and runtime invariants behind this dispatch.`,
   ];
 
   return {
@@ -25,29 +25,23 @@ function toReaderStory(ns: NewsStory, page: BroadsheetPage, idx: number): Story 
     kicker: ns.tag || page.beat,
     headline: ns.headline,
     standfirst: ns.subhead || ns.summary,
-    byline: ns.source || 'Circuit Editorial Desk',
+    byline: ns.source,
     dateline: `PAGE 0${page.pageNumber} · ${page.beat.toUpperCase()}`,
     readTime: ns.readTime || '5 min',
+    url: ns.sourceUrl,
     photo: '',
-    photoCaption: `${page.beat} · Broadsheet Dispatch`,
+    photoCaption: `${page.beat} · Verified Source`,
     body: paragraphs,
     pullQuote: ns.subhead || ns.summary,
-    sources: [
-      {
-        title: `${page.beat} Desk Briefing`,
-        kind: 'filing',
-        detail: ns.source || 'Daily Circuit Archive',
-        date: 'Vol. XXIV',
-      },
-    ],
+    sources: ns.evidence,
     timeline: [
       {
-        when: 'Edition Dispatch',
-        title: ns.headline,
+        when: ns.evidence[0]?.date || 'Verified Record',
+        title: ns.evidence[0]?.title || ns.headline,
         body: ns.summary,
       },
     ],
-    tags: [page.beat, ns.tag || 'Dispatch'],
+    tags: [page.beat, ns.tag || 'Verified'],
   };
 }
 
@@ -101,7 +95,7 @@ function ClassifiedMicroCard({ box }: { box: ClassifiedBox }) {
           </span>
           {box.isSponsorSlot && (
             <span className="font-mono text-[8.5px] uppercase tracking-wider px-1.5 py-0.5 border border-black/25 text-black/60">
-              AD SLOT
+              SPONSOR
             </span>
           )}
         </div>
@@ -127,7 +121,7 @@ function ClassifiedMicroCard({ box }: { box: ClassifiedBox }) {
             color: isSpotlight ? '#FAF7F1' : '#57534E',
           }}
         >
-          <span className="truncate">{box.meta || 'Open Link'}</span>
+          <span className="truncate">{box.meta || 'Open'}</span>
           {box.href && <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />}
         </div>
       )}
@@ -155,11 +149,16 @@ export const BroadsheetBeatSection: React.FC<BroadsheetBeatSectionProps> = ({
   sectionCode,
   edgeTag,
   onReadStory,
+  companionSection,
 }) => {
   const padded = String(page.pageNumber).padStart(2, '0');
-  const lead = page.stories.find((s) => s.isLead) || page.stories[0];
-  const secondary = page.stories.filter((s) => s.id !== lead?.id);
-  const cappedBoxes = page.classifieds.slice(0, page.maxBoxes);
+  // Enforce verified-only news (must carry sourceUrl + evidence)
+  const verifiedStories = page.stories.filter(
+    (s) => Boolean(s.sourceUrl && s.evidence && s.evidence.length > 0)
+  );
+  const lead = verifiedStories.find((s) => s.isLead) || verifiedStories[0];
+  const secondary = verifiedStories.filter((s) => s.id !== lead?.id);
+  const notices = page.classifieds.slice(0, page.maxBoxes);
   const isOpportunities = page.mode === 'opportunities-signals';
 
   return (
@@ -170,9 +169,7 @@ export const BroadsheetBeatSection: React.FC<BroadsheetBeatSectionProps> = ({
           <span className="miranda-folio-divider__pill">PAGE {padded}</span>
           <span>{page.beat.toUpperCase()}</span>
         </div>
-        <span>
-          SECTION {sectionCode} · {isOpportunities ? 'SIGNALS' : 'NEWS BEAT'}
-        </span>
+        <span>SECTION {sectionCode}</span>
       </div>
 
       <section id={`page-${padded}`} className="miranda-page-section">
@@ -181,33 +178,38 @@ export const BroadsheetBeatSection: React.FC<BroadsheetBeatSectionProps> = ({
         <div className="miranda-section-header">
           <div>
             <h2>{page.beat.toUpperCase()}</h2>
-            <p className="miranda-section-sub">
-              {isOpportunities
-                ? 'Dispatches, open engineering bounties, deadlines, and curated classified listings.'
-                : 'Primary reporting & technical dispatches — paired with editorial marginalia.'}
-            </p>
           </div>
           <span className="miranda-section-meta">
-            PAGE {padded} OF 08 · {page.stories.length} STORIES · {cappedBoxes.length} BOXES
+            VERIFIED EDITION · {page.beat.toUpperCase()}
           </span>
         </div>
 
-        {!isOpportunities ? (
-          /* PAGES 2–6: STRICT NEWS-FIRST BROADSHEET (72% NEWS + 28% MAX-2 MICRO-BOXES) */
+        <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-8 space-y-5 lg:pr-5 lg:border-r border-black/15">
+            {/* Main News Columns */}
+            <div
+              className={`${
+                isOpportunities ? 'lg:col-span-7' : 'lg:col-span-8'
+              } space-y-5 lg:pr-5 lg:border-r border-black/15`}
+            >
               {lead && (
                 <article
                   onClick={() => onReadStory(toReaderStory(lead, page, 0))}
                   className="pb-5 border-b border-black/20 cursor-pointer group"
                 >
-                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#B91C1C] font-bold mb-1.5">
-                    <span>{lead.tag || 'LEAD REPORT'}</span>
-                    {lead.readTime && (
-                      <span className="text-black/55 inline-flex items-center gap-1">
-                        <Clock className="w-3 h-3" /> {lead.readTime}
-                      </span>
-                    )}
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#B91C1C] font-bold mb-1.5">
+                    <span className="inline-flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-700" />
+                      {lead.tag || 'VERIFIED REPORT'}
+                    </span>
+                    <span className="text-black/55 inline-flex items-center gap-2">
+                      <span>{lead.evidence.length} Evidence</span>
+                      {lead.readTime && (
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="w-3 h-3" /> {lead.readTime}
+                        </span>
+                      )}
+                    </span>
                   </div>
                   <h3 className="font-serif text-[26px] sm:text-[32px] leading-[1.12] font-semibold text-[#141416] group-hover:text-[#B91C1C] transition-colors">
                     {lead.headline}
@@ -220,11 +222,26 @@ export const BroadsheetBeatSection: React.FC<BroadsheetBeatSectionProps> = ({
                   <p className="text-[14px] leading-relaxed text-[#44403C] mt-2.5">
                     {lead.summary}
                   </p>
-                  <div className="mt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-black/60">
-                    <span>{lead.source || 'Circuit News Desk'}</span>
-                    <span className="text-[#141416] font-bold group-hover:text-[#B91C1C]">
-                      Read Full Dispatch →
-                    </span>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-wider">
+                    <a
+                      href={lead.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-black/65 hover:text-[#B91C1C] inline-flex items-center gap-1 underline underline-offset-2"
+                    >
+                      {lead.source} <ArrowUpRight className="w-3 h-3" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onReadStory(toReaderStory(lead, page, 0));
+                      }}
+                      className="px-3 py-1 bg-[#141416] text-[#FAF7F1] hover:bg-[#B91C1C] transition cursor-pointer font-bold"
+                    >
+                      Read Full Story &amp; Evidence →
+                    </button>
                   </div>
                 </article>
               )}
@@ -235,23 +252,43 @@ export const BroadsheetBeatSection: React.FC<BroadsheetBeatSectionProps> = ({
                     <article
                       key={st.id}
                       onClick={() => onReadStory(toReaderStory(st, page, idx + 1))}
-                      className="cursor-pointer group flex flex-col justify-between gap-2 p-3.5 border border-black/15 bg-[#FAF7F1]/70 hover:border-black/40 transition"
+                      className="cursor-pointer group flex flex-col justify-between gap-3 pb-4 border-b border-black/15 md:border-b-0 md:pr-4 md:border-r last:border-r-0"
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#B91C1C] font-bold mb-1">
-                          <span>{st.tag || 'DISPATCH'}</span>
+                          <span className="inline-flex items-center gap-1">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-700" />
+                            {st.tag || 'VERIFIED'}
+                          </span>
                           {st.readTime && <span className="text-black/50">{st.readTime}</span>}
                         </div>
-                        <h4 className="font-serif text-[18px] leading-snug font-semibold text-[#141416] group-hover:text-[#B91C1C] transition-colors">
+                        <h4 className="font-serif text-[19px] leading-snug font-semibold text-[#141416] group-hover:text-[#B91C1C] transition-colors">
                           {st.headline}
                         </h4>
                         <p className="text-[13px] leading-relaxed text-[#44403C] mt-1.5">
                           {st.summary}
                         </p>
                       </div>
-                      <div className="pt-2 border-t border-black/10 flex items-center justify-between font-mono text-[9.5px] text-black/55">
-                        <span>{st.source}</span>
-                        <span className="font-bold text-[#141416]">Read →</span>
+                      <div className="pt-2 border-t border-black/10 flex flex-wrap items-center justify-between gap-2 font-mono text-[9.5px]">
+                        <a
+                          href={st.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-black/60 hover:text-[#B91C1C] inline-flex items-center gap-0.5 underline underline-offset-2 truncate max-w-[170px]"
+                        >
+                          {st.source} <ArrowUpRight className="w-3 h-3 shrink-0" />
+                        </a>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onReadStory(toReaderStory(st, page, idx + 1));
+                          }}
+                          className="font-bold text-[#141416] hover:text-[#B91C1C] cursor-pointer"
+                        >
+                          Read →
+                        </button>
                       </div>
                     </article>
                   ))}
@@ -259,60 +296,29 @@ export const BroadsheetBeatSection: React.FC<BroadsheetBeatSectionProps> = ({
               )}
             </div>
 
-            <aside className="lg:col-span-4 space-y-4">
-              <div className="font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-black/60 pb-1.5 border-b border-black/20">
-                MARGINALIA &amp; NOTICES
-              </div>
-              <div className="space-y-4">
-                {cappedBoxes.map((box) => (
-                  <ClassifiedMicroCard key={box.id} box={box} />
-                ))}
-              </div>
+            {/* Right Rail: Print Notices / Classifieds / Spotlights */}
+            <aside className={`${isOpportunities ? 'lg:col-span-5' : 'lg:col-span-4'} space-y-3.5`}>
+              {isOpportunities ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {notices.map((box) => (
+                    <ClassifiedMicroCard key={box.id} box={box} />
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-3.5">
+                  {notices.map((box) => (
+                    <ClassifiedMicroCard key={box.id} box={box} />
+                  ))}
+                </div>
+              )}
             </aside>
           </div>
-        ) : (
-          /* PAGES 7–8: DISPATCHES, OPPORTUNITIES & SIGNALS */
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-6 space-y-4 lg:pr-5 lg:border-r border-black/15">
-              <div className="font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-black/60 pb-1.5 border-b border-black/20">
-                EDITORIAL DISPATCHES
-              </div>
-              {page.stories.map((st, idx) => (
-                <article
-                  key={st.id}
-                  onClick={() => onReadStory(toReaderStory(st, page, idx))}
-                  className="pb-4 border-b border-black/15 last:border-b-0 cursor-pointer group"
-                >
-                  <div className="flex items-center justify-between gap-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#B91C1C] font-bold mb-1">
-                    <span>{st.tag || 'DISPATCH'}</span>
-                    {st.readTime && <span className="text-black/55">{st.readTime}</span>}
-                  </div>
-                  <h3 className="font-serif text-[21px] leading-snug font-semibold text-[#141416] group-hover:text-[#B91C1C] transition-colors">
-                    {st.headline}
-                  </h3>
-                  <p className="text-[13.5px] leading-relaxed text-[#44403C] mt-1.5">
-                    {st.summary}
-                  </p>
-                  <div className="mt-2 flex items-center justify-between font-mono text-[9.5px] text-black/55">
-                    <span>{st.source}</span>
-                    <span className="font-bold text-[#141416]">Open Dispatch →</span>
-                  </div>
-                </article>
-              ))}
-            </div>
 
-            <div className="lg:col-span-6 space-y-3">
-              <div className="font-mono text-[9.5px] font-bold uppercase tracking-[0.16em] text-black/60 pb-1.5 border-b border-black/20">
-                CLASSIFIEDS, BOUNTIES &amp; SIGNALS
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {cappedBoxes.map((box) => (
-                  <ClassifiedMicroCard key={box.id} box={box} />
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
+          {/* Organic Companion Strip (Top GitHub Repos, Best Models, GPU Weather, Post-Mortem, Evidence Desk) */}
+          {companionSection && (
+            <div className="pt-4 border-t border-black/20">{companionSection}</div>
+          )}
+        </div>
       </section>
     </>
   );
