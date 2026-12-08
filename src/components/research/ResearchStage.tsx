@@ -509,6 +509,17 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
     [buildFlowchartForPaper, buildMindmapForPaper, fitFlowchartView, fitMindmapView, stopAllAudio]
   );
 
+  // Listen for ⌘K Notch Search jumps to a specific paper
+  useEffect(() => {
+    const onOpenPaper = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      const found = papers.find((p) => p.id === id);
+      if (found) openPaperWorkspace(found);
+    };
+    window.addEventListener('daily-circuit:open-research-paper', onOpenPaper);
+    return () => window.removeEventListener('daily-circuit:open-research-paper', onOpenPaper);
+  }, [papers, openPaperWorkspace]);
+
   // Story Walkthrough Auto-Advance
   useEffect(() => {
     if (!activePaperId || !isPlayingStory) return;

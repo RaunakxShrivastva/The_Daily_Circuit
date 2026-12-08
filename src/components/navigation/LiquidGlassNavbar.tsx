@@ -1,5 +1,7 @@
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { generateLiveSpokenBrief } from "../../lib/editionContext";
+import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { askInkyWithLiveEdition, generateLiveSpokenBrief } from "../../lib/editionContext";
+import { BROADSHEET_EDITION } from "../../data/broadsheetPages";
+import { CURATED_STUDIO_PAPERS } from "../../data/researchStudioPapers";
 import { speakText, stopSpeaking, unlockVoiceAudio, type VoiceStateDetail } from "../../lib/voice";
 import { Watcher } from "./Watcher";
 
@@ -16,6 +18,9 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
   const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const [briefSubtitle, setBriefSubtitle] = useState("Live Daily Edition · Spoken by Inky");
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchMode, setSearchMode] = useState<"search" | "ai">("search");
+  const [aiAnswer, setAiAnswer] = useState<string | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
   const [readerState, setReaderState] = useState<{
     open: boolean;
     tabs: { id: string; label: string }[];
@@ -35,12 +40,15 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
   const EAR = 22;
   const RADIUS = 24;
 
-  const STATES: Record<string, { w: number; h: number }> = {
-    collapsed: { w: 180, h: 34 },
-    idle: { w: 546, h: 46 },
-    search: { w: 500, h: 124 },
-    audio: { w: 480, h: 122 },
-  };
+  const STATES: Record<string, { w: number; h: number }> = useMemo(
+    () => ({
+      collapsed: { w: 180, h: 34 },
+      idle: { w: 546, h: 46 },
+      search: { w: 580, h: 312 },
+      audio: { w: 480, h: 122 },
+    }),
+    []
+  );
 
   // Start in collapsed state initially
   const currentRef = useRef({ w: 180, h: 34 });
@@ -276,7 +284,9 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
     const handleKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setNotchState("search");
+        setActiveState("search");
+        targetRef.current = { ...STATES.search };
+        setTimeout(() => searchInputRef.current?.focus(), 60);
       } else if (e.key === "Escape") {
         if (activeState === "search" || activeState === "audio") {
           setNotchState("idle");
@@ -285,9 +295,9 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
         }
       }
     };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [activeState, setNotchState]);
+    window.addEventListener("keydown", handleKey, true);
+    return () => window.removeEventListener("keydown", handleKey, true);
+  }, [activeState, setNotchState, STATES]);
 
   // Section Scrolling
   const scrollToSection = (id: string, sectionKey: string) => {
@@ -334,28 +344,96 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
     }
   };
 
-  // Search input handler: Jump to matching section on Enter
+  const instantMatches = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    const items: Array<{
+      id: string;
+      badge: string;
+      title: string;
+      sub: string;
+      onSelect: () => void;
+    }> = [];
+
+    // 1. Research Studio Papers
+    CURATED_STUDIO_PAPERS.forEach((p) => {
+      if (!q || `${p.shortTitle} ${p.paperTitle} ${p.tag} ${p.summary}`.toLowerCase().includes(q)) {
+        items.push({
+          id: `paper-${p.id}`,
+          badge: "RESEARCH",
+          title: p.shortTitle,
+          sub: p.paperTitle,
+          onSelect: () => {
+            onViewChange("research");
+            setTimeout(() => {
+              window.dispatchEvent(new CustomEvent("daily-circuit:open-research-paper", { detail: p.id }));
+            }, 80);
+            setNotchState("idle");
+          },
+        });
+      }
+    });
+
+    // 2. Broadsheet 8-Page Stories
+    BROADSHEET_EDITION.pages.forEach((pg) => {
+      pg.stories.forEach((st) => {
+        if (!q || `${st.headline} ${st.summary} ${st.tag || ""} ${pg.beat}`.toLowerCase().includes(q)) {
+          items.push({
+            id: `news-${st.id}`,
+            badge: `P${pg.pageNumber} · ${pg.beat.toUpperCase()}`,
+            title: st.headline,
+            sub: st.source,
+            onSelect: () => {
+              scrollToSection(`page-0${pg.pageNumber}`, pg.beat.toLowerCase());
+              setNotchState("idle");
+            },
+          });
+        }
+      });
+    });
+
+    return items.slice(0, 5);
+  }, [searchQuery, onViewChange, setNotchState]);
+
+  const runAiSearch = async (queryText: string) => {
+    const q = queryText.trim();
+    if (!q) return;
+    setSearchMode("ai");
+    setAiLoading(true);
+    setAiAnswer(null);
+    try {
+      const res = await askInkyWithLiveEdition(q);
+      setAiAnswer(res.reply);
+    } catch {
+      setAiAnswer("Could not reach AI search right now — try instant search results or rephrase.");
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  // Search input handler: AI Search or Jump to top match on Enter
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const q = searchQuery.toLowerCase().trim();
+    const q = searchQuery.trim();
     if (!q) return;
 
+    if (searchMode === "ai" || q.endsWith("?")) {
+      void runAiSearch(q);
+      return;
+    }
+
     if (viewMode === "reels") {
-      window.dispatchEvent(new CustomEvent("daily-circuit:reels-search", { detail: q }));
+      window.dispatchEvent(new CustomEvent("daily-circuit:reels-search", { detail: q.toLowerCase() }));
       setNotchState("idle");
       return;
     }
 
-    if (q.includes("model") || q.includes("compute") || q.includes("sparse")) {
-      scrollToSection("page-02", "models");
-    } else if (q.includes("repo") || q.includes("bounty") || q.includes("kernel")) {
-      scrollToSection("page-04", "repos");
-    } else if (q.includes("home") || q.includes("garden")) {
-      scrollToSection("home-stage", "home");
-    } else {
-      scrollToSection("page-01", "front");
+    if (instantMatches.length > 0) {
+      instantMatches[0].onSelect();
+      return;
     }
-    setNotchState("idle");
+
+    // Fallback to AI Search if no keyword match
+    void runAiSearch(q);
   };
 
   return (
@@ -591,9 +669,9 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
                 </div>
               </div>
 
-              {/* Expanded Search State Panel */}
+              {/* Expanded Search & AI Search State Panel */}
               <div className="notch-panel" data-panel="search">
-                <form onSubmit={handleSearchSubmit}>
+                <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
                   <input
                     type="text"
                     id="notch-search-input"
@@ -605,14 +683,98 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
                         window.dispatchEvent(new CustomEvent("daily-circuit:reels-search", { detail: e.target.value }));
                       }
                     }}
-                    placeholder={viewMode === "reels" ? "Search tech reels, channels..." : "Search issues, models, repos..."}
+                    placeholder={
+                      searchMode === "ai"
+                        ? "Ask Inky AI about today's news, models, or papers..."
+                        : "Search news, papers, repos — or ask a question..."
+                    }
                     autoComplete="off"
                   />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (searchQuery.trim()) {
+                        void runAiSearch(searchQuery);
+                      } else {
+                        setSearchMode((m) => (m === "ai" ? "search" : "ai"));
+                      }
+                    }}
+                    className={`shrink-0 px-3 py-2 rounded-xl text-[11px] font-semibold border transition cursor-pointer ${
+                      searchMode === "ai"
+                        ? "bg-[#E42B1A] text-white border-[#E42B1A]"
+                        : "bg-white/10 text-white/90 border-white/15 hover:bg-white/20"
+                    }`}
+                  >
+                    {aiLoading ? "Thinking..." : "✦ Ask AI"}
+                  </button>
                 </form>
-                <div className="notch-hints">
-                  <span>Press Enter to Navigate</span>
-                  <span>ESC Close</span>
+
+                <div className="mt-2.5 flex items-center justify-between gap-2 text-[10px]">
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setSearchMode("search")}
+                      className={`px-2 py-0.5 rounded-full cursor-pointer transition ${
+                        searchMode === "search" ? "bg-white/20 text-white" : "text-white/50 hover:text-white/80"
+                      }`}
+                    >
+                      Quick Jump ({instantMatches.length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSearchMode("ai")}
+                      className={`px-2 py-0.5 rounded-full cursor-pointer transition ${
+                        searchMode === "ai" ? "bg-[#E42B1A]/80 text-white" : "text-white/50 hover:text-white/80"
+                      }`}
+                    >
+                      ✦ AI Search
+                    </button>
+                  </div>
+                  <span className="text-white/45">Enter to Run · ESC Close</span>
                 </div>
+
+                {searchMode === "ai" ? (
+                  <div className="mt-2.5 p-2.5 rounded-xl bg-white/[0.06] border border-white/10 max-h-[156px] overflow-y-auto text-[12px] text-white/90 leading-relaxed">
+                    {aiLoading ? (
+                      <span className="text-white/60 font-mono text-[11px]">Searching edition &amp; synthesizing AI answer...</span>
+                    ) : aiAnswer ? (
+                      <div>{aiAnswer}</div>
+                    ) : (
+                      <span className="text-white/55 text-[11px]">
+                        Type any question (e.g. &ldquo;How does DeepSeek-V3 balance experts?&rdquo; or &ldquo;Top GPU rates&rdquo;) and press Enter or ✦ Ask AI.
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <div className="mt-2 space-y-1 max-h-[162px] overflow-y-auto">
+                    {instantMatches.length === 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => void runAiSearch(searchQuery)}
+                        className="w-full text-left px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-[11.5px] text-white/80 cursor-pointer transition"
+                      >
+                        No direct title match — click to <strong>✦ Ask AI</strong> about &ldquo;{searchQuery}&rdquo;
+                      </button>
+                    ) : (
+                      instantMatches.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={item.onSelect}
+                          className="w-full text-left px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.14] border border-white/[0.06] flex items-center justify-between gap-3 cursor-pointer transition"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-[12px] font-medium text-white truncate">{item.title}</div>
+                            <div className="text-[10px] text-white/50 truncate">{item.sub}</div>
+                          </div>
+                          <span className="shrink-0 font-mono text-[9px] px-1.5 py-0.5 rounded bg-white/10 text-white/80">
+                            {item.badge}
+                          </span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Expanded AI Voice State Panel (Live Daily Newspaper Brief + Talk to Inky) */}

@@ -22,6 +22,14 @@ test.describe("The Daily Circuit — E2E Smoke Suite", () => {
 
     await page.locator("#page-02").getByRole("button", { name: /Read Full Story/i }).click();
     await expect(page.getByRole("button", { name: "Evidence Desk" })).toBeVisible();
+    await page.getByRole("button", { name: /Close/i }).first().click();
+
+    // Verify Notch Cmd+K Search & AI Search
+    await page.keyboard.press("Control+k");
+    await expect(page.locator("#notch-search-input")).toBeVisible();
+    await page.locator("#notch-search-input").fill("FlashAttention");
+    await expect(page.getByText("FlashAttention-2").first()).toBeVisible();
+    await page.getByRole("button", { name: /Ask AI/i }).click();
 
     expect(errors).toEqual([]);
   });
