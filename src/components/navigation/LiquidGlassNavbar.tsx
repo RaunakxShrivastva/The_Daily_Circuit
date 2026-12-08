@@ -680,8 +680,9 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
             rgba(22, 22, 26, 0.78) 0%,
             rgba(16, 16, 20, 0.62) 100%
           );
-          backdrop-filter: url(#liquid-glass-refract) blur(12px) saturate(160%);
-          -webkit-backdrop-filter: blur(24px) saturate(190%);
+          backdrop-filter: blur(12px) saturate(150%);
+          -webkit-backdrop-filter: blur(12px) saturate(150%);
+          transform: translateZ(0);
           box-shadow:
             inset 0 -1px 1px rgba(255, 255, 255, 0.28),
             inset 0 -12px 24px rgba(255, 255, 255, 0.05);

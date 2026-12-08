@@ -90,21 +90,26 @@
 .research-studio .graph-stage.panning { cursor: grabbing; }
 
 .research-studio .apple-chrome {
-  background: rgba(244, 239, 230, 0.86);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(244, 239, 230, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 .research-studio[data-theme="dark"] .apple-chrome {
-  background: rgba(17, 17, 20, 0.86);
+  background: rgba(17, 17, 20, 0.9);
 }
 
 .research-studio .glass-drawer {
-  background: rgba(244, 239, 230, 0.92);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(244, 239, 230, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 .research-studio[data-theme="dark"] .glass-drawer {
-  background: rgba(17, 17, 20, 0.92);
+  background: rgba(17, 17, 20, 0.94);
+}
+
+.research-studio #paperWorkspace section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 .research-studio input[type="range"].cad-slider {

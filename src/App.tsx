@@ -65,7 +65,7 @@ export default function App() {
     if (prefersReducedMotion) return;
 
     const lenis = new Lenis({
-      lerp: 0.14,
+      lerp: 0.22,
       smoothWheel: true,
       wheelMultiplier: 1.05,
       touchMultiplier: 1.4,

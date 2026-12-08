@@ -348,8 +348,9 @@ export function ScrollCircuitPath() {
       const normSpeed = Math.min(100, Math.max(15, absVel * 4.2));
       hudBarsRef.current.forEach((bar, i) => {
         if (bar) {
-          const h = Math.max(14, Math.min(100, normSpeed * (0.45 + (i / 6) * 0.75)));
-          bar.style.height = `${h.toFixed(0)}%`;
+          const s = Math.max(0.14, Math.min(1, (normSpeed * (0.45 + (i / 6) * 0.75)) / 100));
+          bar.style.transform = `scaleY(${s.toFixed(2)})`;
+          bar.style.transformOrigin = "bottom";
         }
       });
 

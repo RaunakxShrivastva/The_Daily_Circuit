@@ -1286,6 +1286,8 @@
 .miranda-page-section {
   position: relative;
   scroll-margin-top: 60px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 .miranda-page-edge-tag {

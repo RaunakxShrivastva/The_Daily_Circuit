@@ -559,6 +559,14 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
 
     let raf = 0;
     let animTime = 0;
+    let isCanvasVisible = true;
+    const io = new IntersectionObserver(
+      (entries) => {
+        isCanvasVisible = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(canvas);
 
     const getCssVar = (name: string) =>
       studioRef.current
@@ -792,11 +800,21 @@ export function ResearchStage({ onBackToHome }: ResearchStageProps) {
         hitboxesRef.current = hitboxes;
         ctx.restore();
       }
-      raf = requestAnimationFrame(renderLoop);
+      if (isCanvasVisible && !document.hidden) {
+        raf = requestAnimationFrame(renderLoop);
+      } else {
+        raf = window.setTimeout(() => {
+          raf = requestAnimationFrame(renderLoop);
+        }, 180);
+      }
     };
 
     raf = requestAnimationFrame(renderLoop);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(raf);
+      io.disconnect();
+    };
   }, [activePaperId]);
 
   // 3D Canvas Orbit + Click + Hover Audio
