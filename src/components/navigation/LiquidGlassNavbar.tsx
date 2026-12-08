@@ -183,12 +183,26 @@ export function LiquidGlassNavbar({ viewMode, onViewChange }: LiquidGlassNavbarP
         }
       }
 
-      animId = requestAnimationFrame(tick);
+      const settled =
+        !sizeChanged &&
+        Math.abs(velRef.current.w) < 0.02 &&
+        Math.abs(velRef.current.h) < 0.02 &&
+        Math.abs(targetRef.current.w - currentRef.current.w) < 0.1 &&
+        Math.abs(targetRef.current.h - currentRef.current.h) < 0.1;
+
+      if (settled) {
+        animId = window.setTimeout(() => {
+          animId = requestAnimationFrame(tick);
+        }, 64);
+      } else {
+        animId = requestAnimationFrame(tick);
+      }
     };
 
     animId = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(animId);
+      window.clearTimeout(animId);
       window.removeEventListener("resize", updateMaxScroll);
       window.clearInterval(settleTimer);
     };

@@ -115,10 +115,13 @@ export function TopographyBackground({
 
     let time = 0;
     let lastTime = performance.now();
+    let lastDraw = 0;
 
     const draw = (now: number) => {
       rafId = requestAnimationFrame(draw);
       if (!isPageVisible) return;
+      if (now - lastDraw < 48) return; // ~20fps cap for smooth low-CPU ambient contours
+      lastDraw = now;
 
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;

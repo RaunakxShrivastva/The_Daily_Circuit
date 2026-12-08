@@ -354,7 +354,13 @@ export function ScrollCircuitPath() {
         }
       });
 
-      animFrameId = requestAnimationFrame(animate);
+      if (absVel < 0.04) {
+        animFrameId = window.setTimeout(() => {
+          animFrameId = requestAnimationFrame(animate);
+        }, 80);
+      } else {
+        animFrameId = requestAnimationFrame(animate);
+      }
     };
 
     // Ambient Cursor Glow Listener
@@ -487,7 +493,7 @@ export function ScrollCircuitPath() {
       {/* Floating Fixed Telemetry HUD (Bottom-Right Glassmorphic Pill) */}
       <aside
         aria-label="Scroll Physics Telemetry"
-        className="fixed bottom-5 right-5 z-40 flex items-center gap-3.5 px-4 py-2.5 rounded-full backdrop-blur-xl bg-black/75 border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.8)] pointer-events-auto select-none"
+        className="fixed bottom-5 right-5 z-40 flex items-center gap-3.5 px-4 py-2.5 rounded-full backdrop-blur-md bg-black/80 border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.8)] pointer-events-auto select-none"
       >
         <div className="flex flex-col">
           <span className="font-mono text-[9px] uppercase tracking-widest text-zinc-400">Progress</span>

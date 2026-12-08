@@ -65,9 +65,9 @@ export default function App() {
     if (prefersReducedMotion) return;
 
     const lenis = new Lenis({
-      lerp: 0.22,
+      lerp: 0.32,
       smoothWheel: true,
-      wheelMultiplier: 1.05,
+      wheelMultiplier: 1.1,
       touchMultiplier: 1.4,
     });
     lenisRef.current = lenis;
@@ -87,10 +87,10 @@ export default function App() {
     };
   }, []);
 
-  // Pause Lenis during full-viewport Reels mode so internal wheel navigation stays snappy
+  // Pause Lenis during full-viewport Reels & Research modes so internal scroll containers stay snappy
   useEffect(() => {
     if (!lenisRef.current) return;
-    if (viewMode === "reels") {
+    if (viewMode === "reels" || viewMode === "research") {
       lenisRef.current.stop();
     } else {
       lenisRef.current.start();
