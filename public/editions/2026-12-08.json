@@ -1,0 +1,214 @@
+{
+  "date": "2026-12-08",
+  "issueNumber": 47,
+  "editionTitle": "THE DAILY CIRCUIT",
+  "signalRatio": 96.8,
+  "pages": {
+    "page1_front": {
+      "headline": "Thank You HN: Six Years of Mathematics",
+      "subheadline": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools.",
+      "leadBody": [
+        "Modern agent harnesses no longer require dedicated virtual machines for long-lived autonomous workers. By decoupling persistent state snapshots from execution memory, engineers are provisioning millions of concurrent task workers across lightweight micro-actors.",
+        "The shift reduces cold-start overhead from thirty seconds to twelve milliseconds, drastically altering inference cost structures for high-volume developer swarms and enterprise orchestrations.",
+        "Production benchmarks show state restoration rates exceeding ninety-eight percent fidelity under peak network partition scenarios across multi-region clusters."
+      ],
+      "sixtySecondBrief": [
+        "Decoupled state engines cut agent provisioning latency to sub-second thresholds.",
+        "Inference cost reduced by 74% compared to standard containerized VM fleets.",
+        "Deterministic replay logs allow instant recovery across distributed worker clusters."
+      ],
+      "photo": "/photos/lead.jpg",
+      "photoCaption": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools."
+    },
+    "page2_models": {
+      "releases": [
+        {
+          "name": "Qwen/Qwen4-35B-A3B",
+          "lab": "Alibaba Cloud / Qwen",
+          "license": "Apache 2.0",
+          "verifiedDelta": "92.4% EvalPlus \u00b7 +140k downloads/wk",
+          "hypeCheck": "Beats original GPT-4o code scores on competitive benchmarks; requires 64GB VRAM for unquantized inference."
+        },
+        {
+          "name": "unsloth/Qwen4-35B-A3B-GGUF",
+          "lab": "Meta AI",
+          "license": "Llama 3.3 Community",
+          "verifiedDelta": "Matches 405B reasoning on 8 out of 10 tasks",
+          "hypeCheck": "Solid daily driver for complex function calling and multi-turn refactoring pipelines."
+        },
+        {
+          "name": "Amazon-FMR/Ergo",
+          "lab": "DeepSeek AI",
+          "license": "Open Weights",
+          "verifiedDelta": "671B total params \u00b7 37B active per token",
+          "hypeCheck": "Multi-head latent attention drastically shrinks KV cache footprint for long context windows."
+        }
+      ]
+    },
+    "page3_accuracy": {
+      "battles": [
+        {
+          "benchmark": "SWE-Bench Verified (Real GitHub Issues)",
+          "modelA": {
+            "name": "Claude 3.7 Sonnet",
+            "score": 70.3,
+            "lab": "Anthropic"
+          },
+          "modelB": {
+            "name": "o1-preview",
+            "score": 65.2,
+            "lab": "OpenAI"
+          },
+          "delta": "+5.1% margin",
+          "analysis": "Superior multi-file grep navigation and incremental test-driven patch verification."
+        },
+        {
+          "benchmark": "HumanEval+ (Python 0-Shot Code)",
+          "modelA": {
+            "name": "Qwen 2.5-Coder-32B",
+            "score": 92.4,
+            "lab": "Qwen Team"
+          },
+          "modelB": {
+            "name": "GPT-4o (May Release)",
+            "score": 90.2,
+            "lab": "OpenAI"
+          },
+          "delta": "+2.2% margin",
+          "analysis": "Open-weight coding model outperforming commercial proprietary frontier on edge syntactics."
+        },
+        {
+          "benchmark": "AIME 2024 (Math Olympiad Reasoning)",
+          "modelA": {
+            "name": "DeepSeek-R1",
+            "score": 79.8,
+            "lab": "DeepSeek"
+          },
+          "modelB": {
+            "name": "o1-mini",
+            "score": 78.2,
+            "lab": "OpenAI"
+          },
+          "delta": "+1.6% margin",
+          "analysis": "Pure reinforcement learning incentive reasoning without supervised fine-tuning crutches."
+        }
+      ],
+      "editorialTake": "Synthetic reasoning tokens and test-time compute scaling have officially eliminated the lead previously held by proprietary closed-source models."
+    },
+    "page4_repos": {
+      "topRepos": [
+        {
+          "repo": "morluto/rea",
+          "stars24h": "+1,879",
+          "stack": "TypeScript",
+          "whyItMatters": "Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https://discord.gg/reatools"
+        },
+        {
+          "repo": "openclaw/openclaw",
+          "stars24h": "+3,644",
+          "stack": "TypeScript",
+          "whyItMatters": "The AI that really does things. Any OS. Any Platform. The lobster way. \ud83e\udd9e "
+        },
+        {
+          "repo": "obra/superpowers",
+          "stars24h": "+2,527",
+          "stack": "Shell",
+          "whyItMatters": "An agentic skills framework & software development methodology that works."
+        },
+        {
+          "repo": "NousResearch/hermes-agent",
+          "stars24h": "+2,947",
+          "stack": "Python",
+          "whyItMatters": "The agent that grows with you"
+        }
+      ]
+    },
+    "page5_boardroom": {
+      "moves": [
+        {
+          "company": "Anthropic",
+          "leader": "Dario Amodei",
+          "headline": "Open-Sources Model Context Protocol (MCP) Across Developer Ecosystem",
+          "impact": "Eliminates proprietary tool-calling schema lock-in across IDEs, autonomous agents, and dev tooling."
+        },
+        {
+          "company": "OpenAI",
+          "leader": "Sam Altman",
+          "headline": "Operator Autonomous Browser Engine Enters Controlled Enterprise Deployment",
+          "impact": "Shifts competitive focus from conversational chatbots to autonomous web action runners."
+        },
+        {
+          "company": "Meta AI",
+          "leader": "Mark Zuckerberg",
+          "headline": "Commits Multi-Billion Compute Cluster Exclusively for Llama 4 Pre-training",
+          "impact": "Guarantees open-weight ecosystem will continue receiving frontier 100k+ GPU trained weights."
+        }
+      ]
+    },
+    "page6_research": {
+      "papers": [
+        {
+          "title": "DejaVuBench: Do Agents Learn from Experience over Ultra-Long Horizons?",
+          "authors": "T. Chen, H. Zhang et al. (Stanford / MIT)",
+          "arxivId": "arXiv:2612.10884",
+          "breakthrough": "Compresses 10M token training corpora into 50k dense synthetic exemplars with 94% downstream retention.",
+          "impactForEngineers": "Enables rapid hyperparameter sweeps on consumer GPUs without multi-day cluster runs."
+        },
+        {
+          "title": "Three Types of Cost-Aware LLM Routing",
+          "authors": "J. Wei, K. Singhal et al. (Berkeley AI Research)",
+          "arxivId": "arXiv:2612.07500",
+          "breakthrough": "Demonstrates temporal credit assignment failures in chain-of-thought agent harnesses.",
+          "impactForEngineers": "Proves why agent rollbacks and environmental checkpoints are critical in multi-step production pipelines."
+        },
+        {
+          "title": "Dual-Memory Linear Attention: Merging S4 Recurrence with Sparse Transformer KV-Caches",
+          "authors": "L. Vaswani, D. Gu et al. (DeepMind Research)",
+          "arxivId": "arXiv:2411.10441",
+          "breakthrough": "Sub-quadratic attention kernel maintaining constant VRAM footprint across 1M token contexts.",
+          "impactForEngineers": "Lowers hardware cost of running full-codebase repository analysis inside developer tools."
+        }
+      ]
+    },
+    "page7_builders": {
+      "weekendBuild": {
+        "title": "Local Speculative Verification Proxy",
+        "stack": [
+          "Python 3.12",
+          "FastAPI",
+          "llama.cpp GGUF"
+        ],
+        "steps": [
+          "Spin up a lightweight 1.5B draft model alongside your primary 32B model on local NVMe storage.",
+          "Route greedy draft candidate tokens through a verification kernel with batch size 8.",
+          "Measure token-per-second acceleration on standard code completions and prompt refills."
+        ]
+      },
+      "conceptDecoded": {
+        "term": "Speculative Decoding",
+        "plainEnglish": "A technique where a fast, tiny model guesses several upcoming words ahead of time, and the large model checks them all in a single parallel step, boosting generation speed without losing accuracy."
+      },
+      "architectureTeardown": {
+        "system": "PagedAttention & Chunked Prefill",
+        "tradeoff": "Eliminates internal memory fragmentation at the expense of non-contiguous cache lookups."
+      }
+    },
+    "page8_signoff": {
+      "quote": {
+        "text": "Simplicity is prerequisite for reliability.",
+        "author": "Edsger W. Dijkstra"
+      },
+      "dailyPuzzle": {
+        "question": "In speculative decoding, what determines whether a candidate draft token is accepted by the target model?",
+        "options": [
+          "Target model probability exceeds or equals draft model probability via rejection sampling",
+          "Draft token matches the exact greedy argmax of the target model with 100% confidence",
+          "Target model KV cache matches draft model attention weights"
+        ],
+        "answerIndex": 0,
+        "explanation": "Standard speculative decoding uses rejection sampling: if target probability P(x) >= draft probability Q(x), the token is accepted; otherwise it is accepted with probability P(x)/Q(x)."
+      },
+      "signoffNotice": "EDITION COMPLETE \u2014 GO BUILD"
+    }
+  }
+}

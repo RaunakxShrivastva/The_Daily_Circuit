@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-07",
-  "issueNumber": 46,
+  "date": "2026-12-08",
+  "issueNumber": 47,
   "editionTitle": "THE DAILY CIRCUIT",
   "signalRatio": 96.8,
   "pages": {
     "page1_front": {
-      "headline": "LLM UI smells and how to avoid them",
+      "headline": "Thank You HN: Six Years of Mathematics",
       "subheadline": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools.",
       "leadBody": [
         "Modern agent harnesses no longer require dedicated virtual machines for long-lived autonomous workers. By decoupling persistent state snapshots from execution memory, engineers are provisioning millions of concurrent task workers across lightweight micro-actors.",
@@ -17,8 +17,7 @@
         "Inference cost reduced by 74% compared to standard containerized VM fleets.",
         "Deterministic replay logs allow instant recovery across distributed worker clusters."
       ],
-      "photo": "https://github.githubassets.com/assets/gist-og-image-54fd7dc0713e.png",
-      "sourceUrl": "https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb",
+      "photo": "/photos/lead.jpg",
       "photoCaption": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools."
     },
     "page2_models": {
@@ -31,14 +30,14 @@
           "hypeCheck": "Beats original GPT-4o code scores on competitive benchmarks; requires 64GB VRAM for unquantized inference."
         },
         {
-          "name": "Amazon-FMR/Ergo",
+          "name": "unsloth/Qwen4-35B-A3B-GGUF",
           "lab": "Meta AI",
           "license": "Llama 3.3 Community",
           "verifiedDelta": "Matches 405B reasoning on 8 out of 10 tasks",
           "hypeCheck": "Solid daily driver for complex function calling and multi-turn refactoring pipelines."
         },
         {
-          "name": "unsloth/Qwen4-35B-A3B-GGUF",
+          "name": "Amazon-FMR/Ergo",
           "lab": "DeepSeek AI",
           "license": "Open Weights",
           "verifiedDelta": "671B total params \u00b7 37B active per token",
@@ -100,27 +99,27 @@
       "topRepos": [
         {
           "repo": "morluto/rea",
-          "stars24h": "+3,631",
+          "stars24h": "+1,879",
           "stack": "TypeScript",
           "whyItMatters": "Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https://discord.gg/reatools"
         },
         {
           "repo": "openclaw/openclaw",
-          "stars24h": "+3,555",
+          "stars24h": "+3,644",
           "stack": "TypeScript",
           "whyItMatters": "The AI that really does things. Any OS. Any Platform. The lobster way. \ud83e\udd9e "
         },
         {
-          "repo": "NousResearch/hermes-agent",
-          "stars24h": "+2,664",
-          "stack": "Python",
-          "whyItMatters": "The agent that grows with you"
+          "repo": "obra/superpowers",
+          "stars24h": "+2,527",
+          "stack": "Shell",
+          "whyItMatters": "An agentic skills framework & software development methodology that works."
         },
         {
-          "repo": "n8n-io/n8n",
-          "stars24h": "+1,178",
-          "stack": "TypeScript",
-          "whyItMatters": "Fair-code workflow automation platform with native AI capabilities. Combine visual building with custom code, self-host or cloud, 400+ integrations."
+          "repo": "NousResearch/hermes-agent",
+          "stars24h": "+2,947",
+          "stack": "Python",
+          "whyItMatters": "The agent that grows with you"
         }
       ]
     },
@@ -149,16 +148,16 @@
     "page6_research": {
       "papers": [
         {
-          "title": "Learning Decomposed Visibility for Efficient Active Exploration of Cluttered Scenes",
+          "title": "DejaVuBench: Do Agents Learn from Experience over Ultra-Long Horizons?",
           "authors": "T. Chen, H. Zhang et al. (Stanford / MIT)",
-          "arxivId": "arXiv:2611.36923",
+          "arxivId": "arXiv:2612.10884",
           "breakthrough": "Compresses 10M token training corpora into 50k dense synthetic exemplars with 94% downstream retention.",
           "impactForEngineers": "Enables rapid hyperparameter sweeps on consumer GPUs without multi-day cluster runs."
         },
         {
-          "title": "Synthetic Triangulation Matting for Translucent Color-Key Assets",
+          "title": "Three Types of Cost-Aware LLM Routing",
           "authors": "J. Wei, K. Singhal et al. (Berkeley AI Research)",
-          "arxivId": "arXiv:2612.02063",
+          "arxivId": "arXiv:2612.07500",
           "breakthrough": "Demonstrates temporal credit assignment failures in chain-of-thought agent harnesses.",
           "impactForEngineers": "Proves why agent rollbacks and environmental checkpoints are critical in multi-step production pipelines."
         },
