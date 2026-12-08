@@ -779,7 +779,15 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
           <div className="miranda-masthead__sub">
             <span>ESTABLISHED 2026</span>
             <span className="miranda-masthead__tagline">The International Journal of Artificial Intelligence &amp; Open Systems</span>
-            <span>{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
+            <span>
+              YESTERDAY&apos;S EDITION ·{' '}
+              {new Date(Date.now() - 86400000).toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+              })}
+            </span>
           </div>
         </div>
 
@@ -1086,38 +1094,75 @@ export function MirandaNewspaper({ viewMode = 'miranda' }: { viewMode?: '3d' | '
               </div>
             );
           } else if (bp.pageNumber === 7) {
+            const liveSignals = (liveData ? liveDataToStories(liveData) : [])
+              .filter((st) => Boolean(st.url))
+              .slice(0, 4);
+
+            const ecosystemSignals =
+              liveSignals.length > 0
+                ? liveSignals.map((st) => ({
+                    source: st.byline || 'LIVE TECH WIRE',
+                    title: st.headline,
+                    meta: `${st.dateline || 'YESTERDAY'} · VERIFIED LINK`,
+                    href: st.url!,
+                  }))
+                : [
+                    {
+                      source: 'CISA · KEV CATALOG',
+                      title: 'Known Exploited Vulnerabilities & Patch Advisories',
+                      meta: 'SECURITY SIGNAL · OFFICIAL FEED',
+                      href: 'https://www.cisa.gov/known-exploited-vulnerabilities-catalog',
+                    },
+                    {
+                      source: 'PYTORCH RELEASES',
+                      title: 'PyTorch Compiler, CUDA & Distributed Runtime Updates',
+                      meta: 'SDK RELEASE · GITHUB',
+                      href: 'https://github.com/pytorch/pytorch/releases',
+                    },
+                    {
+                      source: 'RUST LANG BLOG',
+                      title: 'Systems Language, Cargo & Async Runtime Dispatches',
+                      meta: 'ECOSYSTEM · OFFICIAL BLOG',
+                      href: 'https://blog.rust-lang.org/',
+                    },
+                    {
+                      source: 'KUBERNETES CHANGELOG',
+                      title: 'Container Scheduling, GPU Device Plugins & Security Patches',
+                      meta: 'CLOUD INFRA · OFFICIAL',
+                      href: 'https://kubernetes.io/releases/',
+                    },
+                  ];
+
             companion = (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <h4 className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#141416] flex items-center gap-1.5">
-                    <ShieldCheck size={14} className="text-[#B91C1C]" /> VERIFIED EVIDENCE &amp; SOURCE LEDGER
+                    <Zap size={14} className="text-[#B91C1C]" /> YESTERDAY&apos;S TECH SIGNALS &amp; RELEASE RADAR
                   </h4>
-                  <span className="font-mono text-[10px] text-black/55">PRIMARY CITATIONS</span>
+                  <span className="font-mono text-[10px] text-black/55">
+                    {liveSignals.length > 0 ? 'LIVE VERIFIED WIRE' : 'ECOSYSTEM WATCH'}
+                  </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                  {BROADSHEET_EDITION.pages
-                    .flatMap((p) => p.stories)
-                    .filter((st) => st.sourceUrl && st.evidence.length > 0)
-                    .slice(0, 4)
-                    .map((st) => (
-                      <a
-                        key={st.id}
-                        href={st.sourceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="p-2.5 border border-black/15 bg-[#FAF7F1] hover:border-black/45 transition block no-underline"
-                      >
-                        <div className="font-mono text-[9.5px] font-bold text-[#B91C1C] uppercase truncate">
-                          {st.source}
-                        </div>
-                        <div className="font-serif text-[13px] font-semibold text-[#141416] mt-0.5 line-clamp-2">
-                          {st.evidence[0].title}
-                        </div>
-                        <div className="font-mono text-[9.5px] text-black/55 mt-1">
-                          {st.evidence[0].kind.toUpperCase()} · {st.evidence[0].date}
-                        </div>
-                      </a>
-                    ))}
+                  {ecosystemSignals.map((sig) => (
+                    <a
+                      key={sig.title}
+                      href={sig.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-2.5 border border-black/15 bg-[#FAF7F1] hover:border-black/45 transition block no-underline"
+                    >
+                      <div className="font-mono text-[9.5px] font-bold text-[#B91C1C] uppercase truncate">
+                        {sig.source}
+                      </div>
+                      <div className="font-serif text-[13px] font-semibold text-[#141416] mt-0.5 line-clamp-2">
+                        {sig.title}
+                      </div>
+                      <div className="font-mono text-[9.5px] text-black/55 mt-1 truncate">
+                        {sig.meta}
+                      </div>
+                    </a>
+                  ))}
                 </div>
               </div>
             );

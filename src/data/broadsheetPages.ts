@@ -679,11 +679,11 @@ export const BROADSHEET_EDITION: DailyEdition = {
         {
           id: 'p7-spotlight-1',
           kind: 'SPOTLIGHT',
-          kicker: 'TOOL SPOTLIGHT',
-          title: 'Auto-Generate Any arXiv Paper Into 3D CAD + Mindmap',
-          detail: 'Paste any arXiv ID in Research Studio to build interactive visuals instantly.',
-          meta: 'Daily Circuit Research Lab',
-          href: '/?mode=research',
+          kicker: 'RELEASE RADAR · INFRA',
+          title: 'vLLM, PyTorch & Triton Production Release Notes',
+          detail: 'Track breaking kernel flags, KV-cache defaults, and CUDA compatibility updates.',
+          meta: 'GitHub Releases · Verified',
+          href: 'https://github.com/vllm-project/vllm/releases',
         },
         {
           id: 'p7-classified-1',
