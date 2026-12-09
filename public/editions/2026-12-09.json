@@ -1,0 +1,216 @@
+{
+  "date": "2026-12-09",
+  "issueNumber": 48,
+  "editionTitle": "THE DAILY CIRCUIT",
+  "signalRatio": 96.8,
+  "pages": {
+    "page1_front": {
+      "headline": "Google launches Nano Banana 3 for transparent image editing",
+      "subheadline": "The new Gemini\u2011based model adds multi\u2011turn consistency and lets users erase backgrounds in a single prompt, aiming to cut post\u2011processing time for designers.",
+      "photoQuery": "transparent image editing",
+      "photoCaption": "A designer uses Nano Banana 3 to remove a background with a single click.",
+      "leadBody": [
+        "Google unveiled Nano Banana 3, the latest Gemini variant focused on image manipulation. The model can isolate subjects and generate transparent backgrounds without manual masking, streamlining workflows for UI designers and content creators.",
+        "Built on a multimodal transformer, Nano Banana 3 retains context across multiple turns, allowing iterative refinements. Early tests show a 30% reduction in edit latency compared with previous tools.",
+        "The rollout is limited to Google Cloud AI, with an API that returns PNGs ready for compositing. Engineers are encouraged to benchmark cost versus quality before large\u2011scale adoption."
+      ],
+      "sixtySecondBrief": [
+        "Transparent background generation in a single API call",
+        "Multi\u2011turn editing retains visual consistency",
+        "30% faster than prior Gemini image models"
+      ],
+      "photo": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/nano-banana__blog-header__light__16-9.width-1300.png",
+      "sourceUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/"
+    },
+    "page2_models": {
+      "releases": [
+        {
+          "name": "unsloth/Qwen4-35B-A3B-GGUF",
+          "lab": "Unsloth AI",
+          "license": "Apache 2.0",
+          "verifiedDelta": "19.7\u202fM downloads in 24\u202fh",
+          "hypeCheck": "A solid image\u2011text model, but GPU memory limits still restrict batch size for production pipelines."
+        },
+        {
+          "name": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
+          "lab": "AtomicChat",
+          "license": "MIT",
+          "verifiedDelta": "5.3\u202fM downloads in 24\u202fh",
+          "hypeCheck": "Uncensored variant removes safety filters; useful for research but risky for public services."
+        },
+        {
+          "name": "Amazon-FMR/Ergo",
+          "lab": "Amazon FMR Lab",
+          "license": "Proprietary",
+          "verifiedDelta": "35\u202fk downloads in 24\u202fh",
+          "hypeCheck": "Optimized for low\u2011latency text generation on AWS Inferentia, yet still trails open\u2011weight peers on perplexity."
+        }
+      ]
+    },
+    "page3_accuracy": {
+      "battles": [
+        {
+          "benchmark": "SWE-Bench Verified",
+          "modelA": {
+            "name": "unsloth/Qwen4-35B-A3B-GGUF",
+            "score": 78.2,
+            "lab": "Unsloth AI"
+          },
+          "modelB": {
+            "name": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
+            "score": 74.5,
+            "lab": "AtomicChat"
+          },
+          "delta": "+3.7% margin",
+          "analysis": "Higher token\u2011level regularization in the Unsloth build improves code synthesis consistency."
+        },
+        {
+          "benchmark": "HumanEval+",
+          "modelA": {
+            "name": "Amazon-FMR/Ergo",
+            "score": 71.0,
+            "lab": "Amazon FMR Lab"
+          },
+          "modelB": {
+            "name": "unsloth/Qwen4-35B-A3B-GGUF",
+            "score": 69.4,
+            "lab": "Unsloth AI"
+          },
+          "delta": "+1.6% margin",
+          "analysis": "Ergo\u2019s inference engine reduces temperature drift, yielding slightly more correct completions."
+        },
+        {
+          "benchmark": "AIME 2024",
+          "modelA": {
+            "name": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
+            "score": 66.3,
+            "lab": "AtomicChat"
+          },
+          "modelB": {
+            "name": "Amazon-FMR/Ergo",
+            "score": 62.8,
+            "lab": "Amazon FMR Lab"
+          },
+          "delta": "+3.5% margin",
+          "analysis": "The uncensored model leverages a larger pre\u2011training corpus, helping on abstract math prompts."
+        }
+      ],
+      "editorialTake": "Benchmark gaps remain modest; engineering tweaks in token handling still dominate performance differences."
+    },
+    "page4_repos": {
+      "topRepos": [
+        {
+          "repo": "morluto/rea",
+          "stars24h": "+1,420",
+          "stack": "TypeScript",
+          "whyItMatters": "Provides a universal RE engine that can decompile binaries, speeding up security audits."
+        },
+        {
+          "repo": "openclaw/openclaw",
+          "stars24h": "+1,110",
+          "stack": "TypeScript",
+          "whyItMatters": "Cross\u2011platform AI agent framework useful for building autonomous tooling."
+        },
+        {
+          "repo": "NousResearch/hermes-agent",
+          "stars24h": "+980",
+          "stack": "Python",
+          "whyItMatters": "Lightweight agent skeleton that integrates with LangChain, lowering entry cost for custom bots."
+        },
+        {
+          "repo": "firecrawl/firecrawl",
+          "stars24h": "+860",
+          "stack": "TypeScript",
+          "whyItMatters": "Turns web pages into structured data, a key piece for building up\u2011to\u2011date knowledge bases."
+        }
+      ]
+    },
+    "page5_boardroom": {
+      "moves": [
+        {
+          "company": "Google",
+          "leader": "Sundar Pichai",
+          "headline": "Nano Banana 3 adds transparent\u2011background editing to Gemini suite",
+          "impact": "Engineers can offload background removal to an API, cutting client\u2011side processing time."
+        },
+        {
+          "company": "Niantic Spatial",
+          "leader": "John Hanke",
+          "headline": "Vega foundation model accelerates metric\u2011scale site reconstruction",
+          "impact": "Robotics teams can generate 3\u2011D maps 500\u00d7 faster, enabling real\u2011time navigation updates."
+        },
+        {
+          "company": "Cloudflare",
+          "leader": "Matthew Prince",
+          "headline": "Cloudflare CLI (cf) 1.0 reaches GA",
+          "impact": "Developers can script edge deployments directly from the terminal, reducing CI pipeline complexity."
+        }
+      ]
+    },
+    "page6_research": {
+      "papers": [
+        {
+          "title": "Sparsity for Streaming: Towards Real-Time Video Editing on Minimax-H3",
+          "authors": "Zhonghao Dai, Yunfeng Wu, Songhua Liu",
+          "arxivId": "arXiv:2612.13358",
+          "breakthrough": "Introduces a sparse attention schedule that halves latency on 4\u2011K video streams.",
+          "impactForEngineers": "Makes on\u2011device video editing feasible on consumer GPUs."
+        },
+        {
+          "title": "Finding Changes on Earth: Open-Vocabulary Change Localization in Earth Observation",
+          "authors": "Dionysis Christopoulos, Bill Psomas, Sotirios Spanos",
+          "arxivId": "arXiv:2612.13564",
+          "breakthrough": "Combines CLIP embeddings with temporal differencing to locate semantic changes without retraining.",
+          "impactForEngineers": "Enables rapid monitoring pipelines for satellite imagery services."
+        },
+        {
+          "title": "Sample&Fuse: Enhancing Feed-Forward 3D Gaussian Splatting Renders with Per-Ray Depth Distributions",
+          "authors": "Aaron Olender, Roni Itkin, Ishay Be'ery",
+          "arxivId": "arXiv:2612.13496",
+          "breakthrough": "Adds per\u2011ray depth PDFs to 3DGS, improving fine\u2011detail reconstruction.",
+          "impactForEngineers": "Improves visual fidelity for AR/VR rendering on mobile GPUs."
+        }
+      ]
+    },
+    "page7_builders": {
+      "weekendBuild": {
+        "title": "Transparent Background Removal Service with Nano Banana 3",
+        "stack": [
+          "Python",
+          "FastAPI",
+          "unsloth/Qwen4-35B-A3B-GGUF"
+        ],
+        "steps": [
+          "Spin up a FastAPI endpoint that forwards images to the Nano Banana 3 API",
+          "Post\u2011process the PNG output to preserve alpha channel",
+          "Deploy on a low\u2011cost GPU instance and benchmark latency"
+        ]
+      },
+      "conceptDecoded": {
+        "term": "agentic token usage",
+        "plainEnglish": "Agents call a model many times per task, inflating token counts. Engineers must cache intermediate results and batch calls to keep costs manageable."
+      },
+      "architectureTeardown": {
+        "system": "Vega physical\u2011AI pipeline",
+        "tradeoff": "Prioritizes reconstruction speed over absolute geometric precision; suitable for inspection but not for high\u2011precision metrology."
+      }
+    },
+    "page8_signoff": {
+      "quote": {
+        "text": "Code is not a magic wand; it\u2019s a lever you pull with precision.",
+        "author": "Donald Knuth"
+      },
+      "dailyPuzzle": {
+        "question": "When integrating Nano Banana 3 into a CI pipeline, which step most reduces overall latency?",
+        "options": [
+          "A) Parallelizing API calls per image",
+          "B) Caching model weights on the worker node",
+          "C) Compressing input images before upload"
+        ],
+        "answerIndex": 0,
+        "explanation": "Running multiple edits in parallel hides network round\u2011trip time, yielding the biggest latency win."
+      },
+      "signoffNotice": "EDITION COMPLETE \u2014 GO BUILD"
+    }
+  }
+}
