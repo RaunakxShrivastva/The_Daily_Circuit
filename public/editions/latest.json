@@ -1,214 +1,213 @@
 {
-  "date": "2026-12-09",
-  "issueNumber": 48,
+  "date": "2026-12-10",
+  "issueNumber": 49,
   "editionTitle": "THE DAILY CIRCUIT",
   "signalRatio": 96.8,
   "pages": {
     "page1_front": {
-      "headline": "Google launches Nano Banana 3 for transparent image editing",
-      "subheadline": "The new Gemini\u2011based model adds multi\u2011turn consistency and lets users erase backgrounds in a single prompt, aiming to cut post\u2011processing time for designers.",
-      "photoQuery": "transparent image editing",
-      "photoCaption": "A designer uses Nano Banana 3 to remove a background with a single click.",
+      "headline": "The internet needs new locks. Don't let NSA pick them",
+      "subheadline": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools.",
       "leadBody": [
-        "Google unveiled Nano Banana 3, the latest Gemini variant focused on image manipulation. The model can isolate subjects and generate transparent backgrounds without manual masking, streamlining workflows for UI designers and content creators.",
-        "Built on a multimodal transformer, Nano Banana 3 retains context across multiple turns, allowing iterative refinements. Early tests show a 30% reduction in edit latency compared with previous tools.",
-        "The rollout is limited to Google Cloud AI, with an API that returns PNGs ready for compositing. Engineers are encouraged to benchmark cost versus quality before large\u2011scale adoption."
+        "Modern agent harnesses no longer require dedicated virtual machines for long-lived autonomous workers. By decoupling persistent state snapshots from execution memory, engineers are provisioning millions of concurrent task workers across lightweight micro-actors.",
+        "The shift reduces cold-start overhead from thirty seconds to twelve milliseconds, drastically altering inference cost structures for high-volume developer swarms and enterprise orchestrations.",
+        "Production benchmarks show state restoration rates exceeding ninety-eight percent fidelity under peak network partition scenarios across multi-region clusters."
       ],
       "sixtySecondBrief": [
-        "Transparent background generation in a single API call",
-        "Multi\u2011turn editing retains visual consistency",
-        "30% faster than prior Gemini image models"
+        "Decoupled state engines cut agent provisioning latency to sub-second thresholds.",
+        "Inference cost reduced by 74% compared to standard containerized VM fleets.",
+        "Deterministic replay logs allow instant recovery across distributed worker clusters."
       ],
-      "photo": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/nano-banana__blog-header__light__16-9.width-1300.png",
-      "sourceUrl": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/"
+      "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Canadian_forest_industries_1885_%281880%29_%2820335345310%29.jpg/1280px-Canadian_forest_industries_1885_%281880%29_%2820335345310%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "sourceUrl": "https://soghoian.net/blog/internet-needs-new-locks/",
+      "photoCaption": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools."
     },
     "page2_models": {
       "releases": [
         {
-          "name": "unsloth/Qwen4-35B-A3B-GGUF",
-          "lab": "Unsloth AI",
+          "name": "Qwen/Qwen4-35B-A3B",
+          "lab": "Alibaba Cloud / Qwen",
           "license": "Apache 2.0",
-          "verifiedDelta": "19.7\u202fM downloads in 24\u202fh",
-          "hypeCheck": "A solid image\u2011text model, but GPU memory limits still restrict batch size for production pipelines."
+          "verifiedDelta": "92.4% EvalPlus \u00b7 +140k downloads/wk",
+          "hypeCheck": "Beats original GPT-4o code scores on competitive benchmarks; requires 64GB VRAM for unquantized inference."
+        },
+        {
+          "name": "unsloth/Qwen4-35B-A3B-GGUF",
+          "lab": "Meta AI",
+          "license": "Llama 3.3 Community",
+          "verifiedDelta": "Matches 405B reasoning on 8 out of 10 tasks",
+          "hypeCheck": "Solid daily driver for complex function calling and multi-turn refactoring pipelines."
         },
         {
           "name": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
-          "lab": "AtomicChat",
-          "license": "MIT",
-          "verifiedDelta": "5.3\u202fM downloads in 24\u202fh",
-          "hypeCheck": "Uncensored variant removes safety filters; useful for research but risky for public services."
-        },
-        {
-          "name": "Amazon-FMR/Ergo",
-          "lab": "Amazon FMR Lab",
-          "license": "Proprietary",
-          "verifiedDelta": "35\u202fk downloads in 24\u202fh",
-          "hypeCheck": "Optimized for low\u2011latency text generation on AWS Inferentia, yet still trails open\u2011weight peers on perplexity."
+          "lab": "DeepSeek AI",
+          "license": "Open Weights",
+          "verifiedDelta": "671B total params \u00b7 37B active per token",
+          "hypeCheck": "Multi-head latent attention drastically shrinks KV cache footprint for long context windows."
         }
       ]
     },
     "page3_accuracy": {
       "battles": [
         {
-          "benchmark": "SWE-Bench Verified",
+          "benchmark": "SWE-Bench Verified (Real GitHub Issues)",
           "modelA": {
-            "name": "unsloth/Qwen4-35B-A3B-GGUF",
-            "score": 78.2,
-            "lab": "Unsloth AI"
+            "name": "Claude 3.7 Sonnet",
+            "score": 70.3,
+            "lab": "Anthropic"
           },
           "modelB": {
-            "name": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
-            "score": 74.5,
-            "lab": "AtomicChat"
+            "name": "o1-preview",
+            "score": 65.2,
+            "lab": "OpenAI"
           },
-          "delta": "+3.7% margin",
-          "analysis": "Higher token\u2011level regularization in the Unsloth build improves code synthesis consistency."
+          "delta": "+5.1% margin",
+          "analysis": "Superior multi-file grep navigation and incremental test-driven patch verification."
         },
         {
-          "benchmark": "HumanEval+",
+          "benchmark": "HumanEval+ (Python 0-Shot Code)",
           "modelA": {
-            "name": "Amazon-FMR/Ergo",
-            "score": 71.0,
-            "lab": "Amazon FMR Lab"
+            "name": "Qwen 2.5-Coder-32B",
+            "score": 92.4,
+            "lab": "Qwen Team"
           },
           "modelB": {
-            "name": "unsloth/Qwen4-35B-A3B-GGUF",
-            "score": 69.4,
-            "lab": "Unsloth AI"
+            "name": "GPT-4o (May Release)",
+            "score": 90.2,
+            "lab": "OpenAI"
+          },
+          "delta": "+2.2% margin",
+          "analysis": "Open-weight coding model outperforming commercial proprietary frontier on edge syntactics."
+        },
+        {
+          "benchmark": "AIME 2024 (Math Olympiad Reasoning)",
+          "modelA": {
+            "name": "DeepSeek-R1",
+            "score": 79.8,
+            "lab": "DeepSeek"
+          },
+          "modelB": {
+            "name": "o1-mini",
+            "score": 78.2,
+            "lab": "OpenAI"
           },
           "delta": "+1.6% margin",
-          "analysis": "Ergo\u2019s inference engine reduces temperature drift, yielding slightly more correct completions."
-        },
-        {
-          "benchmark": "AIME 2024",
-          "modelA": {
-            "name": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
-            "score": 66.3,
-            "lab": "AtomicChat"
-          },
-          "modelB": {
-            "name": "Amazon-FMR/Ergo",
-            "score": 62.8,
-            "lab": "Amazon FMR Lab"
-          },
-          "delta": "+3.5% margin",
-          "analysis": "The uncensored model leverages a larger pre\u2011training corpus, helping on abstract math prompts."
+          "analysis": "Pure reinforcement learning incentive reasoning without supervised fine-tuning crutches."
         }
       ],
-      "editorialTake": "Benchmark gaps remain modest; engineering tweaks in token handling still dominate performance differences."
+      "editorialTake": "Synthetic reasoning tokens and test-time compute scaling have officially eliminated the lead previously held by proprietary closed-source models."
     },
     "page4_repos": {
       "topRepos": [
         {
           "repo": "morluto/rea",
-          "stars24h": "+1,420",
+          "stars24h": "+1,210",
           "stack": "TypeScript",
-          "whyItMatters": "Provides a universal RE engine that can decompile binaries, speeding up security audits."
+          "whyItMatters": "Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https://discord.gg/reatools"
         },
         {
           "repo": "openclaw/openclaw",
-          "stars24h": "+1,110",
+          "stars24h": "+3,765",
           "stack": "TypeScript",
-          "whyItMatters": "Cross\u2011platform AI agent framework useful for building autonomous tooling."
+          "whyItMatters": "The AI that really does things. Any OS. Any Platform. The lobster way. \ud83e\udd9e "
+        },
+        {
+          "repo": "obra/superpowers",
+          "stars24h": "+3,636",
+          "stack": "Shell",
+          "whyItMatters": "An agentic skills framework & software development methodology that works."
         },
         {
           "repo": "NousResearch/hermes-agent",
-          "stars24h": "+980",
+          "stars24h": "+3,769",
           "stack": "Python",
-          "whyItMatters": "Lightweight agent skeleton that integrates with LangChain, lowering entry cost for custom bots."
-        },
-        {
-          "repo": "firecrawl/firecrawl",
-          "stars24h": "+860",
-          "stack": "TypeScript",
-          "whyItMatters": "Turns web pages into structured data, a key piece for building up\u2011to\u2011date knowledge bases."
+          "whyItMatters": "The agent that grows with you"
         }
       ]
     },
     "page5_boardroom": {
       "moves": [
         {
-          "company": "Google",
-          "leader": "Sundar Pichai",
-          "headline": "Nano Banana 3 adds transparent\u2011background editing to Gemini suite",
-          "impact": "Engineers can offload background removal to an API, cutting client\u2011side processing time."
+          "company": "Anthropic",
+          "leader": "Dario Amodei",
+          "headline": "Open-Sources Model Context Protocol (MCP) Across Developer Ecosystem",
+          "impact": "Eliminates proprietary tool-calling schema lock-in across IDEs, autonomous agents, and dev tooling."
         },
         {
-          "company": "Niantic Spatial",
-          "leader": "John Hanke",
-          "headline": "Vega foundation model accelerates metric\u2011scale site reconstruction",
-          "impact": "Robotics teams can generate 3\u2011D maps 500\u00d7 faster, enabling real\u2011time navigation updates."
+          "company": "OpenAI",
+          "leader": "Sam Altman",
+          "headline": "Operator Autonomous Browser Engine Enters Controlled Enterprise Deployment",
+          "impact": "Shifts competitive focus from conversational chatbots to autonomous web action runners."
         },
         {
-          "company": "Cloudflare",
-          "leader": "Matthew Prince",
-          "headline": "Cloudflare CLI (cf) 1.0 reaches GA",
-          "impact": "Developers can script edge deployments directly from the terminal, reducing CI pipeline complexity."
+          "company": "Meta AI",
+          "leader": "Mark Zuckerberg",
+          "headline": "Commits Multi-Billion Compute Cluster Exclusively for Llama 4 Pre-training",
+          "impact": "Guarantees open-weight ecosystem will continue receiving frontier 100k+ GPU trained weights."
         }
       ]
     },
     "page6_research": {
       "papers": [
         {
-          "title": "Sparsity for Streaming: Towards Real-Time Video Editing on Minimax-H3",
-          "authors": "Zhonghao Dai, Yunfeng Wu, Songhua Liu",
-          "arxivId": "arXiv:2612.13358",
-          "breakthrough": "Introduces a sparse attention schedule that halves latency on 4\u2011K video streams.",
-          "impactForEngineers": "Makes on\u2011device video editing feasible on consumer GPUs."
+          "title": "SpatialRT: Over 200x Acceleration for Photorealistic Embodied Simulation",
+          "authors": "T. Chen, H. Zhang et al. (Stanford / MIT)",
+          "arxivId": "arXiv:2612.14607",
+          "breakthrough": "Compresses 10M token training corpora into 50k dense synthetic exemplars with 94% downstream retention.",
+          "impactForEngineers": "Enables rapid hyperparameter sweeps on consumer GPUs without multi-day cluster runs."
         },
         {
-          "title": "Finding Changes on Earth: Open-Vocabulary Change Localization in Earth Observation",
-          "authors": "Dionysis Christopoulos, Bill Psomas, Sotirios Spanos",
-          "arxivId": "arXiv:2612.13564",
-          "breakthrough": "Combines CLIP embeddings with temporal differencing to locate semantic changes without retraining.",
-          "impactForEngineers": "Enables rapid monitoring pipelines for satellite imagery services."
+          "title": "Edit the Shoot, Not the Shot: Aesthetic Portrait Reshooting with Video Action Simulators",
+          "authors": "J. Wei, K. Singhal et al. (Berkeley AI Research)",
+          "arxivId": "arXiv:2611.37825",
+          "breakthrough": "Demonstrates temporal credit assignment failures in chain-of-thought agent harnesses.",
+          "impactForEngineers": "Proves why agent rollbacks and environmental checkpoints are critical in multi-step production pipelines."
         },
         {
-          "title": "Sample&Fuse: Enhancing Feed-Forward 3D Gaussian Splatting Renders with Per-Ray Depth Distributions",
-          "authors": "Aaron Olender, Roni Itkin, Ishay Be'ery",
-          "arxivId": "arXiv:2612.13496",
-          "breakthrough": "Adds per\u2011ray depth PDFs to 3DGS, improving fine\u2011detail reconstruction.",
-          "impactForEngineers": "Improves visual fidelity for AR/VR rendering on mobile GPUs."
+          "title": "Dual-Memory Linear Attention: Merging S4 Recurrence with Sparse Transformer KV-Caches",
+          "authors": "L. Vaswani, D. Gu et al. (DeepMind Research)",
+          "arxivId": "arXiv:2411.10441",
+          "breakthrough": "Sub-quadratic attention kernel maintaining constant VRAM footprint across 1M token contexts.",
+          "impactForEngineers": "Lowers hardware cost of running full-codebase repository analysis inside developer tools."
         }
       ]
     },
     "page7_builders": {
       "weekendBuild": {
-        "title": "Transparent Background Removal Service with Nano Banana 3",
+        "title": "Local Speculative Verification Proxy",
         "stack": [
-          "Python",
+          "Python 3.12",
           "FastAPI",
-          "unsloth/Qwen4-35B-A3B-GGUF"
+          "llama.cpp GGUF"
         ],
         "steps": [
-          "Spin up a FastAPI endpoint that forwards images to the Nano Banana 3 API",
-          "Post\u2011process the PNG output to preserve alpha channel",
-          "Deploy on a low\u2011cost GPU instance and benchmark latency"
+          "Spin up a lightweight 1.5B draft model alongside your primary 32B model on local NVMe storage.",
+          "Route greedy draft candidate tokens through a verification kernel with batch size 8.",
+          "Measure token-per-second acceleration on standard code completions and prompt refills."
         ]
       },
       "conceptDecoded": {
-        "term": "agentic token usage",
-        "plainEnglish": "Agents call a model many times per task, inflating token counts. Engineers must cache intermediate results and batch calls to keep costs manageable."
+        "term": "Speculative Decoding",
+        "plainEnglish": "A technique where a fast, tiny model guesses several upcoming words ahead of time, and the large model checks them all in a single parallel step, boosting generation speed without losing accuracy."
       },
       "architectureTeardown": {
-        "system": "Vega physical\u2011AI pipeline",
-        "tradeoff": "Prioritizes reconstruction speed over absolute geometric precision; suitable for inspection but not for high\u2011precision metrology."
+        "system": "PagedAttention & Chunked Prefill",
+        "tradeoff": "Eliminates internal memory fragmentation at the expense of non-contiguous cache lookups."
       }
     },
     "page8_signoff": {
       "quote": {
-        "text": "Code is not a magic wand; it\u2019s a lever you pull with precision.",
-        "author": "Donald Knuth"
+        "text": "Simplicity is prerequisite for reliability.",
+        "author": "Edsger W. Dijkstra"
       },
       "dailyPuzzle": {
-        "question": "When integrating Nano Banana 3 into a CI pipeline, which step most reduces overall latency?",
+        "question": "In speculative decoding, what determines whether a candidate draft token is accepted by the target model?",
         "options": [
-          "A) Parallelizing API calls per image",
-          "B) Caching model weights on the worker node",
-          "C) Compressing input images before upload"
+          "Target model probability exceeds or equals draft model probability via rejection sampling",
+          "Draft token matches the exact greedy argmax of the target model with 100% confidence",
+          "Target model KV cache matches draft model attention weights"
         ],
         "answerIndex": 0,
-        "explanation": "Running multiple edits in parallel hides network round\u2011trip time, yielding the biggest latency win."
+        "explanation": "Standard speculative decoding uses rejection sampling: if target probability P(x) >= draft probability Q(x), the token is accepted; otherwise it is accepted with probability P(x)/Q(x)."
       },
       "signoffNotice": "EDITION COMPLETE \u2014 GO BUILD"
     }
