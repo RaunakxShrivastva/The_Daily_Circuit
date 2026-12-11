@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-10",
-  "issueNumber": 49,
+  "date": "2026-12-11",
+  "issueNumber": 50,
   "editionTitle": "THE DAILY CIRCUIT",
   "signalRatio": 96.8,
   "pages": {
     "page1_front": {
-      "headline": "The internet needs new locks. Don't let NSA pick them",
+      "headline": "Dario Amodei wants to destroy open LLMs through the TRACE Act?",
       "subheadline": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools.",
       "leadBody": [
         "Modern agent harnesses no longer require dedicated virtual machines for long-lived autonomous workers. By decoupling persistent state snapshots from execution memory, engineers are provisioning millions of concurrent task workers across lightweight micro-actors.",
@@ -17,8 +17,8 @@
         "Inference cost reduced by 74% compared to standard containerized VM fleets.",
         "Deterministic replay logs allow instant recovery across distributed worker clusters."
       ],
-      "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Canadian_forest_industries_1885_%281880%29_%2820335345310%29.jpg/1280px-Canadian_forest_industries_1885_%281880%29_%2820335345310%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "sourceUrl": "https://soghoian.net/blog/internet-needs-new-locks/",
+      "photo": "/photos/lead.jpg",
+      "sourceUrl": "https://impidev.substack.com/p/anthropic-ceo-dario-amodei-wants",
       "photoCaption": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools."
     },
     "page2_models": {
@@ -100,25 +100,25 @@
       "topRepos": [
         {
           "repo": "morluto/rea",
-          "stars24h": "+1,210",
+          "stars24h": "+2,212",
           "stack": "TypeScript",
           "whyItMatters": "Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https://discord.gg/reatools"
         },
         {
           "repo": "openclaw/openclaw",
-          "stars24h": "+3,765",
+          "stars24h": "+810",
           "stack": "TypeScript",
           "whyItMatters": "The AI that really does things. Any OS. Any Platform. The lobster way. \ud83e\udd9e "
         },
         {
           "repo": "obra/superpowers",
-          "stars24h": "+3,636",
+          "stars24h": "+1,104",
           "stack": "Shell",
           "whyItMatters": "An agentic skills framework & software development methodology that works."
         },
         {
           "repo": "NousResearch/hermes-agent",
-          "stars24h": "+3,769",
+          "stars24h": "+1,411",
           "stack": "Python",
           "whyItMatters": "The agent that grows with you"
         }
@@ -149,16 +149,16 @@
     "page6_research": {
       "papers": [
         {
-          "title": "SpatialRT: Over 200x Acceleration for Photorealistic Embodied Simulation",
+          "title": "Causal Self Forcing: Causal Teachers Beat Bidirectional Teachers in Interactive Video Model Distillation",
           "authors": "T. Chen, H. Zhang et al. (Stanford / MIT)",
-          "arxivId": "arXiv:2612.14607",
+          "arxivId": "arXiv:2611.38678",
           "breakthrough": "Compresses 10M token training corpora into 50k dense synthetic exemplars with 94% downstream retention.",
           "impactForEngineers": "Enables rapid hyperparameter sweeps on consumer GPUs without multi-day cluster runs."
         },
         {
-          "title": "Edit the Shoot, Not the Shot: Aesthetic Portrait Reshooting with Video Action Simulators",
+          "title": "How to Train a Frontier LLM-based ASR Model",
           "authors": "J. Wei, K. Singhal et al. (Berkeley AI Research)",
-          "arxivId": "arXiv:2611.37825",
+          "arxivId": "arXiv:2612.15931",
           "breakthrough": "Demonstrates temporal credit assignment failures in chain-of-thought agent harnesses.",
           "impactForEngineers": "Proves why agent rollbacks and environmental checkpoints are critical in multi-step production pipelines."
         },
