@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-11",
-  "issueNumber": 50,
+  "date": "2026-12-12",
+  "issueNumber": 51,
   "editionTitle": "THE DAILY CIRCUIT",
   "signalRatio": 96.8,
   "pages": {
     "page1_front": {
-      "headline": "Dario Amodei wants to destroy open LLMs through the TRACE Act?",
+      "headline": "GPT-6.3 Astra",
       "subheadline": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools.",
       "leadBody": [
         "Modern agent harnesses no longer require dedicated virtual machines for long-lived autonomous workers. By decoupling persistent state snapshots from execution memory, engineers are provisioning millions of concurrent task workers across lightweight micro-actors.",
@@ -17,8 +17,8 @@
         "Inference cost reduced by 74% compared to standard containerized VM fleets.",
         "Deterministic replay logs allow instant recovery across distributed worker clusters."
       ],
-      "photo": "/photos/lead.jpg",
-      "sourceUrl": "https://impidev.substack.com/p/anthropic-ceo-dario-amodei-wants",
+      "photo": "https://cdn.openai.com/mdx-assets/53ee3208-92f2-4220-bf6a-045fcc4ed950/d04bac52-f7d9-4cdb-8046-d4de651ee1ea.318c52cd.jpg",
+      "sourceUrl": "https://openai.com/index/introducing-gpt-6-3-astra/",
       "photoCaption": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools."
     },
     "page2_models": {
@@ -31,14 +31,14 @@
           "hypeCheck": "Beats original GPT-4o code scores on competitive benchmarks; requires 64GB VRAM for unquantized inference."
         },
         {
-          "name": "unsloth/Qwen4-35B-A3B-GGUF",
+          "name": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
           "lab": "Meta AI",
           "license": "Llama 3.3 Community",
           "verifiedDelta": "Matches 405B reasoning on 8 out of 10 tasks",
           "hypeCheck": "Solid daily driver for complex function calling and multi-turn refactoring pipelines."
         },
         {
-          "name": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
+          "name": "unsloth/Qwen4-35B-A3B-GGUF",
           "lab": "DeepSeek AI",
           "license": "Open Weights",
           "verifiedDelta": "671B total params \u00b7 37B active per token",
@@ -100,25 +100,25 @@
       "topRepos": [
         {
           "repo": "morluto/rea",
-          "stars24h": "+2,212",
+          "stars24h": "+2,952",
           "stack": "TypeScript",
           "whyItMatters": "Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https://discord.gg/reatools"
         },
         {
           "repo": "openclaw/openclaw",
-          "stars24h": "+810",
+          "stars24h": "+842",
           "stack": "TypeScript",
           "whyItMatters": "The AI that really does things. Any OS. Any Platform. The lobster way. \ud83e\udd9e "
         },
         {
           "repo": "obra/superpowers",
-          "stars24h": "+1,104",
+          "stars24h": "+1,521",
           "stack": "Shell",
           "whyItMatters": "An agentic skills framework & software development methodology that works."
         },
         {
           "repo": "NousResearch/hermes-agent",
-          "stars24h": "+1,411",
+          "stars24h": "+1,714",
           "stack": "Python",
           "whyItMatters": "The agent that grows with you"
         }
@@ -149,16 +149,16 @@
     "page6_research": {
       "papers": [
         {
-          "title": "Causal Self Forcing: Causal Teachers Beat Bidirectional Teachers in Interactive Video Model Distillation",
+          "title": "OmniDiMM: Bridging 1D, 2D, and 3D with Any-to-Any Multimodal Modeling",
           "authors": "T. Chen, H. Zhang et al. (Stanford / MIT)",
-          "arxivId": "arXiv:2611.38678",
+          "arxivId": "arXiv:2612.09231",
           "breakthrough": "Compresses 10M token training corpora into 50k dense synthetic exemplars with 94% downstream retention.",
           "impactForEngineers": "Enables rapid hyperparameter sweeps on consumer GPUs without multi-day cluster runs."
         },
         {
-          "title": "How to Train a Frontier LLM-based ASR Model",
+          "title": "EffiMem: Efficient Multimodal Agent Memory through Joint Fidelity and Cache Optimization",
           "authors": "J. Wei, K. Singhal et al. (Berkeley AI Research)",
-          "arxivId": "arXiv:2612.15931",
+          "arxivId": "arXiv:2612.08451",
           "breakthrough": "Demonstrates temporal credit assignment failures in chain-of-thought agent harnesses.",
           "impactForEngineers": "Proves why agent rollbacks and environmental checkpoints are critical in multi-step production pipelines."
         },
