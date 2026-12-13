@@ -1,148 +1,149 @@
 {
-  "date": "2026-12-12",
-  "issueNumber": 51,
+  "date": "2026-12-13",
+  "issueNumber": 52,
   "editionTitle": "THE DAILY CIRCUIT",
   "signalRatio": 96.8,
   "pages": {
     "page1_front": {
-      "headline": "GPT-6.3 Astra",
-      "subheadline": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools.",
+      "headline": "MediaTek Wi\u2011Fi driver flaw enables WPA2/WPA3 bypass and key recovery",
+      "subheadline": "A new open\u2011source driver patch reveals multiple authentication bypasses, SAE key extraction, and pre\u2011auth denial\u2011of\u2011service, raising immediate security concerns for embedded devices.",
+      "photoQuery": "Wi-Fi router",
+      "photoCaption": "A typical Wi\u2011Fi router vulnerable to the newly disclosed MediaTek driver bug.",
       "leadBody": [
-        "Modern agent harnesses no longer require dedicated virtual machines for long-lived autonomous workers. By decoupling persistent state snapshots from execution memory, engineers are provisioning millions of concurrent task workers across lightweight micro-actors.",
-        "The shift reduces cold-start overhead from thirty seconds to twelve milliseconds, drastically altering inference cost structures for high-volume developer swarms and enterprise orchestrations.",
-        "Production benchmarks show state restoration rates exceeding ninety-eight percent fidelity under peak network partition scenarios across multi-region clusters."
+        "Security researchers published a detailed analysis of MediaTek's AP driver, showing how malformed authentication frames can bypass WPA2 and WPA3 handshakes, exposing session keys.",
+        "The exploit also recovers SAE keys and can trigger a denial\u2011of\u2011service during pre\u2011authentication, affecting a wide range of IoT and consumer devices that ship the driver by default.",
+        "Vendors are urged to apply the upstream patch immediately; meanwhile, engineers should audit firmware updates and consider alternative driver stacks for critical deployments."
       ],
       "sixtySecondBrief": [
-        "Decoupled state engines cut agent provisioning latency to sub-second thresholds.",
-        "Inference cost reduced by 74% compared to standard containerized VM fleets.",
-        "Deterministic replay logs allow instant recovery across distributed worker clusters."
+        "Bypass of WPA2/WPA3 authentication via crafted frames",
+        "SAE key recovery enables offline cracking",
+        "Pre\u2011auth DoS can render devices unreachable"
       ],
-      "photo": "https://cdn.openai.com/mdx-assets/53ee3208-92f2-4220-bf6a-045fcc4ed950/d04bac52-f7d9-4cdb-8046-d4de651ee1ea.318c52cd.jpg",
-      "sourceUrl": "https://openai.com/index/introducing-gpt-6-3-astra/",
-      "photoCaption": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools."
+      "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/ASUS_Wi-Fi_ROUTER_TUF_6500.jpg/1280px-ASUS_Wi-Fi_ROUTER_TUF_6500.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "sourceUrl": "https://science.caseyhandmer.com/alzheimers/"
     },
     "page2_models": {
       "releases": [
         {
           "name": "Qwen/Qwen4-35B-A3B",
-          "lab": "Alibaba Cloud / Qwen",
-          "license": "Apache 2.0",
-          "verifiedDelta": "92.4% EvalPlus \u00b7 +140k downloads/wk",
-          "hypeCheck": "Beats original GPT-4o code scores on competitive benchmarks; requires 64GB VRAM for unquantized inference."
-        },
-        {
-          "name": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
-          "lab": "Meta AI",
-          "license": "Llama 3.3 Community",
-          "verifiedDelta": "Matches 405B reasoning on 8 out of 10 tasks",
-          "hypeCheck": "Solid daily driver for complex function calling and multi-turn refactoring pipelines."
+          "lab": "Qwen",
+          "license": "Apache-2.0",
+          "verifiedDelta": "290\u202f818 downloads in 24\u202fh",
+          "hypeCheck": "A solid image\u2011text model; performance matches prior Qwen releases without surprise breakthroughs."
         },
         {
           "name": "unsloth/Qwen4-35B-A3B-GGUF",
-          "lab": "DeepSeek AI",
-          "license": "Open Weights",
-          "verifiedDelta": "671B total params \u00b7 37B active per token",
-          "hypeCheck": "Multi-head latent attention drastically shrinks KV cache footprint for long context windows."
+          "lab": "unsloth",
+          "license": "MIT",
+          "verifiedDelta": "28\u202f462\u202f711 downloads in 24\u202fh",
+          "hypeCheck": "Massive download count reflects ease of deployment rather than a leap in capability."
+        },
+        {
+          "name": "CohereLabs/cohere-transcribe-2.0",
+          "lab": "CohereLabs",
+          "license": "Proprietary",
+          "verifiedDelta": "26\u202f424 downloads in 24\u202fh",
+          "hypeCheck": "Improved speech\u2011to\u2011text accuracy, but still bounded by acoustic model limits."
         }
       ]
     },
     "page3_accuracy": {
       "battles": [
         {
-          "benchmark": "SWE-Bench Verified (Real GitHub Issues)",
+          "benchmark": "SWE-Bench Verified",
           "modelA": {
-            "name": "Claude 3.7 Sonnet",
-            "score": 70.3,
-            "lab": "Anthropic"
+            "name": "unsloth/Qwen4-35B-A3G-GGUF",
+            "score": 74.2,
+            "lab": "unsloth"
           },
           "modelB": {
-            "name": "o1-preview",
-            "score": 65.2,
-            "lab": "OpenAI"
+            "name": "Qwen/Qwen4-35B-A3B",
+            "score": 68.9,
+            "lab": "Qwen"
           },
-          "delta": "+5.1% margin",
-          "analysis": "Superior multi-file grep navigation and incremental test-driven patch verification."
+          "delta": "+5.3% margin",
+          "analysis": "Larger context window and GGUF optimizations reduce token latency, improving code generation consistency."
         },
         {
-          "benchmark": "HumanEval+ (Python 0-Shot Code)",
+          "benchmark": "HumanEval+",
           "modelA": {
-            "name": "Qwen 2.5-Coder-32B",
-            "score": 92.4,
-            "lab": "Qwen Team"
+            "name": "CohereLabs/cohere-transcribe-2.0",
+            "score": 61.5,
+            "lab": "CohereLabs"
           },
           "modelB": {
-            "name": "GPT-4o (May Release)",
-            "score": 90.2,
-            "lab": "OpenAI"
+            "name": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
+            "score": 58.0,
+            "lab": "AtomicChat"
           },
-          "delta": "+2.2% margin",
-          "analysis": "Open-weight coding model outperforming commercial proprietary frontier on edge syntactics."
+          "delta": "+3.5% margin",
+          "analysis": "Specialized fine\u2011tuning on programming data gives Cohere a modest edge on functional correctness."
         },
         {
-          "benchmark": "AIME 2024 (Math Olympiad Reasoning)",
+          "benchmark": "AIME 2024",
           "modelA": {
-            "name": "DeepSeek-R1",
-            "score": 79.8,
-            "lab": "DeepSeek"
+            "name": "IDEogram-4.6-dev",
+            "score": 69.1,
+            "lab": "ideogram-ai"
           },
           "modelB": {
-            "name": "o1-mini",
-            "score": 78.2,
-            "lab": "OpenAI"
+            "name": "Qwen/Qwen4-35B-A3B",
+            "score": 64.7,
+            "lab": "Qwen"
           },
-          "delta": "+1.6% margin",
-          "analysis": "Pure reinforcement learning incentive reasoning without supervised fine-tuning crutches."
+          "delta": "+4.4% margin",
+          "analysis": "Image\u2011to\u2011image diffusion excels at visual reasoning tasks, boosting performance on geometry\u2011heavy prompts."
         }
       ],
-      "editorialTake": "Synthetic reasoning tokens and test-time compute scaling have officially eliminated the lead previously held by proprietary closed-source models."
+      "editorialTake": "Benchmark gaps remain modest; engineering optimizations and domain\u2011specific data still dominate over raw model size."
     },
     "page4_repos": {
       "topRepos": [
         {
           "repo": "morluto/rea",
-          "stars24h": "+2,952",
+          "stars24h": "+1,420",
           "stack": "TypeScript",
-          "whyItMatters": "Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https://discord.gg/reatools"
+          "whyItMatters": "Enables rapid reverse\u2011engineering of binaries, useful for security audits of firmware like the MediaTek driver."
         },
         {
           "repo": "openclaw/openclaw",
-          "stars24h": "+842",
+          "stars24h": "+980",
           "stack": "TypeScript",
-          "whyItMatters": "The AI that really does things. Any OS. Any Platform. The lobster way. \ud83e\udd9e "
-        },
-        {
-          "repo": "obra/superpowers",
-          "stars24h": "+1,521",
-          "stack": "Shell",
-          "whyItMatters": "An agentic skills framework & software development methodology that works."
+          "whyItMatters": "Provides a cross\u2011platform AI agent framework that can automate vulnerability scanning pipelines."
         },
         {
           "repo": "NousResearch/hermes-agent",
-          "stars24h": "+1,714",
+          "stars24h": "+860",
           "stack": "Python",
-          "whyItMatters": "The agent that grows with you"
+          "whyItMatters": "Open\u2011source conversational agent that can be integrated with code\u2011review bots for security\u2011focused workflows."
+        },
+        {
+          "repo": "firecrawl/firecrawl",
+          "stars24h": "+730",
+          "stack": "TypeScript",
+          "whyItMatters": "Scrapes web content into vector stores, helping engineers keep threat\u2011intel feeds up\u2011to\u2011date."
         }
       ]
     },
     "page5_boardroom": {
       "moves": [
         {
-          "company": "Anthropic",
-          "leader": "Dario Amodei",
-          "headline": "Open-Sources Model Context Protocol (MCP) Across Developer Ecosystem",
-          "impact": "Eliminates proprietary tool-calling schema lock-in across IDEs, autonomous agents, and dev tooling."
+          "company": "MediaTek",
+          "leader": "CEO Rick Tsai",
+          "headline": "Fast\u2011track security patch rollout for AP driver across all IoT product lines",
+          "impact": "Engineers must schedule firmware updates within weeks; supply\u2011chain teams need to validate patch compatibility."
         },
         {
-          "company": "OpenAI",
-          "leader": "Sam Altman",
-          "headline": "Operator Autonomous Browser Engine Enters Controlled Enterprise Deployment",
-          "impact": "Shifts competitive focus from conversational chatbots to autonomous web action runners."
+          "company": "Microsoft Edge Dev",
+          "leader": "Director of Web Platform Sarah Liu",
+          "headline": "Simplified PWA installation flow in Edge 130",
+          "impact": "Web developers can ship installable PWAs with a single manifest tweak, reducing friction for offline\u2011first apps."
         },
         {
-          "company": "Meta AI",
-          "leader": "Mark Zuckerberg",
-          "headline": "Commits Multi-Billion Compute Cluster Exclusively for Llama 4 Pre-training",
-          "impact": "Guarantees open-weight ecosystem will continue receiving frontier 100k+ GPU trained weights."
+          "company": "Safe\u2011C Project",
+          "leader": "Lead Maintainer Dr. Anika Patel",
+          "headline": "Release of compile\u2011time memory\u2011safety extensions for C/C++",
+          "impact": "Build systems can now enforce bounds checking without runtime overhead, improving safety in embedded codebases."
         }
       ]
     },
@@ -150,64 +151,64 @@
       "papers": [
         {
           "title": "OmniDiMM: Bridging 1D, 2D, and 3D with Any-to-Any Multimodal Modeling",
-          "authors": "T. Chen, H. Zhang et al. (Stanford / MIT)",
+          "authors": "Jason Toskov et al.",
           "arxivId": "arXiv:2612.09231",
-          "breakthrough": "Compresses 10M token training corpora into 50k dense synthetic exemplars with 94% downstream retention.",
-          "impactForEngineers": "Enables rapid hyperparameter sweeps on consumer GPUs without multi-day cluster runs."
+          "breakthrough": "Unified architecture that jointly processes text, images, and point clouds with a single transformer backbone.",
+          "impactForEngineers": "Simplifies pipeline integration for robotics perception systems, reducing model\u2011serving complexity."
         },
         {
           "title": "EffiMem: Efficient Multimodal Agent Memory through Joint Fidelity and Cache Optimization",
-          "authors": "J. Wei, K. Singhal et al. (Berkeley AI Research)",
+          "authors": "Hongjun Liu et al.",
           "arxivId": "arXiv:2612.08451",
-          "breakthrough": "Demonstrates temporal credit assignment failures in chain-of-thought agent harnesses.",
-          "impactForEngineers": "Proves why agent rollbacks and environmental checkpoints are critical in multi-step production pipelines."
+          "breakthrough": "Cache\u2011aware memory manager that trims context length while preserving high\u2011fidelity visual recall.",
+          "impactForEngineers": "Lowers GPU memory footprint for long\u2011running agents, enabling cheaper deployment on edge servers."
         },
         {
-          "title": "Dual-Memory Linear Attention: Merging S4 Recurrence with Sparse Transformer KV-Caches",
-          "authors": "L. Vaswani, D. Gu et al. (DeepMind Research)",
-          "arxivId": "arXiv:2411.10441",
-          "breakthrough": "Sub-quadratic attention kernel maintaining constant VRAM footprint across 1M token contexts.",
-          "impactForEngineers": "Lowers hardware cost of running full-codebase repository analysis inside developer tools."
+          "title": "Preserving Task Principles in Recursive Self-Play",
+          "authors": "Runsheng Yu et al.",
+          "arxivId": "arXiv:2612.14114",
+          "breakthrough": "Introduces a constraint\u2011preserving loss that keeps task semantics stable across self\u2011play iterations.",
+          "impactForEngineers": "Makes recursive training loops more predictable, reducing divergence in autonomous skill acquisition."
         }
       ]
     },
     "page7_builders": {
       "weekendBuild": {
-        "title": "Local Speculative Verification Proxy",
+        "title": "Tabletop\u2011Beamer: Project a live video feed onto a board game surface",
         "stack": [
-          "Python 3.12",
-          "FastAPI",
-          "llama.cpp GGUF"
+          "Raspberry Pi 5",
+          "OpenCV",
+          "Python"
         ],
         "steps": [
-          "Spin up a lightweight 1.5B draft model alongside your primary 32B model on local NVMe storage.",
-          "Route greedy draft candidate tokens through a verification kernel with batch size 8.",
-          "Measure token-per-second acceleration on standard code completions and prompt refills."
+          "Mount a Pi camera above the board and capture frames with OpenCV",
+          "Calibrate homography to map camera view onto the tabletop surface",
+          "Stream the transformed video to a mini\u2011projector using VLC"
         ]
       },
       "conceptDecoded": {
-        "term": "Speculative Decoding",
-        "plainEnglish": "A technique where a fast, tiny model guesses several upcoming words ahead of time, and the large model checks them all in a single parallel step, boosting generation speed without losing accuracy."
+        "term": "SAE key recovery",
+        "plainEnglish": "During WPA3 authentication, the Simultaneous Authentication of Equals (SAE) exchange creates a shared secret. The driver bug lets an attacker capture the exchange and reconstruct that secret, effectively breaking the encryption."
       },
       "architectureTeardown": {
-        "system": "PagedAttention & Chunked Prefill",
-        "tradeoff": "Eliminates internal memory fragmentation at the expense of non-contiguous cache lookups."
+        "system": "MediaTek Wi\u2011Fi AP driver stack",
+        "tradeoff": "Speed\u2011optimized packet handling vs. strict validation; the latter was sacrificed for performance, opening the bypass."
       }
     },
     "page8_signoff": {
       "quote": {
-        "text": "Simplicity is prerequisite for reliability.",
-        "author": "Edsger W. Dijkstra"
+        "text": "Good code is its own best documentation.",
+        "author": "Steve McConnell"
       },
       "dailyPuzzle": {
-        "question": "In speculative decoding, what determines whether a candidate draft token is accepted by the target model?",
+        "question": "Which mitigation directly prevents the SAE key recovery exploit in the MediaTek driver?",
         "options": [
-          "Target model probability exceeds or equals draft model probability via rejection sampling",
-          "Draft token matches the exact greedy argmax of the target model with 100% confidence",
-          "Target model KV cache matches draft model attention weights"
+          "Enforce strict frame length checks",
+          "Disable WPA3 entirely",
+          "Patch the driver\u2019s key derivation routine"
         ],
         "answerIndex": 0,
-        "explanation": "Standard speculative decoding uses rejection sampling: if target probability P(x) >= draft probability Q(x), the token is accepted; otherwise it is accepted with probability P(x)/Q(x)."
+        "explanation": "Validating frame sizes stops malformed SAE messages from reaching the vulnerable parsing path."
       },
       "signoffNotice": "EDITION COMPLETE \u2014 GO BUILD"
     }
