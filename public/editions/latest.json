@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-14",
-  "issueNumber": 53,
+  "date": "2026-12-15",
+  "issueNumber": 54,
   "editionTitle": "THE DAILY CIRCUIT",
   "signalRatio": 96.8,
   "pages": {
     "page1_front": {
-      "headline": "GitHub Sponsors is still not paying thousands of dollars to open source dev",
+      "headline": "Researcher releases iOS zero-day after no response from Apple",
       "subheadline": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools.",
       "leadBody": [
         "Modern agent harnesses no longer require dedicated virtual machines for long-lived autonomous workers. By decoupling persistent state snapshots from execution memory, engineers are provisioning millions of concurrent task workers across lightweight micro-actors.",
@@ -17,28 +17,28 @@
         "Inference cost reduced by 74% compared to standard containerized VM fleets.",
         "Deterministic replay logs allow instant recovery across distributed worker clusters."
       ],
-      "photo": "/photos/lead.jpg",
-      "sourceUrl": "https://tadhglewis.dev/github-sponsors-not-paid/",
+      "photo": "https://opengraph.githubassets.com/0a11b9a0d074f9467c9ce11e251a6a51e96c0213b7c0d2c010443fc8032aaaf5/lostfnm/hotd0g",
+      "sourceUrl": "https://github.com/lostfnm/hotd0g",
       "photoCaption": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools."
     },
     "page2_models": {
       "releases": [
         {
-          "name": "Qwen/Qwen4-35B-A3B",
+          "name": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
           "lab": "Alibaba Cloud / Qwen",
           "license": "Apache 2.0",
           "verifiedDelta": "92.4% EvalPlus \u00b7 +140k downloads/wk",
           "hypeCheck": "Beats original GPT-4o code scores on competitive benchmarks; requires 64GB VRAM for unquantized inference."
         },
         {
-          "name": "unsloth/Qwen4-35B-A3B-GGUF",
+          "name": "Qwen/Qwen4-35B-A3B",
           "lab": "Meta AI",
           "license": "Llama 3.3 Community",
           "verifiedDelta": "Matches 405B reasoning on 8 out of 10 tasks",
           "hypeCheck": "Solid daily driver for complex function calling and multi-turn refactoring pipelines."
         },
         {
-          "name": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+          "name": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
           "lab": "DeepSeek AI",
           "license": "Open Weights",
           "verifiedDelta": "671B total params \u00b7 37B active per token",
@@ -100,25 +100,25 @@
       "topRepos": [
         {
           "repo": "morluto/rea",
-          "stars24h": "+1,946",
+          "stars24h": "+3,210",
           "stack": "TypeScript",
           "whyItMatters": "Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https://discord.gg/reatools"
         },
         {
           "repo": "openclaw/openclaw",
-          "stars24h": "+952",
+          "stars24h": "+1,052",
           "stack": "TypeScript",
           "whyItMatters": "The AI that really does things. Any OS. Any Platform. The lobster way. \ud83e\udd9e "
         },
         {
           "repo": "NousResearch/hermes-agent",
-          "stars24h": "+2,860",
+          "stars24h": "+3,696",
           "stack": "Python",
           "whyItMatters": "The agent that grows with you"
         },
         {
           "repo": "firecrawl/firecrawl",
-          "stars24h": "+2,064",
+          "stars24h": "+2,491",
           "stack": "TypeScript",
           "whyItMatters": "Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else."
         }
@@ -149,16 +149,16 @@
     "page6_research": {
       "papers": [
         {
-          "title": "\u03a3-0: Learning Humanoid Dexterous Whole-Body Manipulation from Any Demonstration",
+          "title": "MinCPSD: Distillation of a Black-Box Model into a Thinking Model with Minimal Contrastive On-Policy Self-Distillation",
           "authors": "T. Chen, H. Zhang et al. (Stanford / MIT)",
-          "arxivId": "arXiv:2612.18396",
+          "arxivId": "arXiv:2612.17933",
           "breakthrough": "Compresses 10M token training corpora into 50k dense synthetic exemplars with 94% downstream retention.",
           "impactForEngineers": "Enables rapid hyperparameter sweeps on consumer GPUs without multi-day cluster runs."
         },
         {
-          "title": "PatchlessBench: Can Coding Agents Spot High-Severity Fixes Inside the Patchless Window?",
+          "title": "Operator Language Model: a world model of PDEs with the precision of numerical solvers",
           "authors": "J. Wei, K. Singhal et al. (Berkeley AI Research)",
-          "arxivId": "arXiv:2612.13924",
+          "arxivId": "arXiv:2612.22806",
           "breakthrough": "Demonstrates temporal credit assignment failures in chain-of-thought agent harnesses.",
           "impactForEngineers": "Proves why agent rollbacks and environmental checkpoints are critical in multi-step production pipelines."
         },
