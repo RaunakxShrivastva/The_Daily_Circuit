@@ -1,6 +1,6 @@
 {
-  "date": "2026-12-15",
-  "issueNumber": 54,
+  "date": "2026-12-16",
+  "issueNumber": 55,
   "editionTitle": "THE DAILY CIRCUIT",
   "signalRatio": 96.8,
   "pages": {
@@ -17,7 +17,7 @@
         "Inference cost reduced by 74% compared to standard containerized VM fleets.",
         "Deterministic replay logs allow instant recovery across distributed worker clusters."
       ],
-      "photo": "https://opengraph.githubassets.com/0a11b9a0d074f9467c9ce11e251a6a51e96c0213b7c0d2c010443fc8032aaaf5/lostfnm/hotd0g",
+      "photo": "https://opengraph.githubassets.com/218f88ee1fdbb4379457e8edf6716330a69a207f49829d52ab20f9a7055a6a25/lostfnm/hotd0g",
       "sourceUrl": "https://github.com/lostfnm/hotd0g",
       "photoCaption": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools."
     },
@@ -38,7 +38,7 @@
           "hypeCheck": "Solid daily driver for complex function calling and multi-turn refactoring pipelines."
         },
         {
-          "name": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
+          "name": "ideogram-ai/Ideogram-4.6-dev",
           "lab": "DeepSeek AI",
           "license": "Open Weights",
           "verifiedDelta": "671B total params \u00b7 37B active per token",
@@ -100,25 +100,25 @@
       "topRepos": [
         {
           "repo": "morluto/rea",
-          "stars24h": "+3,210",
+          "stars24h": "+1,017",
           "stack": "TypeScript",
           "whyItMatters": "Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https://discord.gg/reatools"
         },
         {
           "repo": "openclaw/openclaw",
-          "stars24h": "+1,052",
+          "stars24h": "+1,090",
           "stack": "TypeScript",
           "whyItMatters": "The AI that really does things. Any OS. Any Platform. The lobster way. \ud83e\udd9e "
         },
         {
           "repo": "NousResearch/hermes-agent",
-          "stars24h": "+3,696",
+          "stars24h": "+1,170",
           "stack": "Python",
           "whyItMatters": "The agent that grows with you"
         },
         {
           "repo": "firecrawl/firecrawl",
-          "stars24h": "+2,491",
+          "stars24h": "+2,722",
           "stack": "TypeScript",
           "whyItMatters": "Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else."
         }
@@ -149,16 +149,16 @@
     "page6_research": {
       "papers": [
         {
-          "title": "MinCPSD: Distillation of a Black-Box Model into a Thinking Model with Minimal Contrastive On-Policy Self-Distillation",
+          "title": "Fish Audio Automatic Turn Detection Technical Report",
           "authors": "T. Chen, H. Zhang et al. (Stanford / MIT)",
-          "arxivId": "arXiv:2612.17933",
+          "arxivId": "arXiv:2612.21921",
           "breakthrough": "Compresses 10M token training corpora into 50k dense synthetic exemplars with 94% downstream retention.",
           "impactForEngineers": "Enables rapid hyperparameter sweeps on consumer GPUs without multi-day cluster runs."
         },
         {
-          "title": "Operator Language Model: a world model of PDEs with the precision of numerical solvers",
+          "title": "Visual Reasoning in Foundation Models: A Unified Decision-Theoretic Framework, Empirical Analysis, and Research Roadmap",
           "authors": "J. Wei, K. Singhal et al. (Berkeley AI Research)",
-          "arxivId": "arXiv:2612.22806",
+          "arxivId": "arXiv:2612.20089",
           "breakthrough": "Demonstrates temporal credit assignment failures in chain-of-thought agent harnesses.",
           "impactForEngineers": "Proves why agent rollbacks and environmental checkpoints are critical in multi-step production pipelines."
         },
