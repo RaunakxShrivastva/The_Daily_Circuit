@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-16",
-  "issueNumber": 55,
+  "date": "2026-12-17",
+  "issueNumber": 56,
   "editionTitle": "THE DAILY CIRCUIT",
   "signalRatio": 96.8,
   "pages": {
     "page1_front": {
-      "headline": "Researcher releases iOS zero-day after no response from Apple",
+      "headline": "The end of Anna's Archive",
       "subheadline": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools.",
       "leadBody": [
         "Modern agent harnesses no longer require dedicated virtual machines for long-lived autonomous workers. By decoupling persistent state snapshots from execution memory, engineers are provisioning millions of concurrent task workers across lightweight micro-actors.",
@@ -17,8 +17,8 @@
         "Inference cost reduced by 74% compared to standard containerized VM fleets.",
         "Deterministic replay logs allow instant recovery across distributed worker clusters."
       ],
-      "photo": "https://opengraph.githubassets.com/218f88ee1fdbb4379457e8edf6716330a69a207f49829d52ab20f9a7055a6a25/lostfnm/hotd0g",
-      "sourceUrl": "https://github.com/lostfnm/hotd0g",
+      "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Anna%27s_Archive_cease.png/1280px-Anna%27s_Archive_cease.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "sourceUrl": "https://annas-archive.gl/",
       "photoCaption": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools."
     },
     "page2_models": {
@@ -38,7 +38,7 @@
           "hypeCheck": "Solid daily driver for complex function calling and multi-turn refactoring pipelines."
         },
         {
-          "name": "ideogram-ai/Ideogram-4.6-dev",
+          "name": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
           "lab": "DeepSeek AI",
           "license": "Open Weights",
           "verifiedDelta": "671B total params \u00b7 37B active per token",
@@ -100,25 +100,25 @@
       "topRepos": [
         {
           "repo": "morluto/rea",
-          "stars24h": "+1,017",
+          "stars24h": "+1,888",
           "stack": "TypeScript",
           "whyItMatters": "Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https://discord.gg/reatools"
         },
         {
           "repo": "openclaw/openclaw",
-          "stars24h": "+1,090",
+          "stars24h": "+1,132",
           "stack": "TypeScript",
           "whyItMatters": "The AI that really does things. Any OS. Any Platform. The lobster way. \ud83e\udd9e "
         },
         {
           "repo": "NousResearch/hermes-agent",
-          "stars24h": "+1,170",
+          "stars24h": "+1,446",
           "stack": "Python",
           "whyItMatters": "The agent that grows with you"
         },
         {
           "repo": "firecrawl/firecrawl",
-          "stars24h": "+2,722",
+          "stars24h": "+2,976",
           "stack": "TypeScript",
           "whyItMatters": "Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else."
         }
@@ -149,16 +149,16 @@
     "page6_research": {
       "papers": [
         {
-          "title": "Fish Audio Automatic Turn Detection Technical Report",
+          "title": "Beyond Trial and Error: A Paradigm Shift toward Reliable Omni-Modal Video Generation",
           "authors": "T. Chen, H. Zhang et al. (Stanford / MIT)",
-          "arxivId": "arXiv:2612.21921",
+          "arxivId": "arXiv:2612.25958",
           "breakthrough": "Compresses 10M token training corpora into 50k dense synthetic exemplars with 94% downstream retention.",
           "impactForEngineers": "Enables rapid hyperparameter sweeps on consumer GPUs without multi-day cluster runs."
         },
         {
-          "title": "Visual Reasoning in Foundation Models: A Unified Decision-Theoretic Framework, Empirical Analysis, and Research Roadmap",
+          "title": "Noisy Latent Semantics Matter: Pushing the Reconstruction-Diffusability Frontier of VAEs for Multimodal Synthesis",
           "authors": "J. Wei, K. Singhal et al. (Berkeley AI Research)",
-          "arxivId": "arXiv:2612.20089",
+          "arxivId": "arXiv:2612.27231",
           "breakthrough": "Demonstrates temporal credit assignment failures in chain-of-thought agent harnesses.",
           "impactForEngineers": "Proves why agent rollbacks and environmental checkpoints are critical in multi-step production pipelines."
         },
