@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-18",
-  "issueNumber": 57,
+  "date": "2026-12-19",
+  "issueNumber": 58,
   "editionTitle": "THE DAILY CIRCUIT",
   "signalRatio": 96.8,
   "pages": {
     "page1_front": {
-      "headline": "Bill C-22's passage is a generational mistake",
+      "headline": "Anna's Archive Torrent Swarm Triage",
       "subheadline": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools.",
       "leadBody": [
         "Modern agent harnesses no longer require dedicated virtual machines for long-lived autonomous workers. By decoupling persistent state snapshots from execution memory, engineers are provisioning millions of concurrent task workers across lightweight micro-actors.",
@@ -17,8 +17,8 @@
         "Inference cost reduced by 74% compared to standard containerized VM fleets.",
         "Deterministic replay logs allow instant recovery across distributed worker clusters."
       ],
-      "photo": "https://openmedia.org/images/jcogs_img/cache/1200x630_pressreleaseogimage_openmedia_-_28de80_-_140842e447488cfd9106ffdd9899088888b0e7ea.png",
-      "sourceUrl": "https://openmedia.org/press/item/bill-c-22s-passage-is-a-generational-mistake",
+      "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/With_Byron_in_Italy%3B_a_selection_of_the_poems_and_letters_of_Lord_Byron_relating_to_his_life_in_Italy._Edited_by_Anna_Benneson_McMahan_%281907%29_%2814801959333%29.jpg/1280px-With_Byron_in_Italy%3B_a_selection_of_the_poems_and_letters_of_Lord_Byron_relating_to_his_life_in_Italy._Edited_by_Anna_Benneson_McMahan_%281907%29_%2814801959333%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "sourceUrl": "https://project-elyx.github.io/ATor/",
       "photoCaption": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools."
     },
     "page2_models": {
@@ -31,14 +31,14 @@
           "hypeCheck": "Beats original GPT-4o code scores on competitive benchmarks; requires 64GB VRAM for unquantized inference."
         },
         {
-          "name": "Qwen/Qwen4-35B-A3B",
+          "name": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
           "lab": "Meta AI",
           "license": "Llama 3.3 Community",
           "verifiedDelta": "Matches 405B reasoning on 8 out of 10 tasks",
           "hypeCheck": "Solid daily driver for complex function calling and multi-turn refactoring pipelines."
         },
         {
-          "name": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+          "name": "Qwen/Qwen4-35B-A3B",
           "lab": "DeepSeek AI",
           "license": "Open Weights",
           "verifiedDelta": "671B total params \u00b7 37B active per token",
@@ -100,27 +100,27 @@
       "topRepos": [
         {
           "repo": "morluto/rea",
-          "stars24h": "+2,963",
+          "stars24h": "+925",
           "stack": "TypeScript",
           "whyItMatters": "Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https://discord.gg/reatools"
         },
         {
           "repo": "openclaw/openclaw",
-          "stars24h": "+1,181",
+          "stars24h": "+1,226",
           "stack": "TypeScript",
           "whyItMatters": "The AI that really does things. Any OS. Any Platform. The lobster way. \ud83e\udd9e "
         },
         {
-          "repo": "obra/superpowers",
-          "stars24h": "+1,731",
-          "stack": "Shell",
-          "whyItMatters": "An agentic skills framework & software development methodology that works."
-        },
-        {
           "repo": "NousResearch/hermes-agent",
-          "stars24h": "+1,803",
+          "stars24h": "+2,135",
           "stack": "Python",
           "whyItMatters": "The agent that grows with you"
+        },
+        {
+          "repo": "n8n-io/n8n",
+          "stars24h": "+2,419",
+          "stack": "TypeScript",
+          "whyItMatters": "Fair-code workflow automation platform with native AI capabilities. Combine visual building with custom code, self-host or cloud, 400+ integrations."
         }
       ]
     },
@@ -149,16 +149,16 @@
     "page6_research": {
       "papers": [
         {
-          "title": "Weir: Elastic Serving of Test-Time Search under Quality-Aware SLOs",
+          "title": "Playing the Long Game: Adversarial Self-Play for Multi-Turn Safety",
           "authors": "T. Chen, H. Zhang et al. (Stanford / MIT)",
-          "arxivId": "arXiv:2612.28028",
+          "arxivId": "arXiv:2612.23707",
           "breakthrough": "Compresses 10M token training corpora into 50k dense synthetic exemplars with 94% downstream retention.",
           "impactForEngineers": "Enables rapid hyperparameter sweeps on consumer GPUs without multi-day cluster runs."
         },
         {
-          "title": "RoboForcing: Streaming Action-Conditioned World Models across Embodiments",
+          "title": "Surround: Camera-Controllable 360\u00b0 Video Generation from Sparse Views via Persistent 3D Conditioning",
           "authors": "J. Wei, K. Singhal et al. (Berkeley AI Research)",
-          "arxivId": "arXiv:2612.28590",
+          "arxivId": "arXiv:2612.22924",
           "breakthrough": "Demonstrates temporal credit assignment failures in chain-of-thought agent harnesses.",
           "impactForEngineers": "Proves why agent rollbacks and environmental checkpoints are critical in multi-step production pipelines."
         },
