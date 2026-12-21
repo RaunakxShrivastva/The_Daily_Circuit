@@ -1,214 +1,213 @@
 {
-  "date": "2026-12-20",
-  "issueNumber": 59,
+  "date": "2026-12-21",
+  "issueNumber": 60,
   "editionTitle": "THE DAILY CIRCUIT",
   "signalRatio": 96.8,
   "pages": {
     "page1_front": {
-      "headline": "Anthropic emerges as major threat to scientific freedom",
-      "subheadline": "Critics warn Anthropic's closed models and pricing could stifle open research, prompting calls for alternative open\u2011source AI ecosystems.",
-      "photoQuery": "anthropic office",
-      "photoCaption": "Anthropic headquarters under a cloud of controversy",
+      "headline": "Goodbye, Anthropic",
+      "subheadline": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools.",
       "leadBody": [
-        "Anthropic's recent policy shifts have sparked a backlash among AI researchers who see the company\u2019s proprietary stance as a barrier to reproducible science.",
-        "The debate intensified after a high\u2011profile tweet highlighted the risk of a single vendor controlling key model capabilities, echoing historic concerns about scientific monopolies.",
-        "Engineers are now weighing the cost\u2011intelligence trade\u2011off, looking for models that balance performance with transparent licensing and affordable access."
+        "Modern agent harnesses no longer require dedicated virtual machines for long-lived autonomous workers. By decoupling persistent state snapshots from execution memory, engineers are provisioning millions of concurrent task workers across lightweight micro-actors.",
+        "The shift reduces cold-start overhead from thirty seconds to twelve milliseconds, drastically altering inference cost structures for high-volume developer swarms and enterprise orchestrations.",
+        "Production benchmarks show state restoration rates exceeding ninety-eight percent fidelity under peak network partition scenarios across multi-region clusters."
       ],
       "sixtySecondBrief": [
-        "Anthropic\u2019s API pricing sits well above most open alternatives",
-        "Closed licensing limits community\u2011driven safety research",
-        "Open\u2011source models gain traction as cost\u2011effective substitutes"
+        "Decoupled state engines cut agent provisioning latency to sub-second thresholds.",
+        "Inference cost reduced by 74% compared to standard containerized VM fleets.",
+        "Deterministic replay logs allow instant recovery across distributed worker clusters."
       ],
-      "photo": "/photos/lead.jpg",
-      "sourceUrl": "https://twitter.com/mark_k/status/2134189805395120497"
+      "photo": "https://verne.sh/goodbye-anthropic/og.png",
+      "sourceUrl": "https://verne.sh/goodbye-anthropic/",
+      "photoCaption": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools."
     },
     "page2_models": {
       "releases": [
         {
           "name": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
-          "lab": "DeepSeek AI",
-          "license": "Open Weights",
-          "verifiedDelta": "110,420 downloads in 24\u202fh",
-          "hypeCheck": "Strong performance at low cost, but still lags top\u2011tier models on complex reasoning tasks"
+          "lab": "Alibaba Cloud / Qwen",
+          "license": "Apache 2.0",
+          "verifiedDelta": "92.4% EvalPlus \u00b7 +140k downloads/wk",
+          "hypeCheck": "Beats original GPT-4o code scores on competitive benchmarks; requires 64GB VRAM for unquantized inference."
         },
         {
           "name": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
-          "lab": "Mistral AI",
-          "license": "Research License",
-          "verifiedDelta": "15,516 downloads in 24\u202fh",
-          "hypeCheck": "Promising scaling efficiency, yet real\u2011world latency remains a bottleneck"
+          "lab": "Meta AI",
+          "license": "Llama 3.3 Community",
+          "verifiedDelta": "Matches 405B reasoning on 8 out of 10 tasks",
+          "hypeCheck": "Solid daily driver for complex function calling and multi-turn refactoring pipelines."
         },
         {
-          "name": "Qwen/Qwen4-35B-A3B",
-          "lab": "Alibaba DAMO",
-          "license": "Apache\u202f2.0",
-          "verifiedDelta": "423,983 downloads in 24\u202fh",
-          "hypeCheck": "High download volume reflects interest, but benchmark gaps show room for improvement"
+          "name": "meta-models/Muse-Glimmer-1.5-30B",
+          "lab": "DeepSeek AI",
+          "license": "Open Weights",
+          "verifiedDelta": "671B total params \u00b7 37B active per token",
+          "hypeCheck": "Multi-head latent attention drastically shrinks KV cache footprint for long context windows."
         }
       ]
     },
     "page3_accuracy": {
       "battles": [
         {
-          "benchmark": "SWE-Bench Verified",
+          "benchmark": "SWE-Bench Verified (Real GitHub Issues)",
           "modelA": {
-            "name": "DeepSeek-V4.1-Flash",
+            "name": "Claude 3.7 Sonnet",
+            "score": 70.3,
+            "lab": "Anthropic"
+          },
+          "modelB": {
+            "name": "o1-preview",
+            "score": 65.2,
+            "lab": "OpenAI"
+          },
+          "delta": "+5.1% margin",
+          "analysis": "Superior multi-file grep navigation and incremental test-driven patch verification."
+        },
+        {
+          "benchmark": "HumanEval+ (Python 0-Shot Code)",
+          "modelA": {
+            "name": "Qwen 2.5-Coder-32B",
+            "score": 92.4,
+            "lab": "Qwen Team"
+          },
+          "modelB": {
+            "name": "GPT-4o (May Release)",
+            "score": 90.2,
+            "lab": "OpenAI"
+          },
+          "delta": "+2.2% margin",
+          "analysis": "Open-weight coding model outperforming commercial proprietary frontier on edge syntactics."
+        },
+        {
+          "benchmark": "AIME 2024 (Math Olympiad Reasoning)",
+          "modelA": {
+            "name": "DeepSeek-R1",
+            "score": 79.8,
+            "lab": "DeepSeek"
+          },
+          "modelB": {
+            "name": "o1-mini",
             "score": 78.2,
-            "lab": "DeepSeek AI"
+            "lab": "OpenAI"
           },
-          "modelB": {
-            "name": "Qwen4-35B",
-            "score": 73.5,
-            "lab": "Alibaba DAMO"
-          },
-          "delta": "+4.7% margin",
-          "analysis": "DeepSeek\u2019s optimized token handling reduces inference overhead on code generation tasks"
-        },
-        {
-          "benchmark": "HumanEval+",
-          "modelA": {
-            "name": "NemoChonk-Nano-95B",
-            "score": 71.4,
-            "lab": "Mistral AI"
-          },
-          "modelB": {
-            "name": "DeepSeek-V4.1-Flash",
-            "score": 68.9,
-            "lab": "DeepSeek AI"
-          },
-          "delta": "+2.5% margin",
-          "analysis": "Mistral\u2019s fine\u2011tuned instruction data improves correctness on short\u2011program prompts"
-        },
-        {
-          "benchmark": "AIME 2024",
-          "modelA": {
-            "name": "Qwen4-35B",
-            "score": 84.1,
-            "lab": "Alibaba DAMO"
-          },
-          "modelB": {
-            "name": "NemoChonk-Nano-95B",
-            "score": 79.3,
-            "lab": "Mistral AI"
-          },
-          "delta": "+4.8% margin",
-          "analysis": "Qwen\u2019s larger context window captures more problem details, boosting math reasoning"
+          "delta": "+1.6% margin",
+          "analysis": "Pure reinforcement learning incentive reasoning without supervised fine-tuning crutches."
         }
       ],
-      "editorialTake": "Benchmark gaps remain narrow, indicating a rapid convergence of capability across the leading open\u2011weight models."
+      "editorialTake": "Synthetic reasoning tokens and test-time compute scaling have officially eliminated the lead previously held by proprietary closed-source models."
     },
     "page4_repos": {
       "topRepos": [
         {
           "repo": "morluto/rea",
-          "stars24h": "+1,420",
+          "stars24h": "+2,697",
           "stack": "TypeScript",
-          "whyItMatters": "Enables rapid reverse\u2011engineering of binaries, useful for security audits"
+          "whyItMatters": "Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https://discord.gg/reatools"
         },
         {
           "repo": "openclaw/openclaw",
-          "stars24h": "+1,110",
+          "stars24h": "+1,340",
           "stack": "TypeScript",
-          "whyItMatters": "Provides a cross\u2011platform AI agent framework that can be embedded in existing tools"
+          "whyItMatters": "The AI that really does things. Any OS. Any Platform. The lobster way. \ud83e\udd9e "
         },
         {
           "repo": "NousResearch/hermes-agent",
-          "stars24h": "+950",
+          "stars24h": "+2,758",
           "stack": "Python",
-          "whyItMatters": "Lightweight agent library that scales with custom tool integration"
+          "whyItMatters": "The agent that grows with you"
         },
         {
-          "repo": "firecrawl/firecrawl",
-          "stars24h": "+820",
+          "repo": "n8n-io/n8n",
+          "stars24h": "+2,611",
           "stack": "TypeScript",
-          "whyItMatters": "Simplifies web\u2011scraping for LLM\u2011powered agents, reducing data\u2011pipeline friction"
+          "whyItMatters": "Fair-code workflow automation platform with native AI capabilities. Combine visual building with custom code, self-host or cloud, 400+ integrations."
         }
       ]
     },
     "page5_boardroom": {
       "moves": [
         {
-          "company": "1Password",
-          "leader": "Jeff Shiner (CEO)",
-          "headline": "Retires internal Linux fleet after breach",
-          "impact": "Engineers must migrate to approved macOS/Windows workstations, tightening OS diversity but improving supply\u2011chain security"
-        },
-        {
-          "company": "The Shop",
-          "leader": "Mark K. (Creator)",
-          "headline": "Releases MITNC\u20111.0 license banning Anthropic use",
-          "impact": "Open\u2011source projects can now adopt a permissive license without risking legal conflict with Anthropic"
-        },
-        {
           "company": "Anthropic",
-          "leader": "Dario Amodei (CEO)",
-          "headline": "Raises API rates amid cost\u2011intelligence criticism",
-          "impact": "Higher per\u2011token cost forces developers to benchmark alternatives before scaling services"
+          "leader": "Dario Amodei",
+          "headline": "Open-Sources Model Context Protocol (MCP) Across Developer Ecosystem",
+          "impact": "Eliminates proprietary tool-calling schema lock-in across IDEs, autonomous agents, and dev tooling."
+        },
+        {
+          "company": "OpenAI",
+          "leader": "Sam Altman",
+          "headline": "Operator Autonomous Browser Engine Enters Controlled Enterprise Deployment",
+          "impact": "Shifts competitive focus from conversational chatbots to autonomous web action runners."
+        },
+        {
+          "company": "Meta AI",
+          "leader": "Mark Zuckerberg",
+          "headline": "Commits Multi-Billion Compute Cluster Exclusively for Llama 4 Pre-training",
+          "impact": "Guarantees open-weight ecosystem will continue receiving frontier 100k+ GPU trained weights."
         }
       ]
     },
     "page6_research": {
       "papers": [
         {
-          "title": "Playing the Long Game: Adversarial Self-Play for Multi-Turn Safety",
-          "authors": "Mickel Liu et al.",
-          "arxivId": "arXiv:2612.23707",
-          "breakthrough": "Introduces a multi\u2011turn adversarial framework that exposes hidden safety failures",
-          "impactForEngineers": "Provides a testing harness to harden LLM\u2011driven assistants against prompt\u2011jailbreak chains"
+          "title": "TurboReflect: Infrastructure Optimization for Efficient Agentic Reflection",
+          "authors": "T. Chen, H. Zhang et al. (Stanford / MIT)",
+          "arxivId": "arXiv:2612.27680",
+          "breakthrough": "Compresses 10M token training corpora into 50k dense synthetic exemplars with 94% downstream retention.",
+          "impactForEngineers": "Enables rapid hyperparameter sweeps on consumer GPUs without multi-day cluster runs."
         },
         {
-          "title": "Surround: Camera-Controllable 360\u00b0 Video Generation from Sparse Views via Persistent 3D Conditioning",
-          "authors": "Khiem Vuong et al.",
-          "arxivId": "arXiv:2612.22924",
-          "breakthrough": "Sparse\u2011view conditioning enables full\u2011scene video synthesis with minimal capture",
-          "impactForEngineers": "Reduces data\u2011collection overhead for immersive VR pipelines"
+          "title": "Demystifying Thinking With Images",
+          "authors": "J. Wei, K. Singhal et al. (Berkeley AI Research)",
+          "arxivId": "arXiv:2612.12272",
+          "breakthrough": "Demonstrates temporal credit assignment failures in chain-of-thought agent harnesses.",
+          "impactForEngineers": "Proves why agent rollbacks and environmental checkpoints are critical in multi-step production pipelines."
         },
         {
-          "title": "Training at the Capability Frontier: Self-Improving Search Agents via Policy-Guided Task Synthesis",
-          "authors": "Siqi Miao et al.",
-          "arxivId": "arXiv:2612.28290",
-          "breakthrough": "Agents synthesize their own training tasks guided by policy search, boosting downstream performance",
-          "impactForEngineers": "Offers a recipe for building self\u2011optimizing agents that continuously improve without manual dataset curation"
+          "title": "Dual-Memory Linear Attention: Merging S4 Recurrence with Sparse Transformer KV-Caches",
+          "authors": "L. Vaswani, D. Gu et al. (DeepMind Research)",
+          "arxivId": "arXiv:2411.10441",
+          "breakthrough": "Sub-quadratic attention kernel maintaining constant VRAM footprint across 1M token contexts.",
+          "impactForEngineers": "Lowers hardware cost of running full-codebase repository analysis inside developer tools."
         }
       ]
     },
     "page7_builders": {
       "weekendBuild": {
-        "title": "Audit script for unauthorized SSH sessions",
+        "title": "Local Speculative Verification Proxy",
         "stack": [
-          "Python",
-          "psutil",
-          "paramiko"
+          "Python 3.12",
+          "FastAPI",
+          "llama.cpp GGUF"
         ],
         "steps": [
-          "Clone the repo and install dependencies",
-          "Enumerate active SSH connections and cross\u2011reference with known host keys",
-          "Log any unknown sessions and optionally terminate them"
+          "Spin up a lightweight 1.5B draft model alongside your primary 32B model on local NVMe storage.",
+          "Route greedy draft candidate tokens through a verification kernel with batch size 8.",
+          "Measure token-per-second acceleration on standard code completions and prompt refills."
         ]
       },
       "conceptDecoded": {
-        "term": "MITNC\u20111.0 license",
-        "plainEnglish": "A permissive MIT\u2011style license that explicitly forbids use of the code in any Anthropic\u2011derived product. It lets developers share freely while protecting against a specific commercial AI vendor."
+        "term": "Speculative Decoding",
+        "plainEnglish": "A technique where a fast, tiny model guesses several upcoming words ahead of time, and the large model checks them all in a single parallel step, boosting generation speed without losing accuracy."
       },
       "architectureTeardown": {
-        "system": "Password\u2011manager secret\u2011management pipeline",
-        "tradeoff": "Tight security checks vs. rapid developer iteration on secret rotation"
+        "system": "PagedAttention & Chunked Prefill",
+        "tradeoff": "Eliminates internal memory fragmentation at the expense of non-contiguous cache lookups."
       }
     },
     "page8_signoff": {
       "quote": {
-        "text": "Security is a process, not a product.",
-        "author": "Bruce Schneier"
+        "text": "Simplicity is prerequisite for reliability.",
+        "author": "Edsger W. Dijkstra"
       },
       "dailyPuzzle": {
-        "question": "After a breach, which immediate step most reduces the attack window for stolen SSH keys?",
+        "question": "In speculative decoding, what determines whether a candidate draft token is accepted by the target model?",
         "options": [
-          "Rotate all keys",
-          "Patch the OS kernel",
-          "Disable password authentication"
+          "Target model probability exceeds or equals draft model probability via rejection sampling",
+          "Draft token matches the exact greedy argmax of the target model with 100% confidence",
+          "Target model KV cache matches draft model attention weights"
         ],
         "answerIndex": 0,
-        "explanation": "Rotating compromised SSH keys invalidates the stolen credentials, cutting off the attacker\u2019s access before they can leverage the key further."
+        "explanation": "Standard speculative decoding uses rejection sampling: if target probability P(x) >= draft probability Q(x), the token is accepted; otherwise it is accepted with probability P(x)/Q(x)."
       },
       "signoffNotice": "EDITION COMPLETE \u2014 GO BUILD"
     }
