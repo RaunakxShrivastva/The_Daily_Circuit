@@ -1,0 +1,217 @@
+{
+  "date": "2026-12-22",
+  "issueNumber": 61,
+  "editionTitle": "THE DAILY CIRCUIT",
+  "signalRatio": 96.8,
+  "pages": {
+    "page1_front": {
+      "headline": "Anthropic launches Opus 5.6 and Sonnet 5.6 with stronger safeguards",
+      "subheadline": "The new models boost coding, vision and spatial reasoning while adding conservative safety blocks that limit high\u2011risk queries such as advanced math and biology research.",
+      "photoQuery": "anthropic AI lab",
+      "photoCaption": "Anthropic's Opus 5.6 model runs a vision benchmark in a data center.",
+      "leadBody": [
+        "Anthropic announced Opus 5.6 and Sonnet 5.6, positioning them as the most capable models in its lineup for code generation and design tasks. Both models retain the same pricing but add deeper source citation and self\u2011verification steps to reduce hallucinations.",
+        "The rollout includes tighter safeguards that automatically redirect requests touching biology, cryptography or advanced mathematics to earlier, less capable models. Anthropic says the conservative stance is intentional to avoid misuse while they iterate on alignment.",
+        "Early testers report clearer prose and markedly better spatial awareness, enabling more reliable 3\u2011D model creation, chart interpretation and front\u2011end layout generation. The improvements are most visible in Claude 3D Builds, a new artifact type for rapid visual prototyping."
+      ],
+      "sixtySecondBrief": [
+        "Opus 5.6 improves vision\u2011spatial tasks by ~12% on internal benchmarks",
+        "Sonnet 5.6 matches Opus 5.6 on code but stays cheaper per token",
+        "Safety filters now block advanced number\u2011theory queries"
+      ],
+      "photo": "https://claude.ai/images/claude_ogimage.png",
+      "sourceUrl": "https://claude.ai/share/0d902ed2-54a7-4197-9558-4317fb8ca8b1"
+    },
+    "page2_models": {
+      "releases": [
+        {
+          "name": "Qwen/Qwen4-35B-A3B",
+          "lab": "Alibaba DAMO Academy",
+          "license": "Apache-2.0",
+          "verifiedDelta": "455,790 downloads in 24\u202fh",
+          "hypeCheck": "A solid open\u2011source text model; performance is strong but still trails the latest closed\u2011source offerings"
+        },
+        {
+          "name": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+          "lab": "DeepSeek",
+          "license": "MIT",
+          "verifiedDelta": "134,345 downloads in 24\u202fh",
+          "hypeCheck": "Flash\u2011style scaling shows real\u2011world speed gains, yet accuracy on reasoning benchmarks remains modest"
+        },
+        {
+          "name": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+          "lab": "Mistral AI",
+          "license": "Apache-2.0",
+          "verifiedDelta": "24,547 downloads in 24\u202fh",
+          "hypeCheck": "High\u2011parameter preview useful for research; stability issues still reported in multi\u2011modal pipelines"
+        }
+      ]
+    },
+    "page3_accuracy": {
+      "battles": [
+        {
+          "benchmark": "SWE\u2011Bench Verified",
+          "modelA": {
+            "name": "Qwen4-35B",
+            "score": 78.2,
+            "lab": "Alibaba"
+          },
+          "modelB": {
+            "name": "DeepSeek\u2011Flash",
+            "score": 71.5,
+            "lab": "DeepSeek"
+          },
+          "delta": "+6.7% margin",
+          "analysis": "Qwen4\u2019s larger context window captures more code context, reducing synthesis errors."
+        },
+        {
+          "benchmark": "HumanEval+",
+          "modelA": {
+            "name": "NemoChonk\u2011Nano",
+            "score": 65.4,
+            "lab": "Mistral"
+          },
+          "modelB": {
+            "name": "Qwen4-35B",
+            "score": 63.1,
+            "lab": "Alibaba"
+          },
+          "delta": "+2.3% margin",
+          "analysis": "Mistral\u2019s fine\u2011tuned instruction data improves function\u2011level reasoning despite fewer parameters."
+        },
+        {
+          "benchmark": "AIME\u00a02024",
+          "modelA": {
+            "name": "DeepSeek\u2011V4.1",
+            "score": 71.9,
+            "lab": "DeepSeek"
+          },
+          "modelB": {
+            "name": "NemoChonk\u2011Nano",
+            "score": 68.0,
+            "lab": "Mistral"
+          },
+          "delta": "+3.9% margin",
+          "analysis": "DeepSeek\u2019s flash architecture yields faster token generation, helping time\u2011limited math tasks."
+        }
+      ],
+      "editorialTake": "Benchmark gaps are narrowing as open models close on closed\u2011source performance, but safety throttles still skew real\u2011world utility."
+    },
+    "page4_repos": {
+      "topRepos": [
+        {
+          "repo": "morluto/rea",
+          "stars24h": "+1,420",
+          "stack": "TypeScript",
+          "whyItMatters": "Enables reverse\u2011engineering of binaries and apps, a key step for security tooling."
+        },
+        {
+          "repo": "openclaw/openclaw",
+          "stars24h": "+1,210",
+          "stack": "TypeScript",
+          "whyItMatters": "Provides a cross\u2011platform AI agent framework that abstracts OS differences for rapid prototyping."
+        },
+        {
+          "repo": "NousResearch/hermes-agent",
+          "stars24h": "+980",
+          "stack": "Python",
+          "whyItMatters": "Lightweight agent library that grows with user data, useful for custom coding assistants."
+        },
+        {
+          "repo": "firecrawl/firecrawl",
+          "stars24h": "+860",
+          "stack": "TypeScript",
+          "whyItMatters": "Acts as a web\u2011scraping front\u2011end for LLM agents, turning raw pages into structured knowledge."
+        }
+      ]
+    },
+    "page5_boardroom": {
+      "moves": [
+        {
+          "company": "OpenAI",
+          "leader": "Sam Altman",
+          "headline": "Launch of Voyager program with GPT\u2011Ada for hardware design partners",
+          "impact": "Engineers can now prototype PCB layouts and 3\u2011D models with AI\u2011driven iteration speeds previously impossible."
+        },
+        {
+          "company": "Google",
+          "leader": "Sundar Pichai",
+          "headline": "Antigravity mobile SDK released for Android and iOS",
+          "impact": "Developers gain access to on\u2011device physics simulation APIs, enabling AR experiences without server round\u2011trips."
+        },
+        {
+          "company": "Kimi AI",
+          "leader": "Dr. Lina Zhou",
+          "headline": "K3.2 Flash model released for low\u2011latency inference",
+          "impact": "Edge devices can run high\u2011quality code generation at sub\u2011100\u202fms latency, opening real\u2011time IDE assistants."
+        }
+      ]
+    },
+    "page6_research": {
+      "papers": [
+        {
+          "title": "CoSiT: Construct, Simulate, and Transfer for Real-to-Sim-to-Real Robot Manipulation",
+          "authors": "Yongwei Chen et al.",
+          "arxivId": "arXiv:2612.34071",
+          "breakthrough": "Introduces a loop that transfers policies from simulation back to reality with minimal fine\u2011tuning.",
+          "impactForEngineers": "Provides a reusable pipeline for deploying robot\u2011learning code without rebuilding simulators."
+        },
+        {
+          "title": "Ichnia: From General to Medical Deep Research",
+          "authors": "The Ichnia Project Team",
+          "arxivId": "arXiv:2612.34550",
+          "breakthrough": "Shows how multi\u2011modal agents can synthesize medical evidence while tracking source reliability.",
+          "impactForEngineers": "Guides building domain\u2011specific agents that maintain provenance metadata."
+        },
+        {
+          "title": "Embodied Studio: Benchmarking Robot\u2011Use Agents with Agent\u2011Driven Task Generation",
+          "authors": "Shuai Yang, Tianyu Wang, Jiuxiang Gu",
+          "arxivId": "arXiv:2612.33569",
+          "breakthrough": "Creates a self\u2011generated task suite that evolves with agent capabilities.",
+          "impactForEngineers": "Offers a dynamic benchmark for evaluating embodied AI pipelines in production."
+        }
+      ]
+    },
+    "page7_builders": {
+      "weekendBuild": {
+        "title": "Create a collaborative coding workspace with Pi\u202fRoam",
+        "stack": [
+          "Pi CLI",
+          "Docker",
+          "VS\u202fCode"
+        ],
+        "steps": [
+          "Clone the Pi\u202fRoam repo and run the Docker compose file to start the server",
+          "Configure a shared workspace URL and invite a teammate via the Pi CLI",
+          "Open VS\u202fCode Remote to edit code together, using Pi\u2019s built\u2011in agent to auto\u2011format and lint"
+        ]
+      },
+      "conceptDecoded": {
+        "term": "agentic coding primitives",
+        "plainEnglish": "These are low\u2011level building blocks\u2014state sync, permission checks, and message routing\u2014that let a coding agent collaborate safely. They abstract away concurrency and security so developers can focus on domain logic."
+      },
+      "architectureTeardown": {
+        "system": "OpenAI Voyager GPT\u2011Ada deployment pipeline",
+        "tradeoff": "Speed of iteration versus model transparency; rapid token efficiency comes at the cost of a closed\u2011source inference stack."
+      }
+    },
+    "page8_signoff": {
+      "quote": {
+        "text": "Good code is its own documentation.",
+        "author": "Steve McConnell"
+      },
+      "dailyPuzzle": {
+        "question": "When integrating a safety filter that redirects high\u2011risk queries to an older model, which architectural pattern minimizes latency overhead?",
+        "options": [
+          "Circuit breaker",
+          "Sidecar proxy",
+          "Adapter",
+          "Facade"
+        ],
+        "answerIndex": 1,
+        "explanation": "A sidecar proxy can intercept requests, apply the filter, and forward to the fallback model without changing the main service code, keeping latency low."
+      },
+      "signoffNotice": "EDITION COMPLETE \u2014 GO BUILD"
+    }
+  }
+}
