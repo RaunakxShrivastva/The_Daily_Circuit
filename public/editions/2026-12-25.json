@@ -1,0 +1,216 @@
+{
+  "date": "2026-12-25",
+  "issueNumber": 64,
+  "editionTitle": "THE DAILY CIRCUIT",
+  "signalRatio": 96.8,
+  "pages": {
+    "page1_front": {
+      "headline": "Nvidia declares shift to frontier AI model services",
+      "subheadline": "Jensen Huang says Nvidia will rent chips and focus on open\u2011model partners across language, robotics, biology and transportation, moving from pure hardware to frontier AI services.",
+      "photoQuery": "Nvidia data center",
+      "photoCaption": "Nvidia's new AI\u2011focused data centre racks under construction.",
+      "leadBody": [
+        "Nvidia\u2019s latest interview outlines a strategic pivot: instead of selling silicon, the company will lease compute for specialized AI workloads, targeting sectors from robotics to biotech.",
+        "The plan hinges on open\u2011model lines like Nemotron\u20114 and Cosmos, which Nvidia will fine\u2011tune for customers, keeping the core model open while adding domain\u2011specific layers.",
+        "Engineers should expect tighter integration points with Nvidia\u2019s SDKs and a shift toward post\u2011training services rather than raw GPU sales."
+      ],
+      "sixtySecondBrief": [
+        "Nvidia to rent, not sell, chips for frontier AI",
+        "Open\u2011model lines Nemotron, Cosmos, Groot highlighted",
+        "Focus on post\u2011training specialization"
+      ],
+      "photo": "https://vectorwire.ai/img/fd117b04-6259-4928-9f8f-e3f51a21510e?ar=16x9",
+      "sourceUrl": "https://vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda"
+    },
+    "page2_models": {
+      "releases": [
+        {
+          "name": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+          "lab": "DeepSeek AI",
+          "license": "Open\u2011weight (Apache 2.0)",
+          "verifiedDelta": "195,267 downloads in 24\u202fh",
+          "hypeCheck": "Strong download count but performance still trails top\u2011tier 400B models on long\u2011context tasks"
+        },
+        {
+          "name": "Qwen/Qwen4-35B-A3B",
+          "lab": "Alibaba Qwen",
+          "license": "Open\u2011weight (MIT)",
+          "verifiedDelta": "516,189 downloads in 24\u202fh",
+          "hypeCheck": "High adoption reflects good multilingual support, yet latency remains higher than optimized Nvidia offerings"
+        },
+        {
+          "name": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+          "lab": "Mistral AI",
+          "license": "Open\u2011weight (Apache 2.0)",
+          "verifiedDelta": "38,728 downloads in 24\u202fh",
+          "hypeCheck": "Promising size for edge inference, but benchmark scores show modest gains over previous 70B version"
+        }
+      ]
+    },
+    "page3_accuracy": {
+      "battles": [
+        {
+          "benchmark": "SWE\u2011Bench Verified",
+          "modelA": {
+            "name": "Qwen4-35B-A3B",
+            "score": 78.2,
+            "lab": "Alibaba Qwen"
+          },
+          "modelB": {
+            "name": "DeepSeek\u2011Flash\u20111214",
+            "score": 73.5,
+            "lab": "DeepSeek AI"
+          },
+          "delta": "+4.7% margin",
+          "analysis": "Qwen\u2019s larger context window and optimized token cache give it an edge on code synthesis tasks"
+        },
+        {
+          "benchmark": "HumanEval+",
+          "modelA": {
+            "name": "NemoChonk\u2011Nano\u201195B",
+            "score": 71.4,
+            "lab": "Mistral AI"
+          },
+          "modelB": {
+            "name": "GLM\u20115.4",
+            "score": 66.0,
+            "lab": "ZAI"
+          },
+          "delta": "+5.4% margin",
+          "analysis": "Mistral\u2019s refined instruction tuning reduces hallucinations in function generation"
+        },
+        {
+          "benchmark": "AIME\u00a02024",
+          "modelA": {
+            "name": "Nemotron\u2011Labs\u2011Cascade\u20113\u201130B",
+            "score": 69.1,
+            "lab": "Nvidia"
+          },
+          "modelB": {
+            "name": "Meta\u2011Muse\u2011Glimmer\u20111.5\u201130B",
+            "score": 64.8,
+            "lab": "Meta"
+          },
+          "delta": "+4.3% margin",
+          "analysis": "Nemotron benefits from Nvidia\u2019s tensor\u2011core optimizations for dense matrix ops"
+        }
+      ],
+      "editorialTake": "Benchmark gaps remain modest; architecture and tuning still dominate over raw parameter count."
+    },
+    "page4_repos": {
+      "topRepos": [
+        {
+          "repo": "morluto/rea",
+          "stars24h": "+510,189",
+          "stack": "TypeScript",
+          "whyItMatters": "Shows how static analysis can be repurposed for binary reverse\u2011engineering at scale"
+        },
+        {
+          "repo": "openclaw/openclaw",
+          "stars24h": "+396,766",
+          "stack": "TypeScript",
+          "whyItMatters": "Provides a truly cross\u2011platform AI\u2011agent runtime, useful for edge deployments"
+        },
+        {
+          "repo": "NousResearch/hermes-agent",
+          "stars24h": "+276,050",
+          "stack": "Python",
+          "whyItMatters": "Lightweight agent framework that integrates with LangChain, lowering entry barrier for custom bots"
+        },
+        {
+          "repo": "firecrawl/firecrawl",
+          "stars24h": "+223,816",
+          "stack": "TypeScript",
+          "whyItMatters": "Turns web pages into structured data, a building block for retrieval\u2011augmented generation pipelines"
+        }
+      ]
+    },
+    "page5_boardroom": {
+      "moves": [
+        {
+          "company": "Nvidia",
+          "leader": "Jensen Huang",
+          "headline": "Reposition as frontier AI model company, renting compute instead of selling chips",
+          "impact": "Engineers will need to adapt to Nvidia\u2019s model\u2011as\u2011a\u2011service APIs and focus on post\u2011training integration"
+        },
+        {
+          "company": "Meta",
+          "leader": "Mark Zuckerberg",
+          "headline": "Dutch court blocks Meta smart\u2011glasses sales in the Netherlands",
+          "impact": "AR developers must pivot to markets without regulatory hurdles and re\u2011evaluate hardware supply chains"
+        },
+        {
+          "company": "Jeff Geerling (Thelio Astra project)",
+          "leader": "Jeff Geerling",
+          "headline": "First Arm\u2011based Hackintosh with Metal driver for AMD RDNA3 GPUs",
+          "impact": "Shows that macOS can run on commodity ARM servers, opening experimental paths for cross\u2011platform GPU compute"
+        }
+      ]
+    },
+    "page6_research": {
+      "papers": [
+        {
+          "title": "DreamTamer: From Lucky Samples to Reliable Futures in Action Conditioned World Models",
+          "authors": "Haobo Li et al.",
+          "arxivId": "arXiv:2612.39173",
+          "breakthrough": "Introduces a sampling\u2011tempered rollout that stabilizes long\u2011horizon predictions in ACWMs",
+          "impactForEngineers": "Enables more reliable simulation\u2011based planning for robotics without costly real\u2011world trials"
+        },
+        {
+          "title": "CADFlow: Evaluating Multimodal Agents on Productivity Tasks via Professional CAD Workflows",
+          "authors": "Yuchi Wang et al.",
+          "arxivId": "arXiv:2612.41332",
+          "breakthrough": "Benchmarks multimodal agents on real CAD pipelines, revealing bottlenecks in geometry reasoning",
+          "impactForEngineers": "Guides tool builders on where to tighten vision\u2011to\u2011code pipelines for design automation"
+        },
+        {
+          "title": "State in Plain Words: How Language Reshapes Work Across LLM Agent Handoffs",
+          "authors": "Yiheng Sun et al.",
+          "arxivId": "arXiv:2612.40097",
+          "breakthrough": "Shows explicit state serialization reduces error propagation between chained agents",
+          "impactForEngineers": "Provides a recipe for robust agent orchestration via structured state blobs"
+        }
+      ]
+    },
+    "page7_builders": {
+      "weekendBuild": {
+        "title": "Metal\u2011accelerated image filter on an AMD RDNA3 GPU using Rust",
+        "stack": [
+          "Rust",
+          "wgpu",
+          "Metal"
+        ],
+        "steps": [
+          "Clone the wgpu\u2011metal backend and enable AMD RDNA3 support",
+          "Write a compute shader that applies a Gaussian blur",
+          "Run the binary on the Thelio Astra and compare throughput with Apple Silicon"
+        ]
+      },
+      "conceptDecoded": {
+        "term": "sans\u2011io",
+        "plainEnglish": "A library that avoids direct use of operating\u2011system I/O primitives, exposing pure functions instead. This makes the code easier to test and swap underlying transports without changing business logic."
+      },
+      "architectureTeardown": {
+        "system": "Nemotron\u20114 text\u2011generation pipeline",
+        "tradeoff": "Balancing model size against latency; larger context improves quality but adds memory pressure on GPU clusters"
+      }
+    },
+    "page8_signoff": {
+      "quote": {
+        "text": "Code is like humor. When you have to explain it, it\u2019s bad.",
+        "author": "Cory House"
+      },
+      "dailyPuzzle": {
+        "question": "When deploying a frontier\u2011AI model on Nvidia\u2019s rental platform, which factor most limits request latency?",
+        "options": [
+          "GPU memory bandwidth",
+          "Model checkpoint loading time",
+          "Network round\u2011trip to the rental endpoint"
+        ],
+        "answerIndex": 0,
+        "explanation": "Even with cached checkpoints, the data path through the GPU\u2019s memory bus dominates per\u2011token latency for large models."
+      },
+      "signoffNotice": "EDITION COMPLETE \u2014 GO BUILD"
+    }
+  }
+}
