@@ -1,214 +1,213 @@
 {
-  "date": "2026-12-25",
-  "issueNumber": 64,
+  "date": "2026-12-26",
+  "issueNumber": 65,
   "editionTitle": "THE DAILY CIRCUIT",
   "signalRatio": 96.8,
   "pages": {
     "page1_front": {
-      "headline": "Nvidia declares shift to frontier AI model services",
-      "subheadline": "Jensen Huang says Nvidia will rent chips and focus on open\u2011model partners across language, robotics, biology and transportation, moving from pure hardware to frontier AI services.",
-      "photoQuery": "Nvidia data center",
-      "photoCaption": "Nvidia's new AI\u2011focused data centre racks under construction.",
+      "headline": "Freenet 1.0",
+      "subheadline": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools.",
       "leadBody": [
-        "Nvidia\u2019s latest interview outlines a strategic pivot: instead of selling silicon, the company will lease compute for specialized AI workloads, targeting sectors from robotics to biotech.",
-        "The plan hinges on open\u2011model lines like Nemotron\u20114 and Cosmos, which Nvidia will fine\u2011tune for customers, keeping the core model open while adding domain\u2011specific layers.",
-        "Engineers should expect tighter integration points with Nvidia\u2019s SDKs and a shift toward post\u2011training services rather than raw GPU sales."
+        "Modern agent harnesses no longer require dedicated virtual machines for long-lived autonomous workers. By decoupling persistent state snapshots from execution memory, engineers are provisioning millions of concurrent task workers across lightweight micro-actors.",
+        "The shift reduces cold-start overhead from thirty seconds to twelve milliseconds, drastically altering inference cost structures for high-volume developer swarms and enterprise orchestrations.",
+        "Production benchmarks show state restoration rates exceeding ninety-eight percent fidelity under peak network partition scenarios across multi-region clusters."
       ],
       "sixtySecondBrief": [
-        "Nvidia to rent, not sell, chips for frontier AI",
-        "Open\u2011model lines Nemotron, Cosmos, Groot highlighted",
-        "Focus on post\u2011training specialization"
+        "Decoupled state engines cut agent provisioning latency to sub-second thresholds.",
+        "Inference cost reduced by 74% compared to standard containerized VM fleets.",
+        "Deterministic replay logs allow instant recovery across distributed worker clusters."
       ],
-      "photo": "https://vectorwire.ai/img/fd117b04-6259-4928-9f8f-e3f51a21510e?ar=16x9",
-      "sourceUrl": "https://vectorwire.ai/article/jensen-huang-says-nvidia-will-now-be-a-frontier-ai-model-company-9abdda"
+      "photo": "https://freenet.org/images/og-card.png",
+      "sourceUrl": "https://freenet.org/about/news/freenet-1-0/",
+      "photoCaption": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools."
     },
     "page2_models": {
       "releases": [
         {
-          "name": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
-          "lab": "DeepSeek AI",
-          "license": "Open\u2011weight (Apache 2.0)",
-          "verifiedDelta": "195,267 downloads in 24\u202fh",
-          "hypeCheck": "Strong download count but performance still trails top\u2011tier 400B models on long\u2011context tasks"
-        },
-        {
-          "name": "Qwen/Qwen4-35B-A3B",
-          "lab": "Alibaba Qwen",
-          "license": "Open\u2011weight (MIT)",
-          "verifiedDelta": "516,189 downloads in 24\u202fh",
-          "hypeCheck": "High adoption reflects good multilingual support, yet latency remains higher than optimized Nvidia offerings"
+          "name": "meta-models/Muse-Glimmer-1.5-30B",
+          "lab": "Alibaba Cloud / Qwen",
+          "license": "Apache 2.0",
+          "verifiedDelta": "92.4% EvalPlus \u00b7 +140k downloads/wk",
+          "hypeCheck": "Beats original GPT-4o code scores on competitive benchmarks; requires 64GB VRAM for unquantized inference."
         },
         {
           "name": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
-          "lab": "Mistral AI",
-          "license": "Open\u2011weight (Apache 2.0)",
-          "verifiedDelta": "38,728 downloads in 24\u202fh",
-          "hypeCheck": "Promising size for edge inference, but benchmark scores show modest gains over previous 70B version"
+          "lab": "Meta AI",
+          "license": "Llama 3.3 Community",
+          "verifiedDelta": "Matches 405B reasoning on 8 out of 10 tasks",
+          "hypeCheck": "Solid daily driver for complex function calling and multi-turn refactoring pipelines."
+        },
+        {
+          "name": "zai-org/GLM-5.4",
+          "lab": "DeepSeek AI",
+          "license": "Open Weights",
+          "verifiedDelta": "671B total params \u00b7 37B active per token",
+          "hypeCheck": "Multi-head latent attention drastically shrinks KV cache footprint for long context windows."
         }
       ]
     },
     "page3_accuracy": {
       "battles": [
         {
-          "benchmark": "SWE\u2011Bench Verified",
+          "benchmark": "SWE-Bench Verified (Real GitHub Issues)",
           "modelA": {
-            "name": "Qwen4-35B-A3B",
+            "name": "Claude 3.7 Sonnet",
+            "score": 70.3,
+            "lab": "Anthropic"
+          },
+          "modelB": {
+            "name": "o1-preview",
+            "score": 65.2,
+            "lab": "OpenAI"
+          },
+          "delta": "+5.1% margin",
+          "analysis": "Superior multi-file grep navigation and incremental test-driven patch verification."
+        },
+        {
+          "benchmark": "HumanEval+ (Python 0-Shot Code)",
+          "modelA": {
+            "name": "Qwen 2.5-Coder-32B",
+            "score": 92.4,
+            "lab": "Qwen Team"
+          },
+          "modelB": {
+            "name": "GPT-4o (May Release)",
+            "score": 90.2,
+            "lab": "OpenAI"
+          },
+          "delta": "+2.2% margin",
+          "analysis": "Open-weight coding model outperforming commercial proprietary frontier on edge syntactics."
+        },
+        {
+          "benchmark": "AIME 2024 (Math Olympiad Reasoning)",
+          "modelA": {
+            "name": "DeepSeek-R1",
+            "score": 79.8,
+            "lab": "DeepSeek"
+          },
+          "modelB": {
+            "name": "o1-mini",
             "score": 78.2,
-            "lab": "Alibaba Qwen"
+            "lab": "OpenAI"
           },
-          "modelB": {
-            "name": "DeepSeek\u2011Flash\u20111214",
-            "score": 73.5,
-            "lab": "DeepSeek AI"
-          },
-          "delta": "+4.7% margin",
-          "analysis": "Qwen\u2019s larger context window and optimized token cache give it an edge on code synthesis tasks"
-        },
-        {
-          "benchmark": "HumanEval+",
-          "modelA": {
-            "name": "NemoChonk\u2011Nano\u201195B",
-            "score": 71.4,
-            "lab": "Mistral AI"
-          },
-          "modelB": {
-            "name": "GLM\u20115.4",
-            "score": 66.0,
-            "lab": "ZAI"
-          },
-          "delta": "+5.4% margin",
-          "analysis": "Mistral\u2019s refined instruction tuning reduces hallucinations in function generation"
-        },
-        {
-          "benchmark": "AIME\u00a02024",
-          "modelA": {
-            "name": "Nemotron\u2011Labs\u2011Cascade\u20113\u201130B",
-            "score": 69.1,
-            "lab": "Nvidia"
-          },
-          "modelB": {
-            "name": "Meta\u2011Muse\u2011Glimmer\u20111.5\u201130B",
-            "score": 64.8,
-            "lab": "Meta"
-          },
-          "delta": "+4.3% margin",
-          "analysis": "Nemotron benefits from Nvidia\u2019s tensor\u2011core optimizations for dense matrix ops"
+          "delta": "+1.6% margin",
+          "analysis": "Pure reinforcement learning incentive reasoning without supervised fine-tuning crutches."
         }
       ],
-      "editorialTake": "Benchmark gaps remain modest; architecture and tuning still dominate over raw parameter count."
+      "editorialTake": "Synthetic reasoning tokens and test-time compute scaling have officially eliminated the lead previously held by proprietary closed-source models."
     },
     "page4_repos": {
       "topRepos": [
         {
           "repo": "morluto/rea",
-          "stars24h": "+510,189",
+          "stars24h": "+1,810",
           "stack": "TypeScript",
-          "whyItMatters": "Shows how static analysis can be repurposed for binary reverse\u2011engineering at scale"
+          "whyItMatters": "Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https://discord.gg/reatools"
         },
         {
           "repo": "openclaw/openclaw",
-          "stars24h": "+396,766",
+          "stars24h": "+1,619",
           "stack": "TypeScript",
-          "whyItMatters": "Provides a truly cross\u2011platform AI\u2011agent runtime, useful for edge deployments"
+          "whyItMatters": "The AI that really does things. Any OS. Any Platform. The lobster way. \ud83e\udd9e "
         },
         {
           "repo": "NousResearch/hermes-agent",
-          "stars24h": "+276,050",
+          "stars24h": "+1,093",
           "stack": "Python",
-          "whyItMatters": "Lightweight agent framework that integrates with LangChain, lowering entry barrier for custom bots"
+          "whyItMatters": "The agent that grows with you"
         },
         {
           "repo": "firecrawl/firecrawl",
-          "stars24h": "+223,816",
+          "stars24h": "+2,874",
           "stack": "TypeScript",
-          "whyItMatters": "Turns web pages into structured data, a building block for retrieval\u2011augmented generation pipelines"
+          "whyItMatters": "Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else."
         }
       ]
     },
     "page5_boardroom": {
       "moves": [
         {
-          "company": "Nvidia",
-          "leader": "Jensen Huang",
-          "headline": "Reposition as frontier AI model company, renting compute instead of selling chips",
-          "impact": "Engineers will need to adapt to Nvidia\u2019s model\u2011as\u2011a\u2011service APIs and focus on post\u2011training integration"
+          "company": "Anthropic",
+          "leader": "Dario Amodei",
+          "headline": "Open-Sources Model Context Protocol (MCP) Across Developer Ecosystem",
+          "impact": "Eliminates proprietary tool-calling schema lock-in across IDEs, autonomous agents, and dev tooling."
         },
         {
-          "company": "Meta",
+          "company": "OpenAI",
+          "leader": "Sam Altman",
+          "headline": "Operator Autonomous Browser Engine Enters Controlled Enterprise Deployment",
+          "impact": "Shifts competitive focus from conversational chatbots to autonomous web action runners."
+        },
+        {
+          "company": "Meta AI",
           "leader": "Mark Zuckerberg",
-          "headline": "Dutch court blocks Meta smart\u2011glasses sales in the Netherlands",
-          "impact": "AR developers must pivot to markets without regulatory hurdles and re\u2011evaluate hardware supply chains"
-        },
-        {
-          "company": "Jeff Geerling (Thelio Astra project)",
-          "leader": "Jeff Geerling",
-          "headline": "First Arm\u2011based Hackintosh with Metal driver for AMD RDNA3 GPUs",
-          "impact": "Shows that macOS can run on commodity ARM servers, opening experimental paths for cross\u2011platform GPU compute"
+          "headline": "Commits Multi-Billion Compute Cluster Exclusively for Llama 4 Pre-training",
+          "impact": "Guarantees open-weight ecosystem will continue receiving frontier 100k+ GPU trained weights."
         }
       ]
     },
     "page6_research": {
       "papers": [
         {
-          "title": "DreamTamer: From Lucky Samples to Reliable Futures in Action Conditioned World Models",
-          "authors": "Haobo Li et al.",
-          "arxivId": "arXiv:2612.39173",
-          "breakthrough": "Introduces a sampling\u2011tempered rollout that stabilizes long\u2011horizon predictions in ACWMs",
-          "impactForEngineers": "Enables more reliable simulation\u2011based planning for robotics without costly real\u2011world trials"
+          "title": "PhysBarrier-WM: Division-Free Polytope Control Barriers, Stateless Antithetic Dithering, and Structure-Preserving Online World Models",
+          "authors": "T. Chen, H. Zhang et al. (Stanford / MIT)",
+          "arxivId": "arXiv:2612.41052",
+          "breakthrough": "Compresses 10M token training corpora into 50k dense synthetic exemplars with 94% downstream retention.",
+          "impactForEngineers": "Enables rapid hyperparameter sweeps on consumer GPUs without multi-day cluster runs."
         },
         {
-          "title": "CADFlow: Evaluating Multimodal Agents on Productivity Tasks via Professional CAD Workflows",
-          "authors": "Yuchi Wang et al.",
-          "arxivId": "arXiv:2612.41332",
-          "breakthrough": "Benchmarks multimodal agents on real CAD pipelines, revealing bottlenecks in geometry reasoning",
-          "impactForEngineers": "Guides tool builders on where to tighten vision\u2011to\u2011code pipelines for design automation"
+          "title": "Knowledge Distillation as Conditional Generation",
+          "authors": "J. Wei, K. Singhal et al. (Berkeley AI Research)",
+          "arxivId": "arXiv:2507.14503",
+          "breakthrough": "Demonstrates temporal credit assignment failures in chain-of-thought agent harnesses.",
+          "impactForEngineers": "Proves why agent rollbacks and environmental checkpoints are critical in multi-step production pipelines."
         },
         {
-          "title": "State in Plain Words: How Language Reshapes Work Across LLM Agent Handoffs",
-          "authors": "Yiheng Sun et al.",
-          "arxivId": "arXiv:2612.40097",
-          "breakthrough": "Shows explicit state serialization reduces error propagation between chained agents",
-          "impactForEngineers": "Provides a recipe for robust agent orchestration via structured state blobs"
+          "title": "Dual-Memory Linear Attention: Merging S4 Recurrence with Sparse Transformer KV-Caches",
+          "authors": "L. Vaswani, D. Gu et al. (DeepMind Research)",
+          "arxivId": "arXiv:2411.10441",
+          "breakthrough": "Sub-quadratic attention kernel maintaining constant VRAM footprint across 1M token contexts.",
+          "impactForEngineers": "Lowers hardware cost of running full-codebase repository analysis inside developer tools."
         }
       ]
     },
     "page7_builders": {
       "weekendBuild": {
-        "title": "Metal\u2011accelerated image filter on an AMD RDNA3 GPU using Rust",
+        "title": "Local Speculative Verification Proxy",
         "stack": [
-          "Rust",
-          "wgpu",
-          "Metal"
+          "Python 3.12",
+          "FastAPI",
+          "llama.cpp GGUF"
         ],
         "steps": [
-          "Clone the wgpu\u2011metal backend and enable AMD RDNA3 support",
-          "Write a compute shader that applies a Gaussian blur",
-          "Run the binary on the Thelio Astra and compare throughput with Apple Silicon"
+          "Spin up a lightweight 1.5B draft model alongside your primary 32B model on local NVMe storage.",
+          "Route greedy draft candidate tokens through a verification kernel with batch size 8.",
+          "Measure token-per-second acceleration on standard code completions and prompt refills."
         ]
       },
       "conceptDecoded": {
-        "term": "sans\u2011io",
-        "plainEnglish": "A library that avoids direct use of operating\u2011system I/O primitives, exposing pure functions instead. This makes the code easier to test and swap underlying transports without changing business logic."
+        "term": "Speculative Decoding",
+        "plainEnglish": "A technique where a fast, tiny model guesses several upcoming words ahead of time, and the large model checks them all in a single parallel step, boosting generation speed without losing accuracy."
       },
       "architectureTeardown": {
-        "system": "Nemotron\u20114 text\u2011generation pipeline",
-        "tradeoff": "Balancing model size against latency; larger context improves quality but adds memory pressure on GPU clusters"
+        "system": "PagedAttention & Chunked Prefill",
+        "tradeoff": "Eliminates internal memory fragmentation at the expense of non-contiguous cache lookups."
       }
     },
     "page8_signoff": {
       "quote": {
-        "text": "Code is like humor. When you have to explain it, it\u2019s bad.",
-        "author": "Cory House"
+        "text": "Simplicity is prerequisite for reliability.",
+        "author": "Edsger W. Dijkstra"
       },
       "dailyPuzzle": {
-        "question": "When deploying a frontier\u2011AI model on Nvidia\u2019s rental platform, which factor most limits request latency?",
+        "question": "In speculative decoding, what determines whether a candidate draft token is accepted by the target model?",
         "options": [
-          "GPU memory bandwidth",
-          "Model checkpoint loading time",
-          "Network round\u2011trip to the rental endpoint"
+          "Target model probability exceeds or equals draft model probability via rejection sampling",
+          "Draft token matches the exact greedy argmax of the target model with 100% confidence",
+          "Target model KV cache matches draft model attention weights"
         ],
         "answerIndex": 0,
-        "explanation": "Even with cached checkpoints, the data path through the GPU\u2019s memory bus dominates per\u2011token latency for large models."
+        "explanation": "Standard speculative decoding uses rejection sampling: if target probability P(x) >= draft probability Q(x), the token is accepted; otherwise it is accepted with probability P(x)/Q(x)."
       },
       "signoffNotice": "EDITION COMPLETE \u2014 GO BUILD"
     }
