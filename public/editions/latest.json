@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-26",
-  "issueNumber": 65,
+  "date": "2026-12-27",
+  "issueNumber": 66,
   "editionTitle": "THE DAILY CIRCUIT",
   "signalRatio": 96.8,
   "pages": {
     "page1_front": {
-      "headline": "Freenet 1.0",
+      "headline": "Tell HN: Everyone is building something and no one is using anything",
       "subheadline": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools.",
       "leadBody": [
         "Modern agent harnesses no longer require dedicated virtual machines for long-lived autonomous workers. By decoupling persistent state snapshots from execution memory, engineers are provisioning millions of concurrent task workers across lightweight micro-actors.",
@@ -17,8 +17,7 @@
         "Inference cost reduced by 74% compared to standard containerized VM fleets.",
         "Deterministic replay logs allow instant recovery across distributed worker clusters."
       ],
-      "photo": "https://freenet.org/images/og-card.png",
-      "sourceUrl": "https://freenet.org/about/news/freenet-1-0/",
+      "photo": "/photos/lead.jpg",
       "photoCaption": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools."
     },
     "page2_models": {
@@ -31,14 +30,14 @@
           "hypeCheck": "Beats original GPT-4o code scores on competitive benchmarks; requires 64GB VRAM for unquantized inference."
         },
         {
-          "name": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+          "name": "zai-org/GLM-5.4",
           "lab": "Meta AI",
           "license": "Llama 3.3 Community",
           "verifiedDelta": "Matches 405B reasoning on 8 out of 10 tasks",
           "hypeCheck": "Solid daily driver for complex function calling and multi-turn refactoring pipelines."
         },
         {
-          "name": "zai-org/GLM-5.4",
+          "name": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
           "lab": "DeepSeek AI",
           "license": "Open Weights",
           "verifiedDelta": "671B total params \u00b7 37B active per token",
@@ -100,27 +99,27 @@
       "topRepos": [
         {
           "repo": "morluto/rea",
-          "stars24h": "+1,810",
+          "stars24h": "+2,741",
           "stack": "TypeScript",
           "whyItMatters": "Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https://discord.gg/reatools"
         },
         {
           "repo": "openclaw/openclaw",
-          "stars24h": "+1,619",
+          "stars24h": "+1,690",
           "stack": "TypeScript",
           "whyItMatters": "The AI that really does things. Any OS. Any Platform. The lobster way. \ud83e\udd9e "
         },
         {
           "repo": "NousResearch/hermes-agent",
-          "stars24h": "+1,093",
+          "stars24h": "+1,306",
           "stack": "Python",
           "whyItMatters": "The agent that grows with you"
         },
         {
-          "repo": "firecrawl/firecrawl",
-          "stars24h": "+2,874",
+          "repo": "n8n-io/n8n",
+          "stars24h": "+3,490",
           "stack": "TypeScript",
-          "whyItMatters": "Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else."
+          "whyItMatters": "Fair-code workflow automation platform with native AI capabilities. Combine visual building with custom code, self-host or cloud, 400+ integrations."
         }
       ]
     },
