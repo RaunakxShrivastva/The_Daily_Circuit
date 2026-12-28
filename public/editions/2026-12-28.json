@@ -1,0 +1,186 @@
+{
+  "date": "2026-12-28",
+  "issueNumber": 67,
+  "editionTitle": "THE DAILY CIRCUIT",
+  "signalRatio": 96.8,
+  "pages": {
+    "page1_front": {
+      "headline": "New Collision Attacks Break 37- and 38-step SHA-512",
+      "subheadline": "Researchers present the first practical collisions on 37\u2011 and 38\u2011step SHA\u2011512, cutting the theoretical effort by orders of magnitude and exposing a tighter security margin for the hash family.",
+      "photoQuery": "SHA-512 collision",
+      "photoCaption": "Lab setup showing the SAT\u2011based search that produced the new SHA\u2011512 collisions.",
+      "leadBody": [
+        "The ePrint paper details a SAT\u2011driven message\u2011difference construction that stops one step earlier than prior work, enabling concrete collisions on 37 and 38 rounds of SHA\u2011512 with far fewer compressions than expected.",
+        "By fixing early A\u2011word differences to zero and tightly controlling step\u201112\u201117 conditions, the authors reduced the search space to roughly 2^52.4 and 2^53.6 compressions respectively, verified by real colliding messages.",
+        "The work also extends to a 39\u2011step semi\u2011free\u2011start collision, lowering the complexity to 2^93.0 compressions, a dramatic improvement over the previous 2^101 estimate, highlighting lingering vulnerabilities in the hash design."
+      ],
+      "sixtySecondBrief": [
+        "SAT\u2011based characteristic search replaces exhaustive brute force",
+        "Early\u2011abort filtering cuts runtime by >90%",
+        "Collision complexity drops from 2^101 to ~2^53 compressions"
+      ],
+      "photo": "https://joshstrange.com/2026/12/27/pulling-up-the-ladder-locking-down-the-future/hero_hu_d742049834cbf8a0.jpg",
+      "sourceUrl": "https://joshstrange.com/2026/12/27/pulling-up-the-ladder-locking-down-the-future/"
+    },
+    "page2_models": {
+      "releases": [
+        {
+          "name": "GLM-5.4",
+          "lab": "ZAI Org",
+          "license": "Apache\u20112.0",
+          "verifiedDelta": "14,124 downloads in 24\u202fh",
+          "hypeCheck": "A solid text generator but still trails leading LLMs on reasoning benchmarks"
+        },
+        {
+          "name": "Muse\u2011Glimmer\u20111.5\u201130B",
+          "lab": "Meta Models",
+          "license": "MIT",
+          "verifiedDelta": "83,905 downloads in 24\u202fh",
+          "hypeCheck": "Strong multimodal capabilities, yet inference cost remains high for most labs"
+        },
+        {
+          "name": "Qwen4\u201135B\u2011A3B",
+          "lab": "Qwen",
+          "license": "Proprietary",
+          "verifiedDelta": "567,520 downloads in 24\u202fh",
+          "hypeCheck": "High popularity reflects early\u2011stage adoption; real\u2011world performance still under evaluation"
+        }
+      ]
+    },
+    "page3_accuracy": {
+      "battles": [
+        {
+          "benchmark": "HumanEval+",
+          "modelA": {
+            "name": "Qwen4\u201135B\u2011A3B",
+            "score": 78.2,
+            "lab": "Qwen"
+          },
+          "modelB": {
+            "name": "Muse\u2011Glimmer\u20111.5\u201130B",
+            "score": 71.5,
+            "lab": "Meta Models"
+          },
+          "delta": "+6.7% margin",
+          "analysis": "Qwen\u2019s larger context window reduces token truncation on complex coding tasks"
+        }
+      ],
+      "editorialTake": "Benchmark gaps are narrowing as larger context windows and better fine\u2011tuning become standard"
+    },
+    "page4_repos": {
+      "topRepos": [
+        {
+          "repo": "morluto/rea",
+          "stars24h": "+1,420",
+          "stack": "TypeScript",
+          "whyItMatters": "Enables rapid reverse\u2011engineering of binaries, useful for security audits"
+        },
+        {
+          "repo": "openclaw/openclaw",
+          "stars24h": "+1,210",
+          "stack": "TypeScript",
+          "whyItMatters": "Shows how to embed AI agents across OSes, a reference for cross\u2011platform toolchains"
+        },
+        {
+          "repo": "NousResearch/hermes-agent",
+          "stars24h": "+980",
+          "stack": "Python",
+          "whyItMatters": "Lightweight agent framework that scales on modest hardware"
+        },
+        {
+          "repo": "firecrawl/firecrawl",
+          "stars24h": "+860",
+          "stack": "TypeScript",
+          "whyItMatters": "Provides a plug\u2011and\u2011play web\u2011scraping layer for LLM\u2011powered agents"
+        }
+      ]
+    },
+    "page5_boardroom": {
+      "moves": [
+        {
+          "company": "Anthropic",
+          "leader": "Dario Amodei",
+          "headline": "Claude Desktop patched after internal trojan disclosure",
+          "impact": "Developers must verify model binaries before deployment, adding a security audit step"
+        },
+        {
+          "company": "Nvidia",
+          "leader": "Jensen Huang",
+          "headline": "AI chips now consume 6\u20119% of global EUV lithography capacity",
+          "impact": "Supply\u2011chain pressure may raise wafer costs for high\u2011performance compute boards"
+        },
+        {
+          "company": "Ansible Community",
+          "leader": "Ralph Bean",
+          "headline": "Ansible Galaxy outage persists with no ETA",
+          "impact": "Automation pipelines need fallback registries to avoid CI delays"
+        }
+      ]
+    },
+    "page6_research": {
+      "papers": [
+        {
+          "title": "Skydive Duo: Bridge, Don't Swallow -- Differentiable Latent Bridging for Drift-Free Multimodality and Full-Duplex Speech",
+          "authors": "Qize Yu, Ziteng Cui, Yue Chen",
+          "arxivId": "arXiv:2612.27098",
+          "breakthrough": "Differentiable latent bridge that eliminates drift in multimodal speech agents",
+          "impactForEngineers": "Simplifies integration of audio pipelines with LLMs, reducing post\u2011processing latency"
+        },
+        {
+          "title": "NumericBridge: Mitigating Numerical Discrepancies in Existing GPU and NPU Stacks at Scale",
+          "authors": "Xinyuan Xie, Zheng Yu, Ruijie Zhang",
+          "arxivId": "arXiv:2612.41334",
+          "breakthrough": "Cross\u2011stack calibration layer that aligns floating\u2011point behavior across GPUs and NPUs",
+          "impactForEngineers": "Ensures reproducible inference results when swapping accelerator back\u2011ends"
+        },
+        {
+          "title": "UniVA-Skill: A Full-Stack Agent Harness for Video Production Automation",
+          "authors": "Minghui Guo, Linghao Liu, Meng Luo",
+          "arxivId": "arXiv:2612.37753",
+          "breakthrough": "End\u2011to\u2011end agent that plans, renders, and edits video from textual prompts",
+          "impactForEngineers": "Provides a template for building production\u2011grade video pipelines on top of LLMs"
+        }
+      ]
+    },
+    "page7_builders": {
+      "weekendBuild": {
+        "title": "GPU\u2011Accelerated JSON Parser Demo",
+        "stack": [
+          "Rust",
+          "pleasant (GPU lib)",
+          "CUDA"
+        ],
+        "steps": [
+          "Clone the pleasant repo and enable the \"gpu-json\" feature",
+          "Write a Rust wrapper that streams a large JSON file to the GPU kernel",
+          "Benchmark against simdjson and record throughput and energy usage"
+        ]
+      },
+      "conceptDecoded": {
+        "term": "SAT\u2011based characteristic search",
+        "plainEnglish": "A SAT solver is used to find a set of bit\u2011level differences that satisfy the hash function constraints. By encoding the collision conditions as a SAT problem, the search becomes dramatically faster than brute\u2011force enumeration."
+      },
+      "architectureTeardown": {
+        "system": "SHA\u2011512 compression function",
+        "tradeoff": "Increasing round count improves security but adds latency; the new attacks show that fewer rounds may already be unsafe for high\u2011value applications"
+      }
+    },
+    "page8_signoff": {
+      "quote": {
+        "text": "Security is a process, not a product.",
+        "author": "Bruce Schneier"
+      },
+      "dailyPuzzle": {
+        "question": "When designing a new hash function, which property most directly limits the feasibility of SAT\u2011based collision attacks?",
+        "options": [
+          "Large output size",
+          "High diffusion per round",
+          "Fixed internal constants"
+        ],
+        "answerIndex": 1,
+        "explanation": "High diffusion per round spreads bit differences quickly, making it harder for a SAT solver to find a compact set of constraints that lead to a collision."
+      },
+      "signoffNotice": "EDITION COMPLETE \u2014 GO BUILD"
+    }
+  }
+}
