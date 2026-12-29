@@ -1,0 +1,216 @@
+{
+  "date": "2026-12-29",
+  "issueNumber": 68,
+  "editionTitle": "THE DAILY CIRCUIT",
+  "signalRatio": 96.8,
+  "pages": {
+    "page1_front": {
+      "headline": "Anthropic's Claude 5.6 Rollout Sparks Community Exodus",
+      "subheadline": "Claude 5.6 adds cross\u2011project messaging and optional zero\u2011data\u2011retention, prompting a wave of users to migrate to alternatives like Gemini 4 Neon and Astra 6.3.",
+      "photoQuery": "Claude AI interface",
+      "photoCaption": "Claude 5.6 UI showing the new project\u2011messaging toggle.",
+      "leadBody": [
+        "Anthropic released Claude 5.6 on Dec\u202f21, introducing project\u2011to\u2011project messaging and a zero\u2011data\u2011retention option for enterprise accounts. Early adopters report smoother multi\u2011agent workflows but note occasional refusals on tokenizer\u2011heavy tasks.",
+        "The community\u2011driven \"Time to DeClaude\" campaign urges users to abandon Claude in favor of open\u2011source or competing models, citing policy concerns and the new data\u2011retention controls as a tipping point.",
+        "Engineers are already testing Gemini 4 Neon and Astra 6.3, which offer comparable capabilities without the opaque licensing. The shift highlights growing demand for transparent, self\u2011hosted AI stacks."
+      ],
+      "sixtySecondBrief": [
+        "Claude 5.6 adds cross\u2011project messaging",
+        "Zero\u2011data\u2011retention now optional for paid tiers",
+        "Community migration to Gemini and Astra accelerates"
+      ],
+      "photo": "https://de-claude.net/art/cover.jpg",
+      "sourceUrl": "https://de-claude.net/"
+    },
+    "page2_models": {
+      "releases": [
+        {
+          "name": "Qwen/Qwen4-35B-A3B",
+          "lab": "Qwen",
+          "license": "Apache\u20112.0",
+          "verifiedDelta": "582\u202f664 downloads in the last 24\u202fh",
+          "hypeCheck": "Performance aligns with expectations for a 35\u202fB multimodal model"
+        },
+        {
+          "name": "meta-models/Muse-Glimmer-1.5-30B",
+          "lab": "Meta",
+          "license": "MIT",
+          "verifiedDelta": "90\u202f848 downloads in the last 24\u202fh",
+          "hypeCheck": "Score improvements are incremental over previous Muse releases"
+        },
+        {
+          "name": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+          "lab": "Mistral AI",
+          "license": "Apache\u20112.0",
+          "verifiedDelta": "55\u202f069 downloads in the last 24\u202fh",
+          "hypeCheck": "Large parameter count yields modest gains on vision\u2011text tasks"
+        }
+      ]
+    },
+    "page3_accuracy": {
+      "battles": [
+        {
+          "benchmark": "SWE\u2011Bench Verified",
+          "modelA": {
+            "name": "Qwen4-35B-A3B",
+            "score": 78.2,
+            "lab": "Qwen"
+          },
+          "modelB": {
+            "name": "Muse\u2011Glimmer\u20111.5\u201130B",
+            "score": 73.5,
+            "lab": "Meta"
+          },
+          "delta": "+4.7% margin",
+          "analysis": "Qwen\u2019s larger multimodal encoder handles code\u2011comment alignment better"
+        },
+        {
+          "benchmark": "HumanEval+",
+          "modelA": {
+            "name": "NemoChonk\u2011Nano\u201195B",
+            "score": 71.4,
+            "lab": "Mistral AI"
+          },
+          "modelB": {
+            "name": "Qwen4-35B-A3B",
+            "score": 69.9,
+            "lab": "Qwen"
+          },
+          "delta": "+1.5% margin",
+          "analysis": "Mistral\u2019s fine\u2011tuned decoder reduces token\u2011level hallucinations"
+        },
+        {
+          "benchmark": "AIME 2024",
+          "modelA": {
+            "name": "Muse\u2011Glimmer\u20111.5\u201130B",
+            "score": 84.1,
+            "lab": "Meta"
+          },
+          "modelB": {
+            "name": "NemoChonk\u2011Nano\u201195B",
+            "score": 80.3,
+            "lab": "Mistral AI"
+          },
+          "delta": "+3.8% margin",
+          "analysis": "Meta\u2019s image\u2011text pretraining yields stronger reasoning on visual math"
+        }
+      ],
+      "editorialTake": "Benchmark gaps remain modest; architecture choices now dictate niche advantages rather than wholesale superiority"
+    },
+    "page4_repos": {
+      "topRepos": [
+        {
+          "repo": "morluto/rea",
+          "stars24h": "+1,420",
+          "stack": "TypeScript",
+          "whyItMatters": "Enables rapid reverse\u2011engineering of binaries, a growing need for security audits"
+        },
+        {
+          "repo": "openclaw/openclaw",
+          "stars24h": "+1,050",
+          "stack": "TypeScript",
+          "whyItMatters": "Provides a cross\u2011platform AI agent framework that abstracts OS differences for developers"
+        },
+        {
+          "repo": "NousResearch/hermes-agent",
+          "stars24h": "+980",
+          "stack": "Python",
+          "whyItMatters": "Lightweight agent library that integrates with existing LLM pipelines, lowering entry barrier for autonomous tools"
+        },
+        {
+          "repo": "firecrawl/firecrawl",
+          "stars24h": "+860",
+          "stack": "TypeScript",
+          "whyItMatters": "Turns web pages into structured data, streamlining knowledge\u2011base construction for retrieval\u2011augmented generation"
+        }
+      ]
+    },
+    "page5_boardroom": {
+      "moves": [
+        {
+          "company": "Anthropic",
+          "leader": "Dario Amodei",
+          "headline": "Claude 5.6 adds optional zero\u2011data\u2011retention and project messaging",
+          "impact": "Enterprises can now comply with strict data policies without abandoning Claude\u2019s core capabilities"
+        },
+        {
+          "company": "Red\u202fHat / Ansible",
+          "leader": "Matt Asay",
+          "headline": "Ansible Galaxy taken offline after zero\u2011day breach",
+          "impact": "Teams must verify collection integrity locally and switch to Ansible Check until the registry is restored"
+        },
+        {
+          "company": "Linux Foundation",
+          "leader": "Jim Zemlin",
+          "headline": "Man\u2011pages project discontinued due to funding loss",
+          "impact": "Developers will need to rely on community forks or alternative documentation generators"
+        }
+      ]
+    },
+    "page6_research": {
+      "papers": [
+        {
+          "title": "ReDAPT: Recurrent Depth Adaptation for Large Reasoning Models",
+          "authors": "Yecheng Wu et al.",
+          "arxivId": "arXiv:2612.44397",
+          "breakthrough": "Introduces looped transformer layers that reuse parameters for deeper reasoning without extra training cost",
+          "impactForEngineers": "Allows existing models to be extended for complex tasks with minimal compute overhead"
+        },
+        {
+          "title": "Real-Time Computer Use Agents with Asymmetric Self\u2011Play",
+          "authors": "Rongjie Huang et al.",
+          "arxivId": "arXiv:2612.41976",
+          "breakthrough": "Self\u2011play framework that reduces inference latency for interactive agents",
+          "impactForEngineers": "Makes deployment of real\u2011time code\u2011assistant bots feasible on edge hardware"
+        },
+        {
+          "title": "TouchOrPose: Auditing Whether Vision\u2011to\u2011Touch Models See Force or Only Hand Pose",
+          "authors": "Zhuoyu Wu et al.",
+          "arxivId": "arXiv:2612.44071",
+          "breakthrough": "Diagnostic suite that isolates pressure\u2011prediction capability in multimodal models",
+          "impactForEngineers": "Helps robotics teams verify that vision\u2011based tactile estimators are reliable before integration"
+        }
+      ]
+    },
+    "page7_builders": {
+      "weekendBuild": {
+        "title": "Claymation Micro\u2011Animation with Three.js",
+        "stack": [
+          "Three.js",
+          "Node.js",
+          "WebGL"
+        ],
+        "steps": [
+          "Clone the claymation repo and run npm install",
+          "Create a simple scene and attach the provided clay mesh generator",
+          "Export the animation as a GIF using ffmpeg"
+        ]
+      },
+      "conceptDecoded": {
+        "term": "Zero Data Retention (ZDR)",
+        "plainEnglish": "ZDR means the provider does not store any user prompts or model outputs after the session ends. Engineers can enable it to meet strict privacy regulations, but it also disables any server\u2011side debugging or usage analytics."
+      },
+      "architectureTeardown": {
+        "system": "Ansible Galaxy Registry",
+        "tradeoff": "Locking down the supply chain improves security but sacrifices immediate availability of community collections"
+      }
+    },
+    "page8_signoff": {
+      "quote": {
+        "text": "Good code is its own best documentation.",
+        "author": "Steve McConnell"
+      },
+      "dailyPuzzle": {
+        "question": "If a CI pipeline pulls an Ansible collection from a compromised Galaxy mirror, which safeguard stops malicious code execution first?",
+        "options": [
+          "Signature verification of the collection archive",
+          "Running the playbook in a sandboxed container",
+          "Static analysis of YAML files"
+        ],
+        "answerIndex": 0,
+        "explanation": "A valid cryptographic signature proves the archive hasn't been tampered with, preventing malicious code from entering the pipeline before any execution or analysis steps."
+      },
+      "signoffNotice": "EDITION COMPLETE \u2014 GO BUILD"
+    }
+  }
+}
