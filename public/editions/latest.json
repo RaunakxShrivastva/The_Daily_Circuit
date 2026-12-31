@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-30",
-  "issueNumber": 69,
+  "date": "2026-12-31",
+  "issueNumber": 70,
   "editionTitle": "THE DAILY CIRCUIT",
   "signalRatio": 96.8,
   "pages": {
     "page1_front": {
-      "headline": "Unauthorized exfiltration from a testing environment",
+      "headline": "Ladybird is now available for Windows",
       "subheadline": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools.",
       "leadBody": [
         "Modern agent harnesses no longer require dedicated virtual machines for long-lived autonomous workers. By decoupling persistent state snapshots from execution memory, engineers are provisioning millions of concurrent task workers across lightweight micro-actors.",
@@ -17,8 +17,8 @@
         "Inference cost reduced by 74% compared to standard containerized VM fleets.",
         "Deterministic replay logs allow instant recovery across distributed worker clusters."
       ],
-      "photo": "https://storage.googleapis.com/gweb-uniblog-publish-prod/images/image-1.width-1300.jpg",
-      "sourceUrl": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
+      "photo": "https://ladybird.org/assets/img/logo-new.webp",
+      "sourceUrl": "https://ladybird.org/posts/windows-alpha/",
       "photoCaption": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools."
     },
     "page2_models": {
@@ -31,14 +31,14 @@
           "hypeCheck": "Beats original GPT-4o code scores on competitive benchmarks; requires 64GB VRAM for unquantized inference."
         },
         {
-          "name": "zai-org/GLM-5.4",
+          "name": "FermionResearch/Neutrino-2",
           "lab": "Meta AI",
           "license": "Llama 3.3 Community",
           "verifiedDelta": "Matches 405B reasoning on 8 out of 10 tasks",
           "hypeCheck": "Solid daily driver for complex function calling and multi-turn refactoring pipelines."
         },
         {
-          "name": "FermionResearch/Neutrino-2",
+          "name": "openbmb/MiniCPM-o-5_5",
           "lab": "DeepSeek AI",
           "license": "Open Weights",
           "verifiedDelta": "671B total params \u00b7 37B active per token",
@@ -99,26 +99,26 @@
     "page4_repos": {
       "topRepos": [
         {
-          "repo": "morluto/rea",
-          "stars24h": "+916",
-          "stack": "TypeScript",
-          "whyItMatters": "Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native binaries.   Discord:                  https://discord.gg/reatools"
-        },
-        {
           "repo": "openclaw/openclaw",
-          "stars24h": "+1,870",
+          "stars24h": "+1,962",
           "stack": "TypeScript",
           "whyItMatters": "The AI that really does things. Any OS. Any Platform. The lobster way. \ud83e\udd9e "
         },
         {
+          "repo": "obra/superpowers",
+          "stars24h": "+2,098",
+          "stack": "Shell",
+          "whyItMatters": "An agentic skills framework & software development methodology that works."
+        },
+        {
           "repo": "NousResearch/hermes-agent",
-          "stars24h": "+2,519",
+          "stars24h": "+3,195",
           "stack": "Python",
           "whyItMatters": "The agent that grows with you"
         },
         {
           "repo": "firecrawl/firecrawl",
-          "stars24h": "+1,443",
+          "stars24h": "+2,488",
           "stack": "TypeScript",
           "whyItMatters": "Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else."
         }
@@ -149,16 +149,16 @@
     "page6_research": {
       "papers": [
         {
-          "title": "PwP: Panoramas without Panoramas: Camera-Controlled 360^circ Video from Any View via Perspective-Only Adaptation",
+          "title": "SkyCUA: Towards Real-Time Computer-Use Agents",
           "authors": "T. Chen, H. Zhang et al. (Stanford / MIT)",
-          "arxivId": "arXiv:2612.46997",
+          "arxivId": "arXiv:2612.48821",
           "breakthrough": "Compresses 10M token training corpora into 50k dense synthetic exemplars with 94% downstream retention.",
           "impactForEngineers": "Enables rapid hyperparameter sweeps on consumer GPUs without multi-day cluster runs."
         },
         {
-          "title": "PixelWorld: Physically Consistent Video Generation with Pixel Programming",
+          "title": "CineLong: Consistent Long-Horizon Multi-Shot Audio-Visual Generation",
           "authors": "J. Wei, K. Singhal et al. (Berkeley AI Research)",
-          "arxivId": "arXiv:2612.47147",
+          "arxivId": "arXiv:2612.48799",
           "breakthrough": "Demonstrates temporal credit assignment failures in chain-of-thought agent harnesses.",
           "impactForEngineers": "Proves why agent rollbacks and environmental checkpoints are critical in multi-step production pipelines."
         },
