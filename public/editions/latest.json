@@ -1,11 +1,11 @@
 {
-  "date": "2027-01-01",
-  "issueNumber": 71,
+  "date": "2027-01-02",
+  "issueNumber": 72,
   "editionTitle": "THE DAILY CIRCUIT",
   "signalRatio": 96.8,
   "pages": {
     "page1_front": {
-      "headline": "Grok 5",
+      "headline": "TRELLIS.3",
       "subheadline": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools.",
       "leadBody": [
         "Modern agent harnesses no longer require dedicated virtual machines for long-lived autonomous workers. By decoupling persistent state snapshots from execution memory, engineers are provisioning millions of concurrent task workers across lightweight micro-actors.",
@@ -17,8 +17,8 @@
         "Inference cost reduced by 74% compared to standard containerized VM fleets.",
         "Deterministic replay logs allow instant recovery across distributed worker clusters."
       ],
-      "photo": "https://spacexsi.com/images/news-covers/cards/grok-5.png",
-      "sourceUrl": "https://spacexsi.com/news/grok-5",
+      "photo": "/photos/lead.jpg",
+      "sourceUrl": "https://microsoft.github.io/TRELLIS.3/",
       "photoCaption": "Stateful agent micro-harnesses run, suspend, and wake in under a second across distributed actor pools."
     },
     "page2_models": {
@@ -100,25 +100,25 @@
       "topRepos": [
         {
           "repo": "openclaw/openclaw",
-          "stars24h": "+2,022",
+          "stars24h": "+2,080",
           "stack": "TypeScript",
           "whyItMatters": "The AI that really does things. Any OS. Any Platform. The lobster way. \ud83e\udd9e "
         },
         {
-          "repo": "obra/superpowers",
-          "stars24h": "+2,462",
-          "stack": "Shell",
-          "whyItMatters": "An agentic skills framework & software development methodology that works."
-        },
-        {
           "repo": "NousResearch/hermes-agent",
-          "stars24h": "+3,427",
+          "stars24h": "+3,676",
           "stack": "Python",
           "whyItMatters": "The agent that grows with you"
         },
         {
+          "repo": "firecrawl/firecrawl",
+          "stars24h": "+1,418",
+          "stack": "TypeScript",
+          "whyItMatters": "Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else."
+        },
+        {
           "repo": "n8n-io/n8n",
-          "stars24h": "+977",
+          "stars24h": "+1,066",
           "stack": "TypeScript",
           "whyItMatters": "Fair-code workflow automation platform with native AI capabilities. Combine visual building with custom code, self-host or cloud, 400+ integrations."
         }
@@ -149,16 +149,16 @@
     "page6_research": {
       "papers": [
         {
-          "title": "DreamOne: Video-Only Dreaming Enables Self-Improving Unified World-Action Models",
+          "title": "Successful, but Lucky: Policy-Free Physical Health Checks and Repair for Robot Demonstrations",
           "authors": "T. Chen, H. Zhang et al. (Stanford / MIT)",
-          "arxivId": "arXiv:2612.51192",
+          "arxivId": "arXiv:2612.36489",
           "breakthrough": "Compresses 10M token training corpora into 50k dense synthetic exemplars with 94% downstream retention.",
           "impactForEngineers": "Enables rapid hyperparameter sweeps on consumer GPUs without multi-day cluster runs."
         },
         {
-          "title": "Reflex-RUA: Fast and Cost-Effective Robot Use Agents via Co-Evolved Wrappers and Mixture-of-Policies",
+          "title": "MatDuet: Agentic Procedural Material Extraction from Generative Video Models",
           "authors": "J. Wei, K. Singhal et al. (Berkeley AI Research)",
-          "arxivId": "arXiv:2612.47935",
+          "arxivId": "arXiv:2612.49288",
           "breakthrough": "Demonstrates temporal credit assignment failures in chain-of-thought agent harnesses.",
           "impactForEngineers": "Proves why agent rollbacks and environmental checkpoints are critical in multi-step production pipelines."
         },
